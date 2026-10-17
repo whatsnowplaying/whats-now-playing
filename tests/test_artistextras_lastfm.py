@@ -622,3 +622,26 @@ async def test_lastfm_live_coverart(bootstrap, isolated_api_cache):  # pylint: d
         assert imagecache.urls[identifier].get("front_cover"), "Expected front_cover URL list"
     finally:
         nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.asyncio
+async def test_lastfm_contributes_alongside_other_websites(bootstrap, aiointercept_mock):
+    """Another provider's websites must not silence last.fm.
+
+    The last.fm page is a resource nothing else supplies, and _artist_extras()
+    merges the lists rather than keeping one, so declining here only lost it.
+    """
+    plugin, imagecache = _setup_plugin(bootstrap)
+
+    aiointercept_mock.get(NIN_URL, payload=NIN_RESPONSE)
+    result = await plugin.download_async(
+        {
+            "artist": "Nine Inch Nails",
+            "imagecacheartist": "nineinchnails",
+            "artistwebsites": ["https://www.discogs.com/artist/1"],
+        },
+        imagecache=imagecache,
+    )
+
+    assert result is not None
+    assert result["artistwebsites"] == ["https://www.last.fm/music/Nine+Inch+Nails"]
