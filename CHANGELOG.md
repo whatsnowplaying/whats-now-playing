@@ -73,7 +73,11 @@
 * Artist website links are now gathered from every source instead of only the
     first one to find any, so a last.fm page no longer disappears because
     MusicBrainz got there first. A link written two ways, such as with and
-    without www, is listed once
+    without www, is listed once. Looked-up links now include the artist's
+    Wikidata page, so a template that prints every link will show it. Your
+    file's own website tags still win unless the Artist Websites checkbox
+    under Recognition and Replacement is on. The Template Variables page
+    shows how to pick which sites appear
 * Twitch no longer throws away your saved login while it is trying to connect.
     A connection attempt that failed for any reason, including the network being
     down or no sign-in having happened yet, was treated as proof the stored
@@ -111,8 +115,6 @@
 * Web templates opened as localhost or 127.0.0.1 no longer stay blank. They
     connected back to the computer's network address instead of the one the
     page was opened from, which some browsers refuse
-* The Template Variables page now shows how to pick which of the artist's
-    website links a template displays
 * The settings window fits a 1200x600 screen again, and no longer opens larger
     than it needs to be
 * WNP now opens DJ software libraries read-only. It never wrote to them, but
