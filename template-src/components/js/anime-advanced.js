@@ -5,8 +5,16 @@ const { animate, stagger, utils } = anime;
 // Store the original updateDisplay function
 const originalUpdateDisplay = updateDisplay;
 
+// The previous track's pulse and fade-out, cancelled on each new one
+let pulseAnimation = null;
+let fadeOutTimer = null;
+let fadeOutAnimation = null;
+// the out-animation callback that runs may belong to an older update
+let latestMetadata = null;
+
 // Override updateDisplay with advanced anime.js v4 effects
 updateDisplay = function(metadata) {
+    latestMetadata = metadata;
     // Stagger out animation for existing content
     animate('#titlecard .title, #titlecard .artist', {
         translateX: -100,
@@ -16,10 +24,20 @@ updateDisplay = function(metadata) {
         ease: 'inBack',
         onComplete: function() {
             // Call the original display function
-            originalUpdateDisplay(metadata);
+            originalUpdateDisplay(latestMetadata);
 
             // Animate in new content if present
-            if (metadata.title) {
+            if (latestMetadata.title) {
+                clearTimeout(fadeOutTimer);
+                if (pulseAnimation) {
+                    pulseAnimation.cancel();
+                }
+                if (fadeOutAnimation) {
+                    fadeOutAnimation.cancel();
+                }
+                // the previous track's fade-out leaves the card hidden
+                utils.set('#titlecard', { scale: 1, opacity: 1 });
+
                 // Reset positions
                 utils.set('#titlecard .title, #titlecard .artist', {
                     translateX: 100,
@@ -31,12 +49,12 @@ updateDisplay = function(metadata) {
                     translateX: 0,
                     opacity: 1,
                     duration: 600,
-                    delay: stagger(150, 300),
+                    delay: stagger(150, { start: 300 }),
                     ease: 'outBack(1.7)'
                 });
 
                 // Pulse animation every 3 seconds
-                const pulseAnimation = animate('#titlecard', {
+                pulseAnimation = animate('#titlecard', {
                     scale: [1, 1.05, 1],
                     duration: 1000,
                     ease: 'inOutSine',
@@ -45,9 +63,9 @@ updateDisplay = function(metadata) {
                 });
 
                 // Stop pulse and fade out after 10 seconds
-                setTimeout(function() {
+                fadeOutTimer = setTimeout(function() {
                     pulseAnimation.pause();
-                    animate('#titlecard', {
+                    fadeOutAnimation = animate('#titlecard', {
                         scale: 1,
                         opacity: 0,
                         duration: 800,
