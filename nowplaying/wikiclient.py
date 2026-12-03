@@ -204,7 +204,7 @@ class AsyncWikiClient:
             return {}
         result = {"claims": {}}
 
-        # Extract claims (P434 = MusicBrainz, P1953 = Discogs, P18 = Image)
+        # Extract claims (P434 = MusicBrainz, P1953 = Discogs, P3192 = Last.fm, P18 = Image)
         if "claims" in entity_data:
             claims = entity_data["claims"]
             if "P434" in claims:  # MusicBrainz Artist ID
@@ -217,6 +217,12 @@ class AsyncWikiClient:
                 result["claims"]["P1953"] = [
                     claim["mainsnak"]["datavalue"]["value"]
                     for claim in claims["P1953"]
+                    if "datavalue" in claim["mainsnak"]
+                ]
+            if "P3192" in claims:  # Last.fm ID
+                result["claims"]["P3192"] = [
+                    claim["mainsnak"]["datavalue"]["value"]
+                    for claim in claims["P3192"]
                     if "datavalue" in claim["mainsnak"]
                 ]
             if "P18" in claims:  # Image
