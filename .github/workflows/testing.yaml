@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
       - name: install homebrew dependencies
         run: |
-          brew update --preinstall || true
+          brew update --auto-update || true
           brew install pkg-config icu4c
       - name: install python dependencies
         run: |
