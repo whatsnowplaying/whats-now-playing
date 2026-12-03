@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """test artistextras lastfm plugin"""
 
+import logging
 import os
 import urllib.parse
 
+import aiointercept
 import pytest
 from utils_artistextras import FakeImageCache, configuresettings, skip_no_lastfm_key
 
 import nowplaying.apicache
 import nowplaying.artistextras.lastfm
+import nowplaying.config
 
 LASTFM_BASE_URL = "https://ws.audioscrobbler.com/2.0/"
 TEST_APIKEY = "testapikey123"  # pragma: allowlist secret
@@ -253,6 +256,109 @@ async def test_lastfm_http_error(bootstrap, isolated_api_cache, aiointercept_moc
         assert result is None
     finally:
         nowplaying.apicache.set_cache_instance(original_cache)
+
+
+PRO_REQUIRED_BODY = {
+    "message": (
+        "Pro Required - The owner of this API key must have an active Pro subscription"
+        " to call this method"
+    ),
+    "error": 33,
+}
+
+
+@pytest.mark.asyncio
+async def test_lastfm_pro_required_warns_and_not_cached(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """403 error 33 logs the Pro warning every time and is not cached"""
+    plugin, imagecache = _setup_plugin(bootstrap)
+    metadata = {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"}
+
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        route = aiointercept_mock.get(NIN_URL, status=403, payload=PRO_REQUIRED_BODY, repeat=2)
+        with caplog.at_level(logging.WARNING):
+            assert await plugin.download_async(dict(metadata), imagecache=imagecache) is None
+            assert await plugin.download_async(dict(metadata), imagecache=imagecache) is None
+
+        assert route.call_count == 2
+        warnings = [rec.getMessage() for rec in caplog.records if rec.levelno >= logging.WARNING]
+        assert len(warnings) == 2
+        assert all("Last.fm Pro" in msg for msg in warnings)
+        assert "HTTP error" not in caplog.text
+
+        # once the key is upgraded the next lookup succeeds without a restart
+        aiointercept_mock.get(NIN_URL, payload=NIN_RESPONSE)
+        result = await plugin.download_async(dict(metadata), imagecache=imagecache)
+
+        assert result is not None
+        assert result["artistlongbio"]
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'{"error": 10, "message": "Invalid API key"}',
+        b"<html>Forbidden</html>",
+        b"",
+    ],
+    ids=["other-error", "html", "empty"],
+)
+@pytest.mark.asyncio
+async def test_lastfm_403_not_pro_required(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+    caplog: pytest.LogCaptureFixture,
+    body: bytes,
+) -> None:
+    """403 without error 33 keeps the generic HTTP error"""
+    plugin, imagecache = _setup_plugin(bootstrap)
+
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        aiointercept_mock.get(NIN_URL, status=403, body=body)
+        with caplog.at_level(logging.WARNING):
+            result = await plugin.download_async(
+                {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"},
+                imagecache=imagecache,
+            )
+
+        assert result is None
+        assert "Last.fm HTTP error 403" in caplog.text
+        assert "Last.fm Pro" not in caplog.text
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.asyncio
+async def test_lastfm_album_pro_required(
+    bootstrap: nowplaying.config.ConfigFile,
+    aiointercept_mock: aiointercept.aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """album.getinfo 403 error 33 logs the Pro warning instead of the HTTP error"""
+    plugin, _ = _setup_plugin(bootstrap)
+
+    aiointercept_mock.get(NIN_ALBUM_URL, status=403, payload=PRO_REQUIRED_BODY)
+    with caplog.at_level(logging.WARNING):
+        result = await plugin._fetch_album_async(  # pylint: disable=protected-access
+            TEST_APIKEY, "Nine Inch Nails", "The Downward Spiral"
+        )
+
+    assert result is None
+    assert "Last.fm Pro" in caplog.text
+    assert "album HTTP error" not in caplog.text
 
 
 @pytest.mark.asyncio

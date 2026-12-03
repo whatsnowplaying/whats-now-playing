@@ -2,6 +2,7 @@
 """support for last.fm artist metadata"""
 
 import asyncio
+import json
 import logging
 import re
 import urllib.parse
@@ -24,6 +25,8 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     """handler for Last.fm"""
 
     API_URL = "https://ws.audioscrobbler.com/2.0/"
+    # Last.fm error 33: key owner lacks a Pro subscription (enforced from 2026-12-01)
+    PRO_REQUIRED_ERROR = 33
 
     def __init__(
         self, config: nowplaying.config.ConfigFile | None = None, qsettings: "QSettings" = None
@@ -31,6 +34,26 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         super().__init__(config=config, qsettings=qsettings)
         self.displayname: str = "Last.fm"
         self.priority: int = 60
+
+    @classmethod
+    def _is_pro_required(cls, content: bytes) -> bool:
+        """True if a Last.fm error body is the Pro-subscription rejection."""
+        try:
+            data = json.loads(content)
+        except (ValueError, RecursionError):
+            return False
+        return isinstance(data, dict) and data.get("error") == cls.PRO_REQUIRED_ERROR
+
+    @classmethod
+    async def _log_if_pro_required(cls, response: aiohttp.ClientResponse) -> bool:
+        """Log the Pro warning and return True if the response is that rejection."""
+        if response.status != 403 or not cls._is_pro_required(await response.read()):
+            return False
+        logging.warning(
+            "Last.fm rejected the API key: its owner needs an active Last.fm Pro"
+            " subscription. New Last.fm lookups fail until it has one."
+        )
+        return True
 
     async def _fetch_album_async(
         self, apikey: str, artist: str, album: str, album_mbid: str | None = None
@@ -59,6 +82,9 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                     url,
                     timeout=aiohttp.ClientTimeout(total=delay),
                 ) as response:
+                    # not cached, so an upgraded key works from the next track
+                    if await self._log_if_pro_required(response):
+                        return None
                     if response.status != 200:
                         logging.warning(
                             "Last.fm album HTTP error %s for %s/%s", response.status, artist, album
@@ -106,6 +132,9 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                     url,
                     timeout=aiohttp.ClientTimeout(total=delay),
                 ) as response:
+                    # not cached, so an upgraded key works from the next track
+                    if await self._log_if_pro_required(response):
+                        return None
                     if response.status != 200:
                         logging.error("Last.fm HTTP error %s for %s", response.status, artist)
                         return None

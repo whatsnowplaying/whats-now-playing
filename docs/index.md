@@ -28,7 +28,7 @@ Includes built-in **[Twitch](output/twitchbot.md), [Kick](output/kickbot.md), an
 commands. Fetches **[album art and artist images](extras/index.md)** from
 [Discogs](extras/discogs.md), [TheAudioDB](extras/theaudiodb.md),
 [Last.fm](extras/lastfm.md), [FanArt.TV](extras/fanarttv.md), and
-[Wikimedia](extras/wikimedia.md) (most require a free API key).
+[Wikimedia](extras/wikimedia.md) (some need an API key).
 Includes a viewer [Guess Game](output/guessgame.md) and builds a public DJ profile
 at [whatsnowplaying.com](output/charts.md) with genre breakdowns, top tracks,
 setlists, and community charts.
