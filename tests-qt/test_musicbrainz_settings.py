@@ -49,22 +49,24 @@ def test_musicbrainz_site_boxes_follow_enable(bootstrap, qtbot, enabled: bool) -
     )
 
 
-@pytest.mark.parametrize("value", [True, False])
-def test_musicbrainz_site_keys_round_trip(bootstrap, qtbot, value: bool) -> None:
-    """each musicbrainz/<site> key loads into its box and saves back from it"""
-    for site in SITES:
+@pytest.mark.parametrize("onsite", SITES)
+def test_musicbrainz_site_keys_round_trip(bootstrap, qtbot, onsite: str) -> None:
+    """each musicbrainz/<site> key loads into its own box and saves back from it"""
+    # one site on at a time, so a box wired to any other site's key shows up
+    saved = {site: site == onsite for site in SITES}
+    for site, value in saved.items():
         bootstrap.cparser.setValue(f"musicbrainz/{site}", value)
     plugin, qwidget = _load_page(bootstrap)
     qtbot.addWidget(qwidget)
     boxes = _site_boxes(qwidget)
 
-    assert {site: box.isChecked() for site, box in boxes.items()} == dict.fromkeys(SITES, value)
+    assert {site: box.isChecked() for site, box in boxes.items()} == saved
 
-    for box in boxes.values():
-        box.setChecked(not value)
+    for site, box in boxes.items():
+        box.setChecked(not saved[site])
     plugin.save_settingsui(qwidget)
 
-    assert {
-        site: bootstrap.cparser.value(f"musicbrainz/{site}", type=bool) for site in SITES
-    } == dict.fromkeys(SITES, not value)
+    assert {site: bootstrap.cparser.value(f"musicbrainz/{site}", type=bool) for site in SITES} == {
+        site: not value for site, value in saved.items()
+    }
     assert not bootstrap.cparser.contains("musicbrainz/websites")
