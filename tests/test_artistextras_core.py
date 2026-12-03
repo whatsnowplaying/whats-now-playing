@@ -123,12 +123,14 @@ async def test_missingmbid(getconfiguredplugin):  # pylint: disable=redefined-ou
     for pluginname in PLUGINS:
         logging.debug("Testing %s", pluginname)
 
+        metadata = {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"}
         data = await plugins[pluginname].download_async(
-            {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"},
+            metadata,
             imagecache=imagecaches[pluginname],
         )
         if pluginname == "theaudiodb":
-            assert data["artistfanarturls"]
+            # TheAudioDB adds fanart URLs to the metadata it is given, not to its result
+            assert metadata["artistfanarturls"]
             assert data["artistlongbio"]
             assert data["artistwebsites"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistbanner"]
@@ -146,13 +148,14 @@ async def test_featuring1(getconfiguredplugin):  # pylint: disable=redefined-out
     for pluginname in PLUGINS:
         logging.debug("Testing %s", pluginname)
 
+        metadata = {
+            "artist": "Grimes feat Janelle Monáe",
+            "title": "Venus Fly",
+            "album": "Art Angels",
+            "imagecacheartist": "grimesfeatjanellemonae",
+        }
         data = await plugins[pluginname].download_async(
-            {
-                "artist": "Grimes feat Janelle Monáe",
-                "title": "Venus Fly",
-                "album": "Art Angels",
-                "imagecacheartist": "grimesfeatjanellemonae",
-            },
+            metadata,
             imagecache=imagecaches[pluginname],
         )
         if pluginname == "discogs":
@@ -160,7 +163,7 @@ async def test_featuring1(getconfiguredplugin):  # pylint: disable=redefined-out
             assert data["artistlongbio"]
             assert data["artistwebsites"]
         elif pluginname == "theaudiodb":
-            assert data["artistfanarturls"]
+            assert metadata["artistfanarturls"]
             assert data["artistlongbio"]
             assert data["artistwebsites"]
             assert imagecaches[pluginname].urls["grimesfeatjanellemonae"]["artistbanner"]
@@ -233,19 +236,20 @@ async def test_artist_and_mbid(getconfiguredplugin):  # pylint: disable=redefine
     for pluginname in PLUGINS:
         logging.debug("Testing %s", pluginname)
 
+        metadata = {
+            "artist": "Nine Inch Nails",
+            "musicbrainzartistid": ["b7ffd2af-418f-4be2-bdd1-22f8b48613da"],
+            "imagecacheartist": "nineinchnails",
+        }
         data = await plugins[pluginname].download_async(
-            {
-                "artist": "Nine Inch Nails",
-                "musicbrainzartistid": ["b7ffd2af-418f-4be2-bdd1-22f8b48613da"],
-                "imagecacheartist": "nineinchnails",
-            },
+            metadata,
             imagecache=imagecaches[pluginname],
         )
         if pluginname == "theaudiodb":
             assert data["artistlongbio"]
             assert data["artistwebsites"]
         if pluginname in ["fanarttv", "theaudiodb"]:
-            assert data["artistfanarturls"]
+            assert (metadata if pluginname == "theaudiodb" else data)["artistfanarturls"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistbanner"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistlogo"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistthumbnail"]
@@ -277,7 +281,7 @@ async def test_all(getconfiguredplugin):  # pylint: disable=redefined-outer-name
         if pluginname in ["fanarttv", "theaudiodb"]:
             assert imagecaches[pluginname].urls["nineinchnails"]["artistbanner"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistlogo"]
-        assert data["artistfanarturls"]
+        assert (metadata if pluginname == "theaudiodb" else data)["artistfanarturls"]
 
 
 @pytest.mark.xfail(reason="Non-deterministic at the moment")
@@ -305,7 +309,7 @@ async def test_theall(getconfiguredplugin):  # pylint: disable=redefined-outer-n
         if pluginname in ["fanarttv", "theaudiodb"]:
             assert imagecaches[pluginname].urls["nineinchnails"]["artistbanner"]
             assert imagecaches[pluginname].urls["nineinchnails"]["artistlogo"]
-        assert data["artistfanarturls"]
+        assert (metadata if pluginname == "theaudiodb" else data)["artistfanarturls"]
         assert imagecaches[pluginname].urls["nineinchnails"]["artistthumbnail"]
 
 
