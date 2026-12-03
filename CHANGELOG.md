@@ -107,14 +107,15 @@
     tagged the other
 * A momentary MusicBrainz outage no longer leaves a track missing its album,
     label, and date for up to a week afterward
-* Replaying a known track no longer asks MusicBrainz about its artist again
-    each time
 * Files tagged with MusicBrainz IDs, such as by MusicBrainz Picard, now get
     MusicBrainz's artist links and anything else missing from their tags.
-    Having every ID used to skip the lookup altogether
+    Having every ID used to skip the lookup altogether. Replaying a known track
+    also no longer asks MusicBrainz for the artist again each time
 * Web templates opened as localhost or 127.0.0.1 no longer stay blank. They
     connected back to the computer's network address instead of the one the
     page was opened from, which some browsers refuse
+* The stagger, spin and explode templates now show every track. Tracks after
+    the first one could stay hidden behind the previous track's exit effect
 * The settings window fits a 1200x600 screen again, and no longer opens larger
     than it needs to be
 * WNP now opens DJ software libraries read-only. It never wrote to them, but
@@ -129,20 +130,25 @@
     so an upgrade can put the new copy in place before removing the old one
 * Debug logs record MusicBrainz rate limiting and retries again
 
+### Removed
+
+* The MTV templates and their font are no longer included. Copies already in
+    your templates folder keep working, font included
+
 ### Security
 
 * Artist images and album artwork from fanart.tv are now fetched over an
     encrypted connection. The request previously went out unencrypted with
     the fanart.tv API key attached, exposing the key to anything between
     this computer and fanart.tv
-* Updated aiohttp to 3.14.5, certifi to 2026.10.23, nltk to 3.10.4, and
+* Updated aiohttp to 3.14.5, certifi to 2026.11.20, nltk to 3.10.4, and
     pillow to 13.0.0, each of which closes published security advisories. The
     aiohttp ones include the web server WNP runs for overlays, and the pillow
     ones cover image decoding, which handles artwork downloaded from outside
 * Updated charset-normalizer to 3.5.2, dbus-fast to 5.2.0 (Linux),
-    lxml to 6.1.3, pillow-avif-plugin to 1.6.0, pyicu to 2.17 (macOS and
-    Linux), pyinstaller to 6.22.3, pypresence to 4.6.2, rapidfuzz to 3.14.6,
-    requests-cache to 1.3.3, setuptools to 83.0.0, truststore to 0.10.5,
+    lxml to 6.1.3, mac-alias to 2.2.4 (macOS), pillow-avif-plugin to 1.6.0,
+    pyicu to 2.17 (macOS and Linux), pyinstaller to 6.22.3, pypresence to
+    4.6.2, rapidfuzz to 3.14.6, requests-cache to 1.3.3, truststore to 0.10.5,
     url_normalize to 3.1.0, wnpmb to 0.6.0, and zeroconf to 0.154.0
 
 ## Version 5.2.2 - 2026-06-20
