@@ -206,7 +206,7 @@ class Plugin(ArtistExtrasPlugin):
 
                 if page.data["claims"].get("P434"):
                     mymeta["musicbrainzartistid"] = page.data["claims"].get("P434")
-                mymeta["artistwebsites"] = []
+                mymeta.setdefault("artistwebsites", [])
                 if page.data["claims"].get("P1953"):
                     mymeta["artistwebsites"].append(
                         f"https://discogs.com/artist/{page.data['claims'].get('P1953')[0]}"

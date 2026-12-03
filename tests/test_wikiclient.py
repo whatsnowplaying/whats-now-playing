@@ -12,8 +12,8 @@ import nowplaying.wikiclient
 WIKIDATA_API = re.compile(r"^https://www\.wikidata\.org/w/api\.php\b.*")
 
 
-def _claim(value: str) -> dict:
-    return {"mainsnak": {"datavalue": {"value": value}}}
+def _claim(value: str, rank: str = "normal") -> dict:
+    return {"mainsnak": {"datavalue": {"value": value}}, "rank": rank}
 
 
 @pytest.mark.parametrize(
@@ -34,6 +34,10 @@ def _claim(value: str) -> dict:
         (
             {"P3192": [_claim("ACDC"), _claim("AC/DC"), {"mainsnak": {"snaktype": "novalue"}}]},
             {"P3192": ["ACDC", "AC/DC"]},
+        ),
+        (
+            {"P3192": [_claim("ACDC", rank="deprecated"), _claim("AC/DC")]},
+            {"P3192": ["AC/DC"]},
         ),
         ({"P1953": [_claim("3857")]}, {"P1953": ["3857"]}),
     ],

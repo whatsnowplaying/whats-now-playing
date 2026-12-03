@@ -220,10 +220,11 @@ class AsyncWikiClient:
                     if "datavalue" in claim["mainsnak"]
                 ]
             if "P3192" in claims:  # Last.fm ID
+                # a deprecated old name would make one current ID look ambiguous
                 result["claims"]["P3192"] = [
                     claim["mainsnak"]["datavalue"]["value"]
                     for claim in claims["P3192"]
-                    if "datavalue" in claim["mainsnak"]
+                    if "datavalue" in claim["mainsnak"] and claim.get("rank") != "deprecated"
                 ]
             if "P18" in claims:  # Image
                 result["claims"]["P18"] = [

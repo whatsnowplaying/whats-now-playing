@@ -985,3 +985,40 @@ async def test_wikimedia_lastfm_website_from_wikidata(
         )
 
     assert result["artistwebsites"] == expected
+
+
+@pytest.mark.asyncio
+async def test_wikimedia_websites_from_every_entity(bootstrap) -> None:
+    """Each Wikidata entity's links are kept, not just the last one's"""
+    config = bootstrap
+    configuresettings("wikimedia", config.cparser)
+    for key in ("bio", "fanart", "thumbnails"):
+        config.cparser.setValue(f"wikimedia/{key}", False)
+    plugins = configureplugins(config)
+    pages = {
+        "Q1": {"P1953": ["111"], "P3192": ["WNP+Mock+One"]},
+        "Q2": {"P1953": ["222"]},
+    }
+
+    async def fake_page(entity: str, **_kwargs) -> nowplaying.wikiclient.WikiPage:
+        page = nowplaying.wikiclient.WikiPage(entity)
+        page.data = {"claims": pages[entity]}
+        return page
+
+    with patch("nowplaying.wikiclient.get_page_async", AsyncMock(side_effect=fake_page)):
+        result = await plugins["wikimedia"].download_async(
+            {
+                "artist": "WNP Mock Artist",
+                "imagecacheartist": "wnpmockartist",
+                "artistwebsites": [
+                    "https://www.wikidata.org/wiki/Q1",
+                    "https://www.wikidata.org/wiki/Q2",
+                ],
+            },
+        )
+
+    assert result["artistwebsites"] == [
+        "https://discogs.com/artist/111",
+        "https://www.last.fm/music/WNP+Mock+One",
+        "https://discogs.com/artist/222",
+    ]

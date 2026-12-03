@@ -10,7 +10,7 @@ No API key is required.
 * Artist websites: the artist's Discogs and Last.fm pages, taken from Wikidata
 
 Wikimedia always adds those two pages to `artistwebsites` when Wikidata has them. The Last.fm
-page is skipped when Wikidata lists more than one Last.fm name for the artist, since there is no
+page is skipped when Wikidata lists more than one current Last.fm name for the artist, since there is no
 telling which one other services link to. As with every service, they are dropped when the file has
 its own website tags, unless the **Artist Websites** checkbox under **Recognition & Replacement** is on.
 
