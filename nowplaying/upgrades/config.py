@@ -217,7 +217,6 @@ class UpgradeConfig:
         mapping = {
             "acoustidmb/emailaddress": "musicbrainz/emailaddress",
             "acoustidmb/enabled": "musicbrainz/enabled",
-            "acoustidmb/websites": "musicbrainz/websites",
             "acoustidmb/bandcamp": "musicbrainz/bandcamp",
             "acoustidmb/homepage": "musicbrainz/homepage",
             "acoustidmb/lastfm": "musicbrainz/lastfm",

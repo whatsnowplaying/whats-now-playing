@@ -249,7 +249,7 @@ class Plugin(ArtistExtrasPlugin):
         else:
             qwidget.wikimedia_checkbox.setChecked(False)
 
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             func = getattr(qwidget, f"{field}_checkbox")
             func.setChecked(self.config.cparser.value(f"wikimedia/{field}", type=bool))
         qwidget.bio_iso_lineedit.setText(self.config.cparser.value("wikimedia/bio_iso"))
@@ -263,7 +263,7 @@ class Plugin(ArtistExtrasPlugin):
 
         self.config.cparser.setValue("wikimedia/enabled", qwidget.wikimedia_checkbox.isChecked())
 
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             func = getattr(qwidget, f"{field}_checkbox")
             self.config.cparser.setValue(f"wikimedia/{field}", func.isChecked())
         self.config.cparser.setValue(
@@ -274,7 +274,7 @@ class Plugin(ArtistExtrasPlugin):
         )
 
     def defaults(self, qsettings):
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             qsettings.setValue(f"wikimedia/{field}", True)
 
         qsettings.setValue("wikimedia/enabled", True)
