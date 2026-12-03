@@ -44,7 +44,7 @@ jobs:
           ps aux --sort=-%cpu 2>/dev/null | head -20 || ps aux | sort -rk3 | head -20
       - name: icu
         run: |
-          brew update --preinstall || true
+          brew update --auto-update || true
           brew install pkg-config icu4c
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
