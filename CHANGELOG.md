@@ -107,11 +107,10 @@
     tagged the other
 * A momentary MusicBrainz outage no longer leaves a track missing its album,
     label, and date for up to a week afterward
-* Replaying a known track no longer asks MusicBrainz about its artist again
-    each time
 * Files tagged with MusicBrainz IDs, such as by MusicBrainz Picard, now get
     MusicBrainz's artist links and anything else missing from their tags.
-    Having every ID used to skip the lookup altogether
+    Having every ID used to skip the lookup altogether. Replaying a known track
+    also no longer asks MusicBrainz for the artist again each time
 * Web templates opened as localhost or 127.0.0.1 no longer stay blank. They
     connected back to the computer's network address instead of the one the
     page was opened from, which some browsers refuse
