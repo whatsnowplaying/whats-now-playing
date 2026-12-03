@@ -3187,7 +3187,10 @@ updates required.</p>
 <p>WNP automatically downloads cover art and artist images as each track plays —
 no manual uploads or per-track tagging required.  Sources are queried in
 priority order; the first provider with usable data wins.  Multiple providers
-can be enabled together for fallback coverage.</p>
+can be enabled together for fallback coverage.  Artist website links are
+instead gathered from every enabled provider, with duplicates dropped, unless
+the track's own website tags are kept (see
+<a href="../reference/templatevariables/#artist-websites">Artist Websites</a>).</p>
 <table>
 <thead>
 <tr>
@@ -3218,7 +3221,7 @@ can be enabled together for fallback coverage.</p>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>bundled</td>
+<td>preset‡</td>
 </tr>
 <tr>
 <td><strong><a href="../extras/discogs/">Discogs</a></strong></td>
@@ -3236,15 +3239,20 @@ can be enabled together for fallback coverage.</p>
 </tr>
 <tr>
 <td><strong><a href="../extras/lastfm/">Last.fm</a></strong></td>
-<td></td>
+<td>✓</td>
 <td></td>
 <td>✓</td>
-<td>free*</td>
+<td>Pro†</td>
 </tr>
 </tbody>
 </table>
-<p>* Free signup required for an API key.  Last.fm's free tier is
-non-commercial; commercial broadcasters should consult their licence.</p>
+<p>* Free signup required for an API key.</p>
+<p>† The API key's owner needs a paid Last.fm Pro subscription; Last.fm has
+required one for these lookups since 1 December 2026.  Last.fm's API terms
+limit use to non-commercial projects; commercial broadcasters should consult
+them.</p>
+<p>‡ TheAudioDB's public free key is filled in by default; a premium key raises
+its rate limits.</p>
 <p>Artist biographies are deduplicated per session; the same bio will not be
 shown twice during a stream.</p>
 <h2 id="outputs-and-display">Outputs and Display<a class="headerlink" href="#outputs-and-display" title="Permanent link">&para;</a></h2>

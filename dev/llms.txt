@@ -51,9 +51,10 @@
 >   community leaderboard at whatsnowplaying.com.
 > - **Artist enrichment**: Fetches artist bios, album cover art, images, and logos
 >   from Discogs, FanArt.TV, TheAudioDB, Last.fm, Wikimedia, and MusicBrainz
->   Cover Art Archive for display in overlays and bots. Most services require a
->   free API key; MusicBrainz and Cover Art Archive are free with no key required;
->   TheAudioDB includes a free key bundled with the app.
+>   Cover Art Archive for display in overlays and bots. Discogs and FanArt.TV
+>   require a free API key; Last.fm requires a key whose owner has Last.fm Pro;
+>   TheAudioDB comes preset with its public free key; Wikimedia, MusicBrainz and
+>   Cover Art Archive need no key.
 > - **Track requests**: Viewers request tracks via Twitch channel point
 >   redemptions or chat commands.
 > - **Community charts and DJ profile**: whatsnowplaying.com builds a public

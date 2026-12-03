@@ -2901,19 +2901,22 @@
 <li>Album cover art</li>
 </ul>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
-<p>An API key from <a href="https://www.theaudiodb.com">TheAudioDB</a> is required. A free tier is available
-using <code>123</code> as the API key, limited to 30 requests per minute. Higher limits are available via
-a Patreon subscription.</p>
+<p><a href="https://www.theaudiodb.com">TheAudioDB</a> needs an API key. What's Now Playing fills in
+TheAudioDB's public free key, so it works without signing up. The free key is limited to
+30 requests per minute and some lookups return fewer results. A
+<a href="https://www.theaudiodb.com/pricing">premium key</a> raises those limits.</p>
+<p>If the API key field is left empty, TheAudioDB lookups are skipped.</p>
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
 <p><a href="../images/theaudiodb.png"><img alt="TheAudioDB Settings" src="../images/theaudiodb.png" /></a></p>
 <blockquote>
 <p><strong>Note</strong>: TheAudioDB settings are under <strong>Artist Data</strong> in the Settings menu.</p>
 </blockquote>
 <h3 id="getting-an-api-key">Getting an API Key<a class="headerlink" href="#getting-an-api-key" title="Permanent link">&para;</a></h3>
+<p>The free key is already filled in, so no steps are needed to start. For higher limits:</p>
 <ol>
-<li>Subscribe via <a href="https://www.patreon.com/theaudiodb">TheAudioDB on Patreon</a></li>
-<li>Follow the instructions provided to receive your API key</li>
-<li>Paste it into the <strong>TheAudioDB API Key</strong> field in What's Now Playing</li>
+<li>Upgrade to premium at <a href="https://www.theaudiodb.com/pricing">https://www.theaudiodb.com/pricing</a></li>
+<li>Copy the premium API key from your TheAudioDB user profile</li>
+<li>Paste it into the <strong>TheAudioDB API Key</strong> field in What's Now Playing, replacing the free key</li>
 </ol>
 <h3 id="content-options">Content Options<a class="headerlink" href="#content-options" title="Permanent link">&para;</a></h3>
 <p>Once enabled and an API key is entered, select what to download:</p>
@@ -2938,7 +2941,9 @@ is more accurate and avoids collisions between artists who share a name.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="no-results-returned">No results returned<a class="headerlink" href="#no-results-returned" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Verify the API key is correct and your Patreon subscription is active</li>
+<li>Verify the API key field is not empty. The free key is shown in the description on the
+  settings page</li>
+<li>If you use a premium key, verify it is correct and your premium subscription is active</li>
 <li>Check that the artist exists on <a href="https://www.theaudiodb.com">TheAudioDB.com</a> by searching manually</li>
 </ul>
 <h3 id="wrong-artist-returned">Wrong artist returned<a class="headerlink" href="#wrong-artist-returned" title="Permanent link">&para;</a></h3>

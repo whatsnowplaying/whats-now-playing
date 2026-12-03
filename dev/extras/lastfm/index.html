@@ -1948,6 +1948,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#log-warns-that-the-api-key-needs-a-lastfm-pro-subscription" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log warns that the API key needs a Last.fm Pro subscription
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#wrong-biography-returned" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2898,8 +2909,10 @@ database of artist biographies and metadata.</p>
 <li>Album cover art</li>
 </ul>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
-<p>A free API key from <a href="https://www.last.fm/api">Last.fm</a> is required. Registration is free with no
-rate limits imposed for typical usage.</p>
+<p>An API key from <a href="https://www.last.fm/api">Last.fm</a> is required, and the account that owns it needs
+an active <a href="https://www.last.fm/pro">Last.fm Pro</a> subscription. Since 1 December 2026 Last.fm
+rejects the lookups What's Now Playing makes (artist and album info) from keys whose owner does
+not have Pro. Creating the key itself is free.</p>
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
 <p><a href="../images/lastfm.png"><img alt="Last.fm Settings" src="../images/lastfm.png" /></a></p>
 <blockquote>
@@ -2907,7 +2920,8 @@ rate limits imposed for typical usage.</p>
 </blockquote>
 <h3 id="getting-an-api-key">Getting an API Key<a class="headerlink" href="#getting-an-api-key" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Sign in or register at <a href="https://www.last.fm/join">https://www.last.fm/join</a></li>
+<li>Sign in or register at <a href="https://www.last.fm/join">https://www.last.fm/join</a>, and make sure the account has
+   <a href="https://www.last.fm/pro">Last.fm Pro</a></li>
 <li>Visit <a href="https://www.last.fm/api/account/create">https://www.last.fm/api/account/create</a> to create an API account</li>
 <li>Fill in the application name and description (any values work for personal use)</li>
 <li>Copy the <strong>API key</strong> shown on the confirmation page</li>
@@ -2939,6 +2953,13 @@ enabled.</p>
 <li>Verify the API key is correct</li>
 <li>Check that the artist exists on <a href="https://www.last.fm">Last.fm</a> by searching manually</li>
 <li>Last.fm's autocorrection may redirect the name; check what name is returned in the logs</li>
+</ul>
+<h3 id="log-warns-that-the-api-key-needs-a-lastfm-pro-subscription">Log warns that the API key needs a Last.fm Pro subscription<a class="headerlink" href="#log-warns-that-the-api-key-needs-a-lastfm-pro-subscription" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Last.fm refused the request because the account that owns the API key does not have an active
+  Last.fm Pro subscription. Until it does, new Last.fm lookups fail; artists looked up
+  before then keep their cached Last.fm data for up to a week.</li>
+<li>Once the account has Pro, lookups work again from the next track without restarting</li>
 </ul>
 <h3 id="wrong-biography-returned">Wrong biography returned<a class="headerlink" href="#wrong-biography-returned" title="Permanent link">&para;</a></h3>
 <ul>
