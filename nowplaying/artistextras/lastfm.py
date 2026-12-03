@@ -27,6 +27,8 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     """handler for Last.fm"""
 
     API_URL = "https://ws.audioscrobbler.com/2.0/"
+    # Last.fm error 33: key owner lacks a Pro subscription (enforced from 2026-12-01)
+    PRO_REQUIRED_ERROR = 33
 
     def __init__(
         self, config: nowplaying.config.ConfigFile | None = None, qsettings: "QSettings" = None
@@ -34,6 +36,15 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         super().__init__(config=config, qsettings=qsettings)
         self.displayname: str = "Last.fm"
         self.priority: int = 60
+
+    @classmethod
+    def _is_pro_required(cls, content: bytes) -> bool:
+        """True if a Last.fm error body is the Pro-subscription rejection."""
+        try:
+            data = orjson.loads(content)
+        except orjson.JSONDecodeError:
+            return False
+        return isinstance(data, dict) and data.get("error") == cls.PRO_REQUIRED_ERROR
 
     async def _get_json(self, url: str) -> dict | None:  # pylint: disable=too-many-return-statements
         """Fetch a Last.fm API URL and return the parsed JSON, or None on error."""
@@ -59,6 +70,13 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
             if response.status_code == 404:
                 logging.debug("Last.fm 404 for %s — artist/album not found", safe_url)
                 return {}  # stable negative: cache with negative_ttl
+            if response.status_code == 403 and self._is_pro_required(response.content):
+                logging.warning(
+                    "Last.fm rejected the API key: its owner needs an active Last.fm Pro"
+                    " subscription. New Last.fm lookups fail until it has one."
+                )
+                # not cached, so an upgraded key works from the next track
+                return None
             if response.status_code != 200:
                 logging.warning("Last.fm HTTP %d for %s", response.status_code, safe_url)
                 return None

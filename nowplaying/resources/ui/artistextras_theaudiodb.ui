@@ -220,7 +220,7 @@
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;p&gt;Use &lt;span style=&quot;font-weight:600;&quot;&gt;123&lt;/span&gt; as a free API key (30 requests/minute) or enter your personal key for higher limits.&lt;/p&gt;
+&lt;p&gt;&lt;span style=&quot;font-weight:600;&quot;&gt;123&lt;/span&gt; is TheAudioDB's free API key (30 requests/minute). Enter a premium key for higher limits.&lt;/p&gt;
 &lt;p&gt;See the Artist Extras documentation for details.&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</string>
      </property>

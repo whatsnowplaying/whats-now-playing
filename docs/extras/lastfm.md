@@ -11,8 +11,10 @@ database of artist biographies and metadata.
 
 ## Requirements
 
-A free API key from [Last.fm](https://www.last.fm/api) is required. Registration is free with no
-rate limits imposed for typical usage.
+An API key from [Last.fm](https://www.last.fm/api) is required, and the account that owns it needs
+an active [Last.fm Pro](https://www.last.fm/pro) subscription. Since 1 December 2026 Last.fm
+rejects the lookups What's Now Playing makes (artist and album info) from keys whose owner does
+not have Pro. Creating the key itself is free.
 
 ## Setup
 
@@ -22,7 +24,8 @@ rate limits imposed for typical usage.
 
 ### Getting an API Key
 
-1. Sign in or register at <https://www.last.fm/join>
+1. Sign in or register at <https://www.last.fm/join>, and make sure the account has
+   [Last.fm Pro](https://www.last.fm/pro)
 2. Visit <https://www.last.fm/api/account/create> to create an API account
 3. Fill in the application name and description (any values work for personal use)
 4. Copy the **API key** shown on the confirmation page
@@ -62,6 +65,13 @@ enabled.
 * Verify the API key is correct
 * Check that the artist exists on [Last.fm](https://www.last.fm) by searching manually
 * Last.fm's autocorrection may redirect the name; check what name is returned in the logs
+
+### Log warns that the API key needs a Last.fm Pro subscription
+
+* Last.fm refused the request because the account that owns the API key does not have an active
+  Last.fm Pro subscription. Until it does, new Last.fm lookups fail; artists looked up
+  before then keep their cached Last.fm data for up to a week.
+* Once the account has Pro, lookups work again from the next track without restarting
 
 ### Wrong biography returned
 
