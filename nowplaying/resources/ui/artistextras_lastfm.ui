@@ -161,7 +161,7 @@
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;p&gt;Last.fm is a music service that tracks listening habits and provides artist biographies and metadata.&lt;/p&gt;
-&lt;p&gt;An API key is required. Register at last.fm/api to obtain a free key.&lt;/p&gt;
+&lt;p&gt;An API key is required, and its owner needs a Last.fm Pro subscription.&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</string>
      </property>
     </widget>

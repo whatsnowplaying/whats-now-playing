@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """test artistextras lastfm plugin"""
 
+import logging
 import os
 import urllib.parse
 
@@ -14,6 +15,7 @@ from utils_artistextras import (
 )
 
 import nowplaying.artistextras.lastfm
+import nowplaying.config
 import nowplaying.datacache
 from tests.utils_images import jpeg_bytes
 
@@ -257,6 +259,80 @@ async def test_lastfm_http_error(bootstrap):
         )
 
     assert result is None
+
+
+PRO_REQUIRED_BODY = {
+    "message": (
+        "Pro Required - The owner of this API key must have an active Pro subscription"
+        " to call this method"
+    ),
+    "error": 33,
+}
+
+
+@pytest.mark.asyncio
+async def test_lastfm_pro_required_warns_and_not_cached(
+    bootstrap: nowplaying.config.ConfigFile, caplog: pytest.LogCaptureFixture
+) -> None:
+    """403 error 33 logs the Pro warning every time and is not cached"""
+    plugin = _setup_plugin(bootstrap)
+    metadata = {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"}
+
+    with (
+        caplog.at_level(logging.WARNING),
+        respx.mock(using="httpcore2", assert_all_called=False) as mock_http,
+    ):
+        route = mock_http.get(WNP_MOCK_URL).mock(
+            return_value=httpx.Response(403, json=PRO_REQUIRED_BODY)
+        )
+        assert await plugin.download_async(dict(metadata)) is None
+        assert await plugin.download_async(dict(metadata)) is None
+
+    assert route.call_count == 2
+    warnings = [rec.getMessage() for rec in caplog.records if rec.levelno == logging.WARNING]
+    assert len(warnings) == 2
+    assert all("Last.fm Pro" in msg for msg in warnings)
+    assert "HTTP 403" not in caplog.text
+
+    # once the key is upgraded the next lookup succeeds without a restart
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+        result = await plugin.download_async(dict(metadata))
+
+    assert result is not None
+    assert result["artistlongbio"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'{"error": 10, "message": "Invalid API key"}',
+        b"<html>Forbidden</html>",
+        b"",
+    ],
+    ids=["other-error", "html", "empty"],
+)
+@pytest.mark.asyncio
+async def test_lastfm_403_not_pro_required(
+    bootstrap: nowplaying.config.ConfigFile,
+    caplog: pytest.LogCaptureFixture,
+    body: bytes,
+) -> None:
+    """403 without error 33 keeps the generic HTTP warning"""
+    plugin = _setup_plugin(bootstrap)
+
+    with (
+        caplog.at_level(logging.WARNING),
+        respx.mock(using="httpcore2", assert_all_called=False) as mock_http,
+    ):
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(403, content=body))
+        result = await plugin.download_async(
+            {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
+        )
+
+    assert result is None
+    assert "Last.fm HTTP 403" in caplog.text
+    assert "Last.fm Pro" not in caplog.text
 
 
 @pytest.mark.asyncio
