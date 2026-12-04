@@ -7,7 +7,12 @@ No API key is required.
 
 * Artist biographies (from Wikipedia)
 * Artist images (fan art, thumbnails from Wikimedia Commons)
-* Artist websites
+* Artist websites: the artist's Discogs and Last.fm pages, taken from Wikidata
+
+Wikimedia always adds those two pages to `artistwebsites` when Wikidata has them. The Last.fm
+page is skipped when Wikidata lists more than one current Last.fm name for the artist, since there is no
+telling which one other services link to. As with every service, they are dropped when the file has
+its own website tags, unless the **Artist Websites** checkbox under **Recognition & Replacement** is on.
 
 ## Requirements
 
@@ -45,8 +50,11 @@ when your preferred language is not available.
 
 ### No results returned
 
-* Confirm another Artist Extras plugin is enabled and returning website data. Wikimedia
-  needs a Wikidata URL from the artist's website list to perform a lookup
+* Confirm the file has a Wikidata `website` tag or that MusicBrainz is enabled. Wikimedia
+  needs a Wikidata URL in the artist's website list, and all Artist Extras plugins run at the
+  same time, so links found by Discogs, TheAudioDB or the others arrive too late for it. If the
+  file has other website tags, MusicBrainz's Wikidata link is only added when **Artist Websites**
+  under **Recognition & Replacement** is on
 * Check that the artist has a Wikipedia article
 
 ### No biography despite a match
