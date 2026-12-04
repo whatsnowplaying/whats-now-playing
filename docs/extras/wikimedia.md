@@ -35,7 +35,6 @@ Wikimedia is enabled by default and requires no API key or account.
 
 * **Fanart** — larger images from Wikimedia Commons
 * **Thumbnails** — smaller images from Wikimedia Commons
-* **Websites** — has no effect; the pages listed above are always added
 * **Biography** — Wikipedia article text
 
 Enable only what your templates actually use.

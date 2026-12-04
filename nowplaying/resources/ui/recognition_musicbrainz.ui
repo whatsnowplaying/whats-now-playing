@@ -98,16 +98,6 @@
     </widget>
    </item>
    <item>
-    <widget class="QCheckBox" name="websites_checkbox">
-     <property name="text">
-      <string>Include artist websites from MusicBrainz</string>
-     </property>
-     <property name="checked">
-      <bool>false</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
     <layout class="QHBoxLayout" name="websites_layout">
      <item>
       <widget class="QTextBrowser" name="website_help_text">
@@ -133,9 +123,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <layout class="QVBoxLayout" name="websitedata_gridlayout">
        <item>
         <widget class="QCheckBox" name="ws_homepage_checkbox">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>Official Homepage</string>
          </property>
@@ -146,9 +133,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </item>
        <item>
         <widget class="QCheckBox" name="ws_bandcamp_checkbox">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>Bandcamp</string>
          </property>
@@ -156,9 +140,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </item>
        <item>
         <widget class="QCheckBox" name="ws_discogs_checkbox">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>Discogs</string>
          </property>
@@ -169,9 +150,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </item>
        <item>
         <widget class="QCheckBox" name="ws_lastfm_checkbox">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>last.fm</string>
          </property>
@@ -179,9 +157,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </item>
        <item>
         <widget class="QCheckBox" name="ws_musicbrainz_checkbox">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>MusicBrainz</string>
          </property>
@@ -241,35 +216,29 @@ li.checked::marker { content: &quot;\2612&quot;; }
   <connection>
    <sender>musicbrainz_checkbox</sender>
    <signal>toggled(bool)</signal>
-   <receiver>websites_checkbox</receiver>
-   <slot>setEnabled(bool)</slot>
-  </connection>
-  <connection>
-   <sender>websites_checkbox</sender>
-   <signal>toggled(bool)</signal>
    <receiver>ws_homepage_checkbox</receiver>
    <slot>setEnabled(bool)</slot>
   </connection>
   <connection>
-   <sender>websites_checkbox</sender>
+   <sender>musicbrainz_checkbox</sender>
    <signal>toggled(bool)</signal>
    <receiver>ws_bandcamp_checkbox</receiver>
    <slot>setEnabled(bool)</slot>
   </connection>
   <connection>
-   <sender>websites_checkbox</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>ws_lastfm_checkbox</receiver>
-   <slot>setEnabled(bool)</slot>
-  </connection>
-  <connection>
-   <sender>websites_checkbox</sender>
+   <sender>musicbrainz_checkbox</sender>
    <signal>toggled(bool)</signal>
    <receiver>ws_discogs_checkbox</receiver>
    <slot>setEnabled(bool)</slot>
   </connection>
   <connection>
-   <sender>websites_checkbox</sender>
+   <sender>musicbrainz_checkbox</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>ws_lastfm_checkbox</receiver>
+   <slot>setEnabled(bool)</slot>
+  </connection>
+  <connection>
+   <sender>musicbrainz_checkbox</sender>
    <signal>toggled(bool)</signal>
    <receiver>ws_musicbrainz_checkbox</receiver>
    <slot>setEnabled(bool)</slot>
