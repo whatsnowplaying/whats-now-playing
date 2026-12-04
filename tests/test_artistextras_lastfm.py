@@ -734,8 +734,8 @@ async def test_lastfm_live_coverart(bootstrap, isolated_api_cache):  # pylint: d
 async def test_lastfm_contributes_alongside_other_websites(bootstrap, aiointercept_mock):
     """Another provider's websites must not silence last.fm.
 
-    The last.fm page is a resource nothing else supplies, and _artist_extras()
-    merges the lists rather than keeping one, so declining here only lost it.
+    _artist_extras() merges the lists rather than keeping one, so declining
+    here could only lose the last.fm page.
     """
     plugin, imagecache = _setup_plugin(bootstrap)
 

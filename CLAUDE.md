@@ -235,23 +235,19 @@ testing is essential:
 **Critical DJ Software Requirement - No Exceptions During Live Performance:**
 
 DJ software cannot crash during live performances. All artistextras plugins must
-handle ALL error conditions gracefully (return None/empty data) rather than
-raising exceptions. Tests enforce this with `pytest.fail()` if any exceptions
-occur:
+handle ALL error conditions gracefully (return `None`; Wikimedia returns `{}`)
+rather than raising exceptions. Tests assert that exact value:
 
 ```python
-try:
-    result = await plugin.download_async(metadata, imagecache=imagecache)
-    assert result is None or isinstance(result, dict)
-except Exception as exc:  # pylint: disable=broad-exception-caught
-    pytest.fail(f'Plugin raised exception: {exc}. '
-               f'Plugins must handle all errors gracefully for live performance.')
+result = await plugin.download_async(metadata)
+assert result is None  # == {} for wikimedia
 ```
 
 **Testing Best Practices:**
 
 - Always run `pylint` after adding new tests to maintain code quality
-- Use `pytest.fail()` instead of logging warnings when plugins raise exceptions
+- A test must be able to fail. If its assertion holds for any output, it tests nothing
+- Don't wrap plugin calls in `try`/`pytest.fail()`: an exception already fails the test
 - Test malformed data extensively - DJs encounter inconsistent metadata
 - Focus on edge cases that could occur during live DJ sets
 - Use proper import organization (all imports at top of file, not inline)
@@ -294,7 +290,8 @@ Each artistextras plugin should have comprehensive test coverage including:
 Key files with comprehensive coverage examples:
 
 - `tests/test_artistextras_discogs.py` (~1200 lines, 30+ tests)
-- `tests/test_artistextras_wikimedia.py` (20+ tests covering edge cases)
+- `tests/test_artistextras_wikimedia.py` and `tests/test_artistextras_wikimedia_contract.py`
+  (plugin output; error and bad-input handling)
 - `tests/test_artistextras_theaudiodb.py` (includes critical fallback testing)
 - `tests/test_musicbrainz.py` (25+ tests for complex artist scenarios)
 

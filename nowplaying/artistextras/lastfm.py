@@ -257,9 +257,9 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
             if bio := self._clean_bio(raw_bio):
                 result["artistlongbio"] = bio
 
-        # Offered whatever else was found: the last.fm page is a resource no
-        # other provider supplies, and _artist_extras() merges rather than
-        # picking one list, so staying quiet here only loses it.
+        # Offered whatever else was found: _artist_extras() merges the lists
+        # and drops duplicates, so a link another provider also has costs
+        # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
             if url := artist_info.get("url"):
                 result["artistwebsites"] = [url]
