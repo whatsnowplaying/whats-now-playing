@@ -2862,8 +2862,12 @@ No API key is required.</p>
 <ul>
 <li>Artist biographies (from Wikipedia)</li>
 <li>Artist images (fan art, thumbnails from Wikimedia Commons)</li>
-<li>Artist websites</li>
+<li>Artist websites: the artist's Discogs and Last.fm pages, taken from Wikidata</li>
 </ul>
+<p>Wikimedia always adds those two pages to <code>artistwebsites</code> when Wikidata has them. The Last.fm
+page is skipped when Wikidata lists more than one current Last.fm name for the artist, since there is no
+telling which one other services link to. As with every service, they are dropped when the file has
+its own website tags, unless the <strong>Artist Websites</strong> checkbox under <strong>Recognition &amp; Replacement</strong> is on.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <p>Wikimedia identifies artists by looking for a <strong>Wikidata URL</strong> in the artist's website list.
 This URL can come from a <code>website</code> tag embedded in the music file, or from the <strong>MusicBrainz</strong>
@@ -2891,8 +2895,11 @@ when your preferred language is not available.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="no-results-returned">No results returned<a class="headerlink" href="#no-results-returned" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Confirm another Artist Extras plugin is enabled and returning website data. Wikimedia
-  needs a Wikidata URL from the artist's website list to perform a lookup</li>
+<li>Confirm the file has a Wikidata <code>website</code> tag or that MusicBrainz is enabled. Wikimedia
+  needs a Wikidata URL in the artist's website list, and all Artist Extras plugins run at the
+  same time, so links found by Discogs, TheAudioDB or the others arrive too late for it. If the
+  file has other website tags, MusicBrainz's Wikidata link is only added when <strong>Artist Websites</strong>
+  under <strong>Recognition &amp; Replacement</strong> is on</li>
 <li>Check that the artist has a Wikipedia article</li>
 </ul>
 <h3 id="no-biography-despite-a-match">No biography despite a match<a class="headerlink" href="#no-biography-despite-a-match" title="Permanent link">&para;</a></h3>
