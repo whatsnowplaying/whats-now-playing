@@ -32,7 +32,6 @@ async def test_wikimedia_timeout_handling(bootstrap):
     nowplaying.wikiclient.get_page_async = mock_timeout
 
     try:
-        # Should handle timeout gracefully and return None
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -92,7 +91,6 @@ async def test_wikimedia_http_error_handling(bootstrap):
         nowplaying.wikiclient.get_page_async = make_mock_http_error(error_code)
 
         try:
-            # Should handle HTTP errors gracefully and return None
             result = await plugin.download_async(
                 {
                     "artist": "WNP Mock Artist",
@@ -172,25 +170,18 @@ async def test_wikimedia_malformed_urls(bootstrap, malformed_urls, test_id):
     page = nowplaying.wikiclient.WikiPage(entity="Q1", lang="en")
     page.data = {"claims": {"P1953": ["1"]}, "description": "WNP Mock Artist"}
     fetch = AsyncMock(return_value=page)
-    try:
-        with patch("nowplaying.wikiclient.get_page_async", fetch):
-            result = await plugin.download_async(
-                {
-                    "artist": "WNP Mock Artist",
-                    "imagecacheartist": "wnpmockartist",
-                    "artistwebsites": malformed_urls,
-                },
-            )
-
-        assert result == {}
-        fetch.assert_not_awaited()
-        logging.info("Malformed URL case (%s) handled gracefully", test_id)
-
-    except Exception as exc:  # pylint: disable=broad-exception-caught
-        pytest.fail(
-            f"Wikimedia plugin raised exception for malformed URL case ({test_id}): {exc}. "
-            f"Plugins must handle all errors gracefully for live performance."
+    with patch("nowplaying.wikiclient.get_page_async", fetch):
+        result = await plugin.download_async(
+            {
+                "artist": "WNP Mock Artist",
+                "imagecacheartist": "wnpmockartist",
+                "artistwebsites": malformed_urls,
+            },
         )
+
+    assert result == {}
+    fetch.assert_not_awaited()
+    logging.info("Malformed URL case (%s) handled gracefully", test_id)
 
 
 @pytest.mark.parametrize(
@@ -216,18 +207,11 @@ async def test_wikimedia_missing_metadata_fields(bootstrap, metadata, test_id):
 
     logging.debug("Testing missing metadata (%s): %s", test_id, metadata)
 
-    try:
-        result = await plugin.download_async(metadata)
+    result = await plugin.download_async(metadata)
 
-        # Should handle missing metadata gracefully (return empty dict)
-        assert result == {}
-        logging.info("Missing metadata case (%s) handled gracefully", test_id)
-
-    except Exception as exc:  # pylint: disable=broad-exception-caught
-        pytest.fail(
-            f"Wikimedia plugin raised exception for missing metadata case ({test_id}): {exc}. "
-            f"Plugins must handle all errors gracefully for live performance."
-        )
+    # Should handle missing metadata gracefully (return empty dict)
+    assert result == {}
+    logging.info("Missing metadata case (%s) handled gracefully", test_id)
 
 
 @pytest.mark.asyncio
@@ -276,12 +260,6 @@ async def test_wikimedia_malformed_content_handling(bootstrap):
             # Should return empty dict on malformed response, not crash
             assert result == {}
             logging.info("Malformed response %d handled gracefully", i)
-
-        except Exception as exc:  # pylint: disable=broad-exception-caught
-            pytest.fail(
-                f"Wikimedia plugin raised exception for malformed response {i}: {exc}. "
-                f"Plugins must handle all errors gracefully for live performance."
-            )
 
         finally:
             # Restore original function
