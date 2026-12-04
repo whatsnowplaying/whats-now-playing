@@ -2846,9 +2846,8 @@ corporation dedicated to keeping MusicBrainz free and open source.</p>
 <li>Check "Enable MusicBrainz metadata lookups"</li>
 <li>Enter your email address (required for API access)</li>
 <li>Check "Fetch cover art from Cover Art Archive" to enable album cover art (on by default)</li>
-<li>Configure website options:</li>
-<li>Check "Ask MusicBrainz for artist's websites" to fetch website links</li>
-<li>Select which types of websites you want included</li>
+<li>Select which types of artist website links MusicBrainz should add. Its Wikidata link is
+   always added, since Wikimedia needs it</li>
 <li>Click Save</li>
 </ol>
 <h2 id="fallback-mode">Fallback Mode<a class="headerlink" href="#fallback-mode" title="Permanent link">&para;</a></h2>
@@ -2858,7 +2857,9 @@ artist and title information. Accuracy is not guaranteed, but it can provide eno
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Always provide an email address for API access</li>
-<li>Enable website fetching if you want social media and official site links</li>
+<li>Select the website types MusicBrainz should add; only Discogs is on by default, and its link
+  is also added whenever the Discogs plugin is enabled. Other providers, such as Wikimedia, add
+  their own links regardless of these boxes</li>
 <li>Other Artist Extras services use Musicbrainz identification as a requirement</li>
 </ul>
 
