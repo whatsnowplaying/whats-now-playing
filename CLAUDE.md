@@ -386,7 +386,8 @@ Each artistextras plugin should have comprehensive test coverage including:
 Key files with comprehensive coverage examples:
 
 - `tests/test_artistextras_discogs.py` (~1200 lines, 30+ tests)
-- `tests/test_artistextras_wikimedia.py` (20+ tests covering edge cases)
+- `tests/test_artistextras_wikimedia.py` and `tests/test_artistextras_wikimedia_contract.py`
+  (plugin output; error and bad-input handling)
 - `tests/test_artistextras_theaudiodb.py` (includes critical fallback testing)
 - `tests/test_musicbrainz.py` (25+ tests for complex artist scenarios)
 
