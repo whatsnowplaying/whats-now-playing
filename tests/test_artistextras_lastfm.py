@@ -744,8 +744,8 @@ async def test_lastfm_live_coverart(bootstrap):  # pylint: disable=redefined-out
 async def test_lastfm_contributes_alongside_other_websites(bootstrap):
     """Another provider's websites must not silence last.fm.
 
-    The last.fm page is a resource nothing else supplies, and _artist_extras()
-    merges the lists rather than keeping one, so declining here only lost it.
+    _artist_extras() merges the lists rather than keeping one, so declining
+    here could only lose the last.fm page.
     """
     plugin = _setup_plugin(bootstrap)
 

@@ -4,6 +4,7 @@
 import asyncio
 import logging
 import ssl
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from aiohttp import ClientResponseError
@@ -928,3 +929,96 @@ async def test_wikimedia_failure_cache(bootstrap):  # pylint: disable=redefined-
 
     finally:
         nowplaying.wikiclient.get_page_async = original_get_page
+
+
+def _claims_page(claims: dict[str, list[str]]) -> nowplaying.wikiclient.WikiPage:
+    page = nowplaying.wikiclient.WikiPage("Q42455")
+    page.data = {"claims": claims}
+    return page
+
+
+@pytest.mark.parametrize(
+    "claims,expected",
+    [
+        (
+            {"P1953": ["1373"], "P3192": ["Björk"]},
+            ["https://discogs.com/artist/1373", "https://www.last.fm/music/Bj%C3%B6rk"],
+        ),
+        (
+            {"P1953": ["3857"], "P3192": ["Nine+Inch+Nails"]},
+            ["https://discogs.com/artist/3857", "https://www.last.fm/music/Nine+Inch+Nails"],
+        ),
+        ({"P3192": ["Sigur+Rós"]}, ["https://www.last.fm/music/Sigur+R%C3%B3s"]),
+        ({"P3192": ["AC/DC"]}, ["https://www.last.fm/music/AC%2FDC"]),
+        ({"P3192": ["Joan Osborne"]}, ["https://www.last.fm/music/Joan+Osborne"]),
+        ({"P3192": ["Guns+N'+Roses"]}, ["https://www.last.fm/music/Guns+N'+Roses"]),
+        ({"P3192": ["Sunn+O)))"]}, ["https://www.last.fm/music/Sunn+O)))"]),
+        (
+            {"P3192": ["Florence+%2B+the+Machine"]},
+            ["https://www.last.fm/music/Florence+%2B+the+Machine"],
+        ),
+        ({"P1953": ["1373"]}, ["https://discogs.com/artist/1373"]),
+        ({"P1953": ["84752"], "P3192": ["ACDC", "AC/DC"]}, ["https://discogs.com/artist/84752"]),
+        ({}, []),
+    ],
+)
+@pytest.mark.asyncio
+async def test_wikimedia_lastfm_website_from_wikidata(
+    bootstrap, claims: dict[str, list[str]], expected: list[str]
+) -> None:
+    """A single P3192 becomes a last.fm link next to the Discogs one, spelled as MusicBrainz does"""
+    config = bootstrap
+    configuresettings("wikimedia", config.cparser)
+    for key in ("bio", "fanart", "thumbnails"):
+        config.cparser.setValue(f"wikimedia/{key}", False)
+    plugins = configureplugins(config)
+
+    with patch(
+        "nowplaying.wikiclient.get_page_async", AsyncMock(return_value=_claims_page(claims))
+    ):
+        result = await plugins["wikimedia"].download_async(
+            {
+                "artist": "WNP Mock Artist",
+                "imagecacheartist": "wnpmockartist",
+                "artistwebsites": ["https://www.wikidata.org/wiki/Q42455"],
+            },
+        )
+
+    assert result["artistwebsites"] == expected
+
+
+@pytest.mark.asyncio
+async def test_wikimedia_websites_from_every_entity(bootstrap) -> None:
+    """Each Wikidata entity's links are kept, not just the last one's"""
+    config = bootstrap
+    configuresettings("wikimedia", config.cparser)
+    for key in ("bio", "fanart", "thumbnails"):
+        config.cparser.setValue(f"wikimedia/{key}", False)
+    plugins = configureplugins(config)
+    pages = {
+        "Q1": {"P1953": ["111"], "P3192": ["WNP+Mock+One"]},
+        "Q2": {"P1953": ["222"]},
+    }
+
+    async def fake_page(entity: str, **_kwargs) -> nowplaying.wikiclient.WikiPage:
+        page = nowplaying.wikiclient.WikiPage(entity)
+        page.data = {"claims": pages[entity]}
+        return page
+
+    with patch("nowplaying.wikiclient.get_page_async", AsyncMock(side_effect=fake_page)):
+        result = await plugins["wikimedia"].download_async(
+            {
+                "artist": "WNP Mock Artist",
+                "imagecacheartist": "wnpmockartist",
+                "artistwebsites": [
+                    "https://www.wikidata.org/wiki/Q1",
+                    "https://www.wikidata.org/wiki/Q2",
+                ],
+            },
+        )
+
+    assert result["artistwebsites"] == [
+        "https://discogs.com/artist/111",
+        "https://www.last.fm/music/WNP+Mock+One",
+        "https://discogs.com/artist/222",
+    ]
