@@ -32,7 +32,6 @@ class Plugin(WNPBasePlugin):
         qsettings.setValue("musicbrainz/coverart", True)
 
         # Website preferences (moved from acoustidmb)
-        qsettings.setValue("musicbrainz/websites", False)
         for website in ["bandcamp", "homepage", "lastfm", "musicbrainz"]:
             qsettings.setValue(f"musicbrainz/{website}", False)
         qsettings.setValue("musicbrainz/discogs", True)
@@ -55,10 +54,6 @@ class Plugin(WNPBasePlugin):
         )
         qwidget.coverart_checkbox.setChecked(
             self.config.cparser.value("musicbrainz/coverart", type=bool, defaultValue=True)
-        )
-
-        qwidget.websites_checkbox.setChecked(
-            self.config.cparser.value("musicbrainz/websites", type=bool, defaultValue=False)
         )
 
         for website in [
@@ -92,8 +87,6 @@ class Plugin(WNPBasePlugin):
         )
         self.config.cparser.setValue("musicbrainz/coverart", qwidget.coverart_checkbox.isChecked())
 
-        self.config.cparser.setValue("musicbrainz/websites", qwidget.websites_checkbox.isChecked())
-
         for website in [
             "bandcamp",
             "homepage",
@@ -117,25 +110,11 @@ class Plugin(WNPBasePlugin):
 
     def connect_settingsui(self, qwidget: "QWidget", uihelp):
         """Connect UI signal handlers"""
-        # Enable/disable website checkboxes based on main websites checkbox
         qwidget.musicbrainz_checkbox.toggled.connect(qwidget.mb_fallback_checkbox.setEnabled)
         qwidget.musicbrainz_checkbox.toggled.connect(qwidget.emailaddress_lineedit.setEnabled)
         qwidget.musicbrainz_checkbox.toggled.connect(qwidget.emailaddress_label.setEnabled)
         qwidget.musicbrainz_checkbox.toggled.connect(qwidget.strict_album_checkbox.setEnabled)
         qwidget.musicbrainz_checkbox.toggled.connect(qwidget.coverart_checkbox.setEnabled)
-        qwidget.musicbrainz_checkbox.toggled.connect(qwidget.websites_checkbox.setEnabled)
-
-        # Website checkboxes depend on both musicbrainz and websites being enabled
-        def update_website_checkboxes():
-            enabled = (
-                qwidget.musicbrainz_checkbox.isChecked() and qwidget.websites_checkbox.isChecked()
-            )
-            for website in ["bandcamp", "homepage", "lastfm", "musicbrainz", "discogs"]:
-                checkbox = getattr(qwidget, f"ws_{website}_checkbox")
-                checkbox.setEnabled(enabled)
-
-        qwidget.websites_checkbox.toggled.connect(update_website_checkboxes)
-        qwidget.musicbrainz_checkbox.toggled.connect(update_website_checkboxes)
 
     @staticmethod
     def desc_settingsui(qwidget: "QWidget"):
