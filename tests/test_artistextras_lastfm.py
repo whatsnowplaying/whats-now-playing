@@ -761,3 +761,31 @@ async def test_lastfm_contributes_alongside_other_websites(bootstrap):
 
     assert result is not None
     assert result["artistwebsites"] == ["https://www.last.fm/music/WNP+Mock+Artist"]
+
+
+@pytest.mark.parametrize(
+    "given,expected",
+    [
+        (
+            "https://www.last.fm/music/+noredirect/Bj%C3%B6rk",
+            "https://www.last.fm/music/Bj%C3%B6rk",
+        ),
+        ("https://www.last.fm/music/Blondie", "https://www.last.fm/music/Blondie"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_website_drops_noredirect(
+    bootstrap: nowplaying.config.ConfigFile, given: str, expected: str
+) -> None:
+    """last.fm's +noredirect link becomes the plain page URL other providers use"""
+    plugin = _setup_plugin(bootstrap)
+    response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "url": given}}
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+        result = await plugin.download_async(
+            {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
+        )
+
+    assert result is not None
+    assert result["artistwebsites"] == [expected]

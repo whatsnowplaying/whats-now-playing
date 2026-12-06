@@ -239,7 +239,9 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
             if url := artist_info.get("url"):
-                result["artistwebsites"] = [url]
+                # /+noredirect/ pins the exact name asked for; the plain page lets
+                # last.fm forward to the artist's real page and dedupes with others.
+                result["artistwebsites"] = [url.replace("/+noredirect/", "/", 1)]
 
         await self._queue_coverart(apikey, metadata)
 
