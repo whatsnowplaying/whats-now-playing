@@ -238,7 +238,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         # and drops duplicates, so a link another provider also has costs
         # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
-            if url := artist_info.get("url"):
+            if isinstance(url := artist_info.get("url"), str) and url:
                 # /+noredirect/ pins the exact name asked for; the plain page lets
                 # last.fm forward to the artist's real page and dedupes with others.
                 result["artistwebsites"] = [url.replace("/+noredirect/", "/", 1)]

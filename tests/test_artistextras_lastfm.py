@@ -789,3 +789,21 @@ async def test_lastfm_website_drops_noredirect(
 
     assert result is not None
     assert result["artistwebsites"] == [expected]
+
+
+@pytest.mark.asyncio
+async def test_lastfm_website_ignores_non_string_url(
+    bootstrap: nowplaying.config.ConfigFile,
+) -> None:
+    """a malformed url field costs only the link, not the rest of the result"""
+    plugin = _setup_plugin(bootstrap)
+    response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "url": ["https://www.last.fm/music/x"]}}
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+        result = await plugin.download_async(
+            {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
+        )
+
+    assert result["artistlongbio"].startswith("WNP Mock Artist is a fictional band")
+    assert "artistwebsites" not in result
