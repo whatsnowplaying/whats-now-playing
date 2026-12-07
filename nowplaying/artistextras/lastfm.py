@@ -23,6 +23,26 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
 
+def _well_formed(data: Any) -> bool:
+    """True if every field this plugin reads has the type it expects"""
+    if not isinstance(data, dict):
+        return False
+    if (artist := data.get("artist")) is not None:
+        if not isinstance(artist, dict) or not isinstance(artist.get("url") or "", str):
+            return False
+        bio = artist.get("bio")
+        if bio is not None and (
+            not isinstance(bio, dict) or not isinstance(bio.get("content") or "", str)
+        ):
+            return False
+    if (album := data.get("album")) is not None:
+        if not isinstance(album, dict) or not isinstance(images := album.get("image") or [], list):
+            return False
+        if not all(isinstance(i, dict) and isinstance(i.get("#text") or "", str) for i in images):
+            return False
+    return True
+
+
 class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     """handler for Last.fm"""
 
@@ -81,6 +101,10 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                 logging.warning("Last.fm HTTP %d for %s", response.status_code, safe_url)
                 return None
             data = orjson.loads(response.content)
+            if not _well_formed(data):
+                # None, not {}, so the bad reply is not cached
+                logging.warning("Last.fm sent a malformed reply for %s", safe_url)
+                return None
             if "error" in data:
                 logging.debug("Last.fm API error: %s", data.get("message"))
                 return None
@@ -230,7 +254,8 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                     ),
                     ttl_seconds=_LASTFM_TTL,
                 )
-                raw_bio = ((data or {}).get("artist") or {}).get("bio", {}).get("content") or ""
+                en_bio = ((data or {}).get("artist") or {}).get("bio") or {}
+                raw_bio = en_bio.get("content") or ""
             if bio := self._clean_bio(raw_bio):
                 result["artistlongbio"] = bio
 
@@ -238,8 +263,11 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         # and drops duplicates, so a link another provider also has costs
         # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
-            if url := artist_info.get("url"):
-                result["artistwebsites"] = [url]
+            # a reply cached before _well_formed existed may hold a non-string url
+            if isinstance(url := artist_info.get("url"), str) and url:
+                # /+noredirect/ pins the exact name asked for; the plain page lets
+                # last.fm forward to the artist's real page and dedupes with others.
+                result["artistwebsites"] = [url.replace("/+noredirect/", "/", 1)]
 
         await self._queue_coverart(apikey, metadata)
 

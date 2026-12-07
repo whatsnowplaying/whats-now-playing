@@ -470,6 +470,27 @@ async def test_lastfm_lang_fallback_to_en(bootstrap):
 
 
 @pytest.mark.asyncio
+async def test_lastfm_lang_fallback_null_bio(bootstrap: nowplaying.config.ConfigFile) -> None:
+    """an English reply with a null bio leaves no bio but keeps the website"""
+    plugin = _setup_plugin(bootstrap, lang="ko", en_fallback=True)
+    ko_response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "bio": {"content": ""}}}
+    en_response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "bio": None}}
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(_artist_url("WNP Mock Artist", lang="ko")).mock(
+            return_value=httpx.Response(200, json=ko_response)
+        )
+        mock_http.get(_artist_url("WNP Mock Artist", lang="en")).mock(
+            return_value=httpx.Response(200, json=en_response)
+        )
+        result = await plugin.download_async(
+            {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
+        )
+
+    assert result == {"artistwebsites": ["https://www.last.fm/music/WNP+Mock+Artist"]}
+
+
+@pytest.mark.asyncio
 async def test_lastfm_lang_no_fallback(bootstrap):
     """empty bio in requested lang returns no bio when fallback is disabled"""
     plugin = _setup_plugin(bootstrap, lang="ko", en_fallback=False)
@@ -761,3 +782,93 @@ async def test_lastfm_contributes_alongside_other_websites(bootstrap):
 
     assert result is not None
     assert result["artistwebsites"] == ["https://www.last.fm/music/WNP+Mock+Artist"]
+
+
+@pytest.mark.parametrize(
+    "given,expected",
+    [
+        (
+            "https://www.last.fm/music/+noredirect/Bj%C3%B6rk",
+            "https://www.last.fm/music/Bj%C3%B6rk",
+        ),
+        ("https://www.last.fm/music/Blondie", "https://www.last.fm/music/Blondie"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_website_drops_noredirect(
+    bootstrap: nowplaying.config.ConfigFile, given: str, expected: str
+) -> None:
+    """last.fm's +noredirect link becomes the plain page URL other providers use"""
+    plugin = _setup_plugin(bootstrap)
+    response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "url": given}}
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+        result = await plugin.download_async(
+            {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
+        )
+
+    assert result is not None
+    assert result["artistwebsites"] == [expected]
+
+
+_MOCK_ARTIST = WNP_MOCK_RESPONSE["artist"]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param([_MOCK_ARTIST], id="top-level-list"),
+        pytest.param({"artist": [_MOCK_ARTIST]}, id="artist-list"),
+        pytest.param({"artist": {**_MOCK_ARTIST, "url": ["x"]}}, id="url-list"),
+        pytest.param({"artist": {**_MOCK_ARTIST, "bio": "text"}}, id="bio-string"),
+        pytest.param({"artist": {**_MOCK_ARTIST, "bio": {"content": 1}}}, id="content-int"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_malformed_artist_reply_not_cached(
+    bootstrap: nowplaying.config.ConfigFile, response: object
+) -> None:
+    """a malformed reply gives no result and is asked for again next time"""
+    plugin = _setup_plugin(bootstrap)
+    metadata = {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"}
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        route = mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+        assert await plugin.download_async(dict(metadata)) is None
+        assert await plugin.download_async(dict(metadata)) is None
+
+    assert route.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param({"album": ["x"]}, id="album-list"),
+        pytest.param({"album": {"image": "x"}}, id="image-string"),
+        pytest.param({"album": {"image": ["x"]}}, id="image-entry-string"),
+        pytest.param({"album": {"image": [{"#text": 1}]}}, id="text-int"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_malformed_album_reply_not_cached(
+    bootstrap: nowplaying.config.ConfigFile, response: object
+) -> None:
+    """a malformed album reply is not cached and is asked for again next time"""
+    plugin = _setup_plugin(bootstrap)
+    bootstrap.cparser.setValue("lastfm/coverart", True)
+    metadata = {
+        "artist": "WNP Mock Artist",
+        "album": "WNP Mock Album",
+        "imagecacheartist": "wnpmockartist",
+    }
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+        route = mock_http.get(WNP_MOCK_ALBUM_URL).mock(
+            return_value=httpx.Response(200, json=response)
+        )
+        await plugin.download_async(dict(metadata))
+        await plugin.download_async(dict(metadata))
+
+    assert route.call_count == 2
