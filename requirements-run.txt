@@ -15,8 +15,8 @@ nltk==3.10.4
 pillow==13.0.0
 pillow_avif_plugin==1.6.0
 psutil==7.2.2
-puremagic<2; python_version < "3.12"
-puremagic==2.2.0; python_version >= "3.12"
+# not ==: 2.x requires Python 3.12+, so 3.11 resolves to the last 1.x
+puremagic<=2.3.0
 pyacoustid==1.3.1
 pypresence==4.6.2
 # 6.5.0-6.5.3's rcc is broken on macOS; 6.5+ required for Qt.ColorScheme / colorSchemeChanged
