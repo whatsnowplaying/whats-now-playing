@@ -469,7 +469,7 @@ def test_youtube_title_no_match(title):
     assert not nowplaying.metadata.processors.YOUTUBE_TITLE_MATCH_RE.match(title)
 
 
-@pytest.mark.live("musicbrainz")
+@pytest.mark.live("musicbrainz", "discogs", "wikimedia")
 @pytest.mark.asyncio
 async def test_discogs_from_mb(bootstrap):  # pylint: disable=redefined-outer-name
     """noimagecache"""
@@ -478,7 +478,6 @@ async def test_discogs_from_mb(bootstrap):  # pylint: disable=redefined-outer-na
         return
 
     config = bootstrap
-    config.cparser.setValue("musicbrainz/websites", False)
     config.cparser.setValue("acoustidmb/enabled", False)
     config.cparser.setValue("discogs/apikey", os.environ["DISCOGS_API_KEY"])
     config.cparser.setValue("musicbrainz/enabled", True)
@@ -492,6 +491,7 @@ async def test_discogs_from_mb(bootstrap):  # pylint: disable=redefined-outer-na
     assert metadataout["album"] in ["Iris", "The Destroyer — 2", "Destroyer Vol 1 & 2"]
     assert metadataout["artistwebsites"] == [
         "https://www.discogs.com/artist/2028711",
+        "https://www.last.fm/music/TR%2FST",
         "https://www.wikidata.org/wiki/Q3541171",
     ]
     assert metadataout["artist"] == "TR/ST"
@@ -516,7 +516,6 @@ async def test_keeptitle_despite_mb(bootstrap):  # pylint: disable=redefined-out
     config.cparser.setValue("discogs/apikey", os.environ["DISCOGS_API_KEY"])
     config.cparser.setValue("musicbrainz/enabled", True)
     config.cparser.setValue("musicbrainz/fallback", True)
-    config.cparser.setValue("musicbrainz/websites", True)
     config.cparser.setValue("musicbrainz/discogs", True)
     metadatain = {
         "artist": "Simple Minds",

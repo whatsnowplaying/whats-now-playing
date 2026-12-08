@@ -38,7 +38,7 @@ jobs:
         env:
           MACOSX_DEPLOYMENT_TARGET: ${{ inputs.macos-deployment-target }}
         run: |
-          brew update --preinstall || true
+          brew update --auto-update || true
           brew install pkg-config
           # Homebrew overrides MACOSX_DEPLOYMENT_TARGET in its own build subprocess,
           # so we replicate the formula's build directly where our flags are respected.

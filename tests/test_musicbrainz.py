@@ -25,7 +25,6 @@ def getmusicbrainz(bootstrap):
     config = bootstrap
     config.cparser.setValue("acoustidmb/enabled", False)
     config.cparser.setValue("musicbrainz/enabled", True)
-    config.cparser.setValue("musicbrainz/websites", True)
     for site in ["bandcamp", "homepage", "lastfm", "discogs"]:
         config.cparser.setValue(f"musicbrainz/{site}", True)
     config.cparser.setValue("musicbrainz/emailaddress", "wnp+test@effectivemachines.com")

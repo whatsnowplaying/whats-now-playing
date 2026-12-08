@@ -28,7 +28,7 @@ Includes built-in **[Twitch](output/twitchbot.md), [Kick](output/kickbot.md), an
 commands. Fetches **[album art and artist images](extras/index.md)** from
 [Discogs](extras/discogs.md), [TheAudioDB](extras/theaudiodb.md),
 [Last.fm](extras/lastfm.md), [FanArt.TV](extras/fanarttv.md), and
-[Wikimedia](extras/wikimedia.md) (most require a free API key).
+[Wikimedia](extras/wikimedia.md) (some need an API key).
 Includes a viewer [Guess Game](output/guessgame.md) and builds a public DJ profile
 at [whatsnowplaying.com](output/charts.md) with genre breakdowns, top tracks,
 setlists, and community charts.
@@ -41,7 +41,7 @@ See the full [Feature Overview](features.md) for everything WNP can do.
 
 ## See It In Action
 
-![Example MTV-style with cover Image](gallery/images/ws-mtv-cover-nofade.png)
+![Example frosted glass overlay](gallery/images/ws-frosted-glass.png)
 
 Check out the [gallery](gallery/index.md) to see more examples and get
 inspiration for your setup.

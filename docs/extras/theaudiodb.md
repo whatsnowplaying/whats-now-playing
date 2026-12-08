@@ -14,9 +14,12 @@ TheAudioDB is a community-driven database of artist information and images.
 
 ## Requirements
 
-An API key from [TheAudioDB](https://www.theaudiodb.com) is required. A free tier is available
-using `123` as the API key, limited to 30 requests per minute. Higher limits are available via
-a Patreon subscription.
+[TheAudioDB](https://www.theaudiodb.com) needs an API key. What's Now Playing fills in
+TheAudioDB's public free key, so it works without signing up. The free key is limited to
+30 requests per minute and some lookups return fewer results. A
+[premium key](https://www.theaudiodb.com/pricing) raises those limits.
+
+If the API key field is left empty, TheAudioDB lookups are skipped.
 
 ## Setup
 
@@ -26,9 +29,11 @@ a Patreon subscription.
 
 ### Getting an API Key
 
-1. Subscribe via [TheAudioDB on Patreon](https://www.patreon.com/theaudiodb)
-2. Follow the instructions provided to receive your API key
-3. Paste it into the **TheAudioDB API Key** field in What's Now Playing
+The free key is already filled in, so no steps are needed to start. For higher limits:
+
+1. Upgrade to premium at <https://www.theaudiodb.com/pricing>
+2. Copy the premium API key from your TheAudioDB user profile
+3. Paste it into the **TheAudioDB API Key** field in What's Now Playing, replacing the free key
 
 ### Content Options
 
@@ -60,7 +65,9 @@ is more accurate and avoids collisions between artists who share a name.
 
 ### No results returned
 
-* Verify the API key is correct and your Patreon subscription is active
+* Verify the API key field is not empty. The free key is shown in the description on the
+  settings page
+* If you use a premium key, verify it is correct and your premium subscription is active
 * Check that the artist exists on [TheAudioDB.com](https://www.theaudiodb.com) by searching manually
 
 ### Wrong artist returned

@@ -53,13 +53,6 @@
       </widget>
      </item>
      <item>
-      <widget class="QCheckBox" name="websites_checkbox">
-       <property name="text">
-        <string>Websites</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <spacer>
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
@@ -181,12 +174,6 @@ p, li { white-space: pre-wrap; }
    <sender>wikimedia_checkbox</sender>
    <signal>toggled(bool)</signal>
    <receiver>thumbnails_checkbox</receiver>
-   <slot>setEnabled(bool)</slot>
-  </connection>
-  <connection>
-   <sender>wikimedia_checkbox</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>websites_checkbox</receiver>
    <slot>setEnabled(bool)</slot>
   </connection>
   <connection>

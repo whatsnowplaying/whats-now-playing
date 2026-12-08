@@ -23,10 +23,32 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
 
+def _well_formed(data: Any) -> bool:
+    """True if every field this plugin reads has the type it expects"""
+    if not isinstance(data, dict):
+        return False
+    if (artist := data.get("artist")) is not None:
+        if not isinstance(artist, dict) or not isinstance(artist.get("url") or "", str):
+            return False
+        bio = artist.get("bio")
+        if bio is not None and (
+            not isinstance(bio, dict) or not isinstance(bio.get("content") or "", str)
+        ):
+            return False
+    if (album := data.get("album")) is not None:
+        if not isinstance(album, dict) or not isinstance(images := album.get("image") or [], list):
+            return False
+        if not all(isinstance(i, dict) and isinstance(i.get("#text") or "", str) for i in images):
+            return False
+    return True
+
+
 class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     """handler for Last.fm"""
 
     API_URL = "https://ws.audioscrobbler.com/2.0/"
+    # Last.fm error 33: key owner lacks a Pro subscription (enforced from 2026-12-01)
+    PRO_REQUIRED_ERROR = 33
 
     def __init__(
         self, config: nowplaying.config.ConfigFile | None = None, qsettings: "QSettings" = None
@@ -34,6 +56,15 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         super().__init__(config=config, qsettings=qsettings)
         self.displayname: str = "Last.fm"
         self.priority: int = 60
+
+    @classmethod
+    def _is_pro_required(cls, content: bytes) -> bool:
+        """True if a Last.fm error body is the Pro-subscription rejection."""
+        try:
+            data = orjson.loads(content)
+        except orjson.JSONDecodeError:
+            return False
+        return isinstance(data, dict) and data.get("error") == cls.PRO_REQUIRED_ERROR
 
     async def _get_json(self, url: str) -> dict | None:  # pylint: disable=too-many-return-statements
         """Fetch a Last.fm API URL and return the parsed JSON, or None on error."""
@@ -59,10 +90,21 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
             if response.status_code == 404:
                 logging.debug("Last.fm 404 for %s — artist/album not found", safe_url)
                 return {}  # stable negative: cache with negative_ttl
+            if response.status_code == 403 and self._is_pro_required(response.content):
+                logging.warning(
+                    "Last.fm rejected the API key: its owner needs an active Last.fm Pro"
+                    " subscription. New Last.fm lookups fail until it has one."
+                )
+                # not cached, so an upgraded key works from the next track
+                return None
             if response.status_code != 200:
                 logging.warning("Last.fm HTTP %d for %s", response.status_code, safe_url)
                 return None
             data = orjson.loads(response.content)
+            if not _well_formed(data):
+                # None, not {}, so the bad reply is not cached
+                logging.warning("Last.fm sent a malformed reply for %s", safe_url)
+                return None
             if "error" in data:
                 logging.debug("Last.fm API error: %s", data.get("message"))
                 return None
@@ -212,16 +254,20 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                     ),
                     ttl_seconds=_LASTFM_TTL,
                 )
-                raw_bio = ((data or {}).get("artist") or {}).get("bio", {}).get("content") or ""
+                en_bio = ((data or {}).get("artist") or {}).get("bio") or {}
+                raw_bio = en_bio.get("content") or ""
             if bio := self._clean_bio(raw_bio):
                 result["artistlongbio"] = bio
 
-        # Offered whatever else was found: the last.fm page is a resource no
-        # other provider supplies, and _artist_extras() merges rather than
-        # picking one list, so staying quiet here only loses it.
+        # Offered whatever else was found: _artist_extras() merges the lists
+        # and drops duplicates, so a link another provider also has costs
+        # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
-            if url := artist_info.get("url"):
-                result["artistwebsites"] = [url]
+            # a reply cached before _well_formed existed may hold a non-string url
+            if isinstance(url := artist_info.get("url"), str) and url:
+                # /+noredirect/ pins the exact name asked for; the plain page lets
+                # last.fm forward to the artist's real page and dedupes with others.
+                result["artistwebsites"] = [url.replace("/+noredirect/", "/", 1)]
 
         await self._queue_coverart(apikey, metadata)
 

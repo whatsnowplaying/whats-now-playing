@@ -41,9 +41,8 @@ corporation dedicated to keeping MusicBrainz free and open source.
 3. Check "Enable MusicBrainz metadata lookups"
 4. Enter your email address (required for API access)
 5. Check "Fetch cover art from Cover Art Archive" to enable album cover art (on by default)
-6. Configure website options:
-   - Check "Ask MusicBrainz for artist's websites" to fetch website links
-   - Select which types of websites you want included
+6. Select which types of artist website links MusicBrainz should add. Its Wikidata link is
+   always added, since Wikimedia needs it
 7. Click Save
 
 ## Fallback Mode
@@ -55,5 +54,7 @@ artist and title information. Accuracy is not guaranteed, but it can provide eno
 ## Best Practices
 
 - Always provide an email address for API access
-- Enable website fetching if you want social media and official site links
+- Select the website types MusicBrainz should add; only Discogs is on by default, and its link
+  is also added whenever the Discogs plugin is enabled. Other providers, such as Wikimedia, add
+  their own links regardless of these boxes
 - Other Artist Extras services use Musicbrainz identification as a requirement

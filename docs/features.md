@@ -100,19 +100,29 @@ For tracks that are untagged or missing metadata:
 WNP automatically downloads cover art and artist images as each track plays —
 no manual uploads or per-track tagging required.  Sources are queried in
 priority order; the first provider with usable data wins.  Multiple providers
-can be enabled together for fallback coverage.
+can be enabled together for fallback coverage.  Artist website links are
+instead gathered from every enabled provider, with duplicates dropped, unless
+the track's own website tags are kept (see
+[Artist Websites](reference/templatevariables.md#artist-websites)).
 
 | Source                                              | Bio | Artist images | Cover art | API key  |
 | --------------------------------------------------- | --- | ------------- | --------- | -------- |
 | **[Cover Art Archive](recognition/musicbrainz.md)** |     |               | ✓         | none     |
 | **[Wikimedia / Wikipedia](extras/wikimedia.md)**    | ✓   | ✓             |           | none     |
-| **[TheAudioDB](extras/theaudiodb.md)**              | ✓   | ✓             | ✓         | bundled  |
+| **[TheAudioDB](extras/theaudiodb.md)**              | ✓   | ✓             | ✓         | preset‡  |
 | **[Discogs](extras/discogs.md)**                    | ✓   | ✓             | ✓         | free\*   |
 | **[FanArt.TV](extras/fanarttv.md)**                 |     | ✓ (HD)        | ✓         | free\*   |
-| **[Last.fm](extras/lastfm.md)**                     |     |               | ✓         | free\*   |
+| **[Last.fm](extras/lastfm.md)**                     | ✓   |               | ✓         | Pro†     |
 
-\* Free signup required for an API key.  Last.fm's free tier is
-non-commercial; commercial broadcasters should consult their licence.
+\* Free signup required for an API key.
+
+† The API key's owner needs a paid Last.fm Pro subscription; Last.fm has
+required one for these lookups since 1 December 2026.  Last.fm's API terms
+limit use to non-commercial projects; commercial broadcasters should consult
+them.
+
+‡ TheAudioDB's public free key is filled in by default; a premium key raises
+its rate limits.
 
 Artist biographies are deduplicated per session; the same bio will not be
 shown twice during a stream.
@@ -226,8 +236,11 @@ album, artwork, biographies, MusicBrainz IDs, timestamps, and more.
 Built-in templates ship inside the application and are always current with
 the release — nothing needs to be copied into your Documents folder. Your
 templates directory holds only files you create or customize, organized
-into `twitch/`, `kick/`, `plain/`, and `web/` subfolders; a file there
-overrides the built-in template of the same name. The template chooser in
+into `twitch/`, `kick/`, `plain/`, and `web/` subfolders; a template there
+overrides the built-in template of the same name. A `vendor/` subfolder
+serves files directly inside it named `*.js`, `*.woff`, `*.woff2`, `*.ttf`,
+or `*.eot` at `/vendor/<name>`, but only when the application does not ship
+a file of that name; it cannot replace built-in ones. The template chooser in
 every settings page lists built-in and customized templates together, with
 a "Customize a Copy" button that places an editable copy in the right
 folder. Template updates and designs saved in the online template editor

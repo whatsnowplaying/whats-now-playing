@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""start of support of discogs"""
+"""support for Wikimedia (Wikidata, Wikipedia, Commons) artist metadata"""
 
 import logging
+import urllib.parse
 
 import aiohttp
 
@@ -11,9 +12,15 @@ from nowplaying.artistextras import ArtistExtrasPlugin
 
 _WIKIMEDIA_TTL = 24 * 3600  # 24 hours -- bios and images change more often than IDs
 
+# Wikidata stores P3192 partly unencoded (Björk, AC/DC, some with literal
+# spaces) and partly already escaped (Florence+%2B+the+Machine); last.fm and
+# MusicBrainz write a space as '+', percent-encode the rest, and leave '+',
+# quotes and parens alone, so keep RFC 3986 path characters.
+_LASTFM_SAFE = "!$&'()*+,;=:@%"
+
 
 class Plugin(ArtistExtrasPlugin):
-    """handler for discogs"""
+    """handler for Wikimedia"""
 
     def __init__(self, config=None, qsettings=None):
         super().__init__(config=config, qsettings=qsettings)
@@ -199,11 +206,19 @@ class Plugin(ArtistExtrasPlugin):
 
                 if page.data["claims"].get("P434"):
                     mymeta["musicbrainzartistid"] = page.data["claims"].get("P434")
-                mymeta["artistwebsites"] = []
+                mymeta.setdefault("artistwebsites", [])
                 if page.data["claims"].get("P1953"):
                     mymeta["artistwebsites"].append(
                         f"https://discogs.com/artist/{page.data['claims'].get('P1953')[0]}"
                     )
+                # several IDs come in no useful order (AC/DC lists ACDC first),
+                # so any one of them may not be the name the others link
+                lastfm_ids = page.data["claims"].get("P3192") or []
+                if len(lastfm_ids) == 1:
+                    lastfm_id = urllib.parse.quote(
+                        lastfm_ids[0].replace(" ", "+"), safe=_LASTFM_SAFE
+                    )
+                    mymeta["artistwebsites"].append(f"https://www.last.fm/music/{lastfm_id}")
                 thumbs = []
                 fanart_urls = []
                 if page.images():
@@ -249,7 +264,7 @@ class Plugin(ArtistExtrasPlugin):
         else:
             qwidget.wikimedia_checkbox.setChecked(False)
 
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             func = getattr(qwidget, f"{field}_checkbox")
             func.setChecked(self.config.cparser.value(f"wikimedia/{field}", type=bool))
         qwidget.bio_iso_lineedit.setText(self.config.cparser.value("wikimedia/bio_iso"))
@@ -263,7 +278,7 @@ class Plugin(ArtistExtrasPlugin):
 
         self.config.cparser.setValue("wikimedia/enabled", qwidget.wikimedia_checkbox.isChecked())
 
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             func = getattr(qwidget, f"{field}_checkbox")
             self.config.cparser.setValue(f"wikimedia/{field}", func.isChecked())
         self.config.cparser.setValue(
@@ -274,7 +289,7 @@ class Plugin(ArtistExtrasPlugin):
         )
 
     def defaults(self, qsettings):
-        for field in ["bio", "fanart", "thumbnails", "websites"]:
+        for field in ["bio", "fanart", "thumbnails"]:
             qsettings.setValue(f"wikimedia/{field}", True)
 
         qsettings.setValue("wikimedia/enabled", True)
