@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QFileDialog  # pylint: disable=no-name-in-module
 import nowplaying.bootstrap
 import nowplaying.config
 import nowplaying.musicbrainz
+import nowplaying.systemlaunch
 import nowplaying.utils
 from nowplaying.exceptions import PluginVerifyError
 from nowplaying.recognition import RecognitionPlugin
@@ -57,8 +58,13 @@ class Plugin(RecognitionPlugin):
                     creationflags=subprocess.CREATE_NO_WINDOW,
                 )
             else:
+                # fpcalc is the user's own program, not part of the bundle.
                 completedprocess = subprocess.run(
-                    command, stdin=subprocess.DEVNULL, capture_output=True, check=True
+                    command,
+                    stdin=subprocess.DEVNULL,
+                    capture_output=True,
+                    check=True,
+                    env=nowplaying.systemlaunch.child_environment(),
                 )
         except Exception as error:  # pylint: disable=broad-except
             if completedprocess:
