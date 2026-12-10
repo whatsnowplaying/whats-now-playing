@@ -9,9 +9,10 @@ QtWebEngineProcess), so the process environment is left alone.
 The user's programs are a different matter. xdg-open, kde-open and fpcalc
 then load the bundle's older libstdc++ and Qt instead of the system's and die
 ("GLIBCXX_3.4.32 not found", "Qt_6.10 not found"), so a browser never opens.
-Anything that launches one of the user's programs takes its environment from
-child_environment() instead, and web links from both Python's webbrowser
-module and Qt are routed through open_url(), which does exactly that.
+Anything that launches one of the user's programs, or a different WNP build
+after an upgrade, takes its environment from child_environment() instead,
+and web links from both Python's webbrowser module and Qt are routed
+through open_url(), which does exactly that.
 """
 
 import logging
@@ -49,7 +50,7 @@ def _inside_bundle(entry: str, bundle: pathlib.Path) -> bool:
 
 
 def child_environment() -> dict[str, str]:
-    """An environment for starting one of the user's programs.
+    """An environment for starting the user's programs or another WNP build.
 
     Outside a frozen Linux build this is a plain copy of os.environ. Inside
     one, the bundle's own entries are taken out of LD_LIBRARY_PATH and
