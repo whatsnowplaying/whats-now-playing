@@ -2,12 +2,12 @@
  "signatures": [
   {
    "keyid": "3009823a498e7d7dd5b244f5f7c3fab05d5a7f0923e141de96d0f1eaa8d2fe9e",
-   "sig": "cb41f7f9761912fd2699db879f852429b14bba669b185f4489933f9efae50458564c3066b1480ea5b8d8b657ff0c9691cf9b0cc0e939603432eee25b039a0a08"
+   "sig": "f60860ae5ac29726bf3274a24cbcd0ed7a855c5048ed36e2eb585a229291c56e806c56bb03daae7e4e9e3ac3f4b866ebc6bd7d67f91214b55f5dd3326bd1c004"
   }
  ],
  "signed": {
   "_type": "targets",
-  "expires": "2027-01-08T19:52:28Z",
+  "expires": "2027-01-09T21:52:47Z",
   "spec_version": "1.0.31",
   "targets": {
    "WhatsNowPlaying_linux_x86_64-5.2.1.tar.gz": {
@@ -251,6 +251,6 @@
     "length": 308793419
    }
   },
-  "version": 206
+  "version": 207
  }
 }
