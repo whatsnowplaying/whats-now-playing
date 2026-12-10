@@ -29,6 +29,7 @@ import tufup.client
 import tufup.common
 
 import nowplaying.frozen
+import nowplaying.systemlaunch
 import nowplaying.version  # pylint: disable=no-name-in-module, import-error
 
 if TYPE_CHECKING:
@@ -405,7 +406,11 @@ def _install_without_sys_exit(
     logging.debug("tufup install: moved %s -> %s", src_path, dst_path)
 
     logging.debug("tufup install: spawning %s", new_exe)
-    subprocess.Popen([str(new_exe)])  # nosec  # pylint: disable=consider-using-with
+    # Without the running bundle's library path: the new build would keep it
+    # behind its own and pass it on to xdg-open and fpcalc.
+    subprocess.Popen(  # nosec  # pylint: disable=consider-using-with
+        [str(new_exe)], env=nowplaying.systemlaunch.child_environment()
+    )
 
 
 def download_and_apply(

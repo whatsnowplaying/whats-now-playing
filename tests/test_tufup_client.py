@@ -7,6 +7,8 @@ which creates a QCoreApplication before any test runs.
 """
 
 import pathlib
+import subprocess
+import sys
 from unittest import mock
 
 # pylint: disable=protected-access
@@ -261,3 +263,37 @@ def test_check_for_update_returns_client_when_update_available(tmp_path):
             tmp_path, channel="WhatsNowPlaying_test", prerelease=False
         )
     assert result is fake_client
+
+
+# ---------------------------------------------------------------------------
+# _install_without_sys_exit
+# ---------------------------------------------------------------------------
+
+
+def test_linux_relaunch_drops_running_bundle_library_path(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """the new build must not inherit the old build's libraries for its own children"""
+    old_bundle = tmp_path / "install" / "_internal-old"
+    old_bundle.mkdir(parents=True)
+    (tmp_path / "install" / "WhatsNowPlaying").write_text("old")
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    (staging / "WhatsNowPlaying").write_text("new")
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(old_bundle), raising=False)
+    monkeypatch.setenv("LD_LIBRARY_PATH", f"{old_bundle}:/usr/local/lib")
+    # left set, the new build could start as a worker of the old one
+    monkeypatch.setenv("_PYI_ARCHIVE_FILE", str(tmp_path / "install" / "WhatsNowPlaying"))
+    calls: list[tuple[list[str], dict]] = []
+    monkeypatch.setattr(subprocess, "Popen", lambda args, **kwargs: calls.append((args, kwargs)))
+
+    tufup_client._install_without_sys_exit(staging, tmp_path / "install")
+
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert args == [str(tmp_path / "install" / "WhatsNowPlaying")]
+    assert kwargs["env"]["LD_LIBRARY_PATH"] == "/usr/local/lib"
+    assert "_PYI_ARCHIVE_FILE" not in kwargs["env"]
