@@ -21,7 +21,9 @@ def fixture_installed(monkeypatch, qtbot):  # noqa: ARG001  # pylint: disable=un
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", "/opt/wnp/_internal", raising=False)
     # webbrowser keeps module-level registries; give the test its own copies
-    webbrowser.get()  # make sure the standard browsers are registered first
+    # register the standard browsers first; get() would raise without one
+    if webbrowser._tryorder is None:  # pylint: disable=protected-access
+        webbrowser.register_standard_browsers()
     monkeypatch.setattr(webbrowser, "_browsers", dict(webbrowser._browsers))  # pylint: disable=protected-access
     monkeypatch.setattr(webbrowser, "_tryorder", list(webbrowser._tryorder))  # pylint: disable=protected-access
     opened = []
