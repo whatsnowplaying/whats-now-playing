@@ -23,8 +23,10 @@ def restore_system_library_path() -> None:
     LD_LIBRARY_PATH once at startup, and a relaunch of our own binary goes
     back through the bootloader, which sets it again.
     """
-    if "LD_LIBRARY_PATH_ORIG" in os.environ:
-        os.environ["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH_ORIG"]
+    # An empty original is treated as unset rather than restored, so there is
+    # no path for the loader to read as "search the current directory".
+    if original := os.environ.get("LD_LIBRARY_PATH_ORIG"):
+        os.environ["LD_LIBRARY_PATH"] = original
     else:
         os.environ.pop("LD_LIBRARY_PATH", None)
 

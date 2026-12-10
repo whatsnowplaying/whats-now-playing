@@ -28,6 +28,7 @@ def fixture_frozen_env(monkeypatch):
     [
         ("linux", "/usr/local/lib", "/usr/local/lib"),
         ("linux", None, None),
+        ("linux", "", None),
         ("darwin", "/usr/local/lib", BUNDLE),
         ("win32", None, BUNDLE),
     ],
