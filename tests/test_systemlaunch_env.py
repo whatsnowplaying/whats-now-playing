@@ -90,7 +90,7 @@ def test_open_url_runs_xdg_open_with_clean_env(frozen_linux, monkeypatch):
 def test_open_url_reports_missing_xdg_open(monkeypatch):
     """no xdg-open is a False, not an exception"""
 
-    def missing(*args, **kwargs):
+    def missing(*_args, **_kwargs):
         raise FileNotFoundError("xdg-open")
 
     monkeypatch.setattr(subprocess, "Popen", missing)
