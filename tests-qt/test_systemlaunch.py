@@ -44,6 +44,6 @@ def test_qt_links_use_system_launcher(installed):
 
 
 def test_webbrowser_uses_system_launcher(installed):
-    """webbrowser.open (upgrade page, OAuth, Discord portal) reaches open_url"""
+    """webbrowser.open (upgrade page, OAuth) reaches open_url"""
     assert webbrowser.open(URL)
     assert installed == [URL]
