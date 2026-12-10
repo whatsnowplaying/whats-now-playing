@@ -452,6 +452,33 @@ async def test_lastfm_lang_fallback_to_en(bootstrap, isolated_api_cache, aiointe
 
 
 @pytest.mark.asyncio
+async def test_lastfm_lang_fallback_null_bio(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+) -> None:
+    """an English reply with a null bio leaves no bio but keeps the website"""
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        plugin, imagecache = _setup_plugin(bootstrap, lang="ko", en_fallback=True)
+        ko_response = {"artist": {**NIN_RESPONSE["artist"], "bio": {"content": ""}}}
+        en_response = {"artist": {**NIN_RESPONSE["artist"], "bio": None}}
+
+        aiointercept_mock.get(_artist_url("Nine Inch Nails", lang="ko"), payload=ko_response)
+        aiointercept_mock.get(_artist_url("Nine Inch Nails", lang="en"), payload=en_response)
+        result = await plugin.download_async(
+            {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"},
+            imagecache=imagecache,
+        )
+
+        assert result == {"artistwebsites": ["https://www.last.fm/music/Nine+Inch+Nails"]}
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.asyncio
 async def test_lastfm_lang_no_fallback(bootstrap, isolated_api_cache, aiointercept_mock):  # pylint: disable=redefined-outer-name
     """empty bio in requested lang returns no bio when fallback is disabled"""
     original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
@@ -751,3 +778,114 @@ async def test_lastfm_contributes_alongside_other_websites(bootstrap, aiointerce
 
     assert result is not None
     assert result["artistwebsites"] == ["https://www.last.fm/music/Nine+Inch+Nails"]
+
+
+@pytest.mark.parametrize(
+    "given,expected",
+    [
+        (
+            "https://www.last.fm/music/+noredirect/Bj%C3%B6rk",
+            "https://www.last.fm/music/Bj%C3%B6rk",
+        ),
+        ("https://www.last.fm/music/Blondie", "https://www.last.fm/music/Blondie"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_website_drops_noredirect(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+    given: str,
+    expected: str,
+) -> None:
+    """last.fm's +noredirect link becomes the plain page URL other providers use"""
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        plugin, imagecache = _setup_plugin(bootstrap)
+        response = {"artist": {**NIN_RESPONSE["artist"], "url": given}}
+        aiointercept_mock.get(NIN_URL, payload=response)
+        result = await plugin.download_async(
+            {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"},
+            imagecache=imagecache,
+        )
+
+        assert result is not None
+        assert result["artistwebsites"] == [expected]
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)
+
+
+_NIN_ARTIST = NIN_RESPONSE["artist"]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param([_NIN_ARTIST], id="top-level-list"),
+        pytest.param({"artist": [_NIN_ARTIST]}, id="artist-list"),
+        pytest.param({"artist": {**_NIN_ARTIST, "url": ["x"]}}, id="url-list"),
+        pytest.param({"artist": {**_NIN_ARTIST, "bio": "text"}}, id="bio-string"),
+        pytest.param({"artist": {**_NIN_ARTIST, "bio": {"content": 1}}}, id="content-int"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_malformed_artist_reply_not_cached(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+    response: object,
+) -> None:
+    """a malformed reply gives no result and is asked for again next time"""
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        plugin, imagecache = _setup_plugin(bootstrap)
+        metadata = {"artist": "Nine Inch Nails", "imagecacheartist": "nineinchnails"}
+        route = aiointercept_mock.get(NIN_URL, payload=response, repeat=2)
+        assert await plugin.download_async(dict(metadata), imagecache=imagecache) is None
+        assert await plugin.download_async(dict(metadata), imagecache=imagecache) is None
+
+        assert route.call_count == 2
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param({"album": ["x"]}, id="album-list"),
+        pytest.param({"album": {"image": "x"}}, id="image-string"),
+        pytest.param({"album": {"image": ["x"]}}, id="image-entry-string"),
+        pytest.param({"album": {"image": [{"#text": 1}]}}, id="text-int"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lastfm_malformed_album_reply_not_cached(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_api_cache: nowplaying.apicache.APIResponseCache,
+    aiointercept_mock: aiointercept.aiointercept,
+    response: object,
+) -> None:
+    """a malformed album reply is not cached and is asked for again next time"""
+    original_cache = nowplaying.apicache._global_cache_instance  # pylint: disable=protected-access
+    nowplaying.apicache.set_cache_instance(isolated_api_cache)
+
+    try:
+        plugin, imagecache = _setup_plugin(bootstrap)
+        bootstrap.cparser.setValue("lastfm/coverart", True)
+        metadata = {
+            "artist": "Nine Inch Nails",
+            "album": "The Downward Spiral",
+            "imagecacheartist": "nineinchnails",
+        }
+        aiointercept_mock.get(NIN_URL, payload=NIN_RESPONSE)
+        route = aiointercept_mock.get(NIN_ALBUM_URL, payload=response, repeat=2)
+        await plugin.download_async(dict(metadata), imagecache=imagecache)
+        await plugin.download_async(dict(metadata), imagecache=imagecache)
+
+        assert route.call_count == 2
+    finally:
+        nowplaying.apicache.set_cache_instance(original_cache)

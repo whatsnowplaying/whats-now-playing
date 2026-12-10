@@ -21,6 +21,26 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
 
+def _well_formed(data: Any) -> bool:
+    """True if every field this plugin reads has the type it expects"""
+    if not isinstance(data, dict):
+        return False
+    if (artist := data.get("artist")) is not None:
+        if not isinstance(artist, dict) or not isinstance(artist.get("url") or "", str):
+            return False
+        bio = artist.get("bio")
+        if bio is not None and (
+            not isinstance(bio, dict) or not isinstance(bio.get("content") or "", str)
+        ):
+            return False
+    if (album := data.get("album")) is not None:
+        if not isinstance(album, dict) or not isinstance(images := album.get("image") or [], list):
+            return False
+        if not all(isinstance(i, dict) and isinstance(i.get("#text") or "", str) for i in images):
+            return False
+    return True
+
+
 class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     """handler for Last.fm"""
 
@@ -55,7 +75,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         )
         return True
 
-    async def _fetch_album_async(
+    async def _fetch_album_async(  # pylint: disable=too-many-return-statements
         self, apikey: str, artist: str, album: str, album_mbid: str | None = None
     ) -> dict | None:
         """Fetch album.getinfo from Last.fm API"""
@@ -91,6 +111,10 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                         )
                         return None
                     data = await response.json()
+                    if not _well_formed(data):
+                        # None, not {}, so the bad reply is not cached
+                        logging.warning("Last.fm sent a malformed reply for %s/%s", artist, album)
+                        return None
                     if "error" in data:
                         logging.debug(
                             "Last.fm album: %s for %s/%s", data.get("message"), artist, album
@@ -104,7 +128,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
             logging.exception("Last.fm album fetch hit unexpected error for %s/%s", artist, album)
             return None
 
-    async def _fetch_async(
+    async def _fetch_async(  # pylint: disable=too-many-return-statements
         self, apikey: str, artist: str, mbid: str | None = None, lang: str = "en"
     ) -> dict | None:
         """Fetch artist.getinfo from Last.fm API"""
@@ -139,6 +163,10 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                         logging.error("Last.fm HTTP error %s for %s", response.status, artist)
                         return None
                     data = await response.json()
+                    if not _well_formed(data):
+                        # None, not {}, so the bad reply is not cached
+                        logging.warning("Last.fm sent a malformed reply for %s", artist)
+                        return None
                     if "error" in data:
                         logging.info("Last.fm: %s for %s", data.get("message"), artist)
                         return None
@@ -253,7 +281,9 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
                     fetch_func=lambda: self._fetch_async(apikey, artist, mbid=mbid, lang="en"),
                     ttl_seconds=None,
                 )
-                raw_bio = ((data or {}).get("artist") or {}).get("bio", {}).get("content") or ""
+                raw_bio = (((data or {}).get("artist") or {}).get("bio") or {}).get(
+                    "content"
+                ) or ""
             if bio := self._clean_bio(raw_bio):
                 result["artistlongbio"] = bio
 
@@ -261,8 +291,11 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         # and drops duplicates, so a link another provider also has costs
         # nothing, while staying quiet can lose it.
         if self.config.cparser.value("lastfm/websites", type=bool):
-            if url := artist_info.get("url"):
-                result["artistwebsites"] = [url]
+            # a reply cached before _well_formed existed may hold a non-string url
+            if isinstance(url := artist_info.get("url"), str) and url:
+                # /+noredirect/ pins the exact name asked for; the plain page lets
+                # last.fm forward to the artist's real page and dedupes with others.
+                result["artistwebsites"] = [url.replace("/+noredirect/", "/", 1)]
 
         await self._queue_coverart(apikey, metadata, imagecache)
 
