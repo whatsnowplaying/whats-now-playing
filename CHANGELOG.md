@@ -130,9 +130,10 @@
     so an upgrade can put the new copy in place before removing the old one
 * Debug logs record MusicBrainz rate limiting and retries again
 * Linux: opening a web page (the upgrade download page, Documentation,
-    Twitch and Kick authorization) works again on desktops newer than the
-    build. Programs WNP starts no longer pick up WNP's own bundled
-    libraries, which made `kde-open` and `xdg-open` fail silently
+    Twitch and Kick authorization, links in Settings) works again on
+    desktops newer than the build, and so does a system-installed `fpcalc`.
+    Programs WNP starts no longer pick up WNP's own bundled libraries,
+    which made `kde-open` and `xdg-open` fail silently
 
 ### Removed
 

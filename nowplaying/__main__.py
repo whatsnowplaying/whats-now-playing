@@ -21,6 +21,7 @@ import nowplaying.frozen
 import nowplaying.setupwizard
 import nowplaying.singleinstance
 import nowplaying.startup
+import nowplaying.systemlaunch
 import nowplaying.systemtray
 import nowplaying.upgrade
 
@@ -73,6 +74,7 @@ def actualmain():  # pragma: no cover
     QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     qapp = QApplication(sys.argv)
     qapp.setQuitOnLastWindowClosed(False)
+    nowplaying.systemlaunch.install_url_handlers()
     nowplaying.bootstrap.set_qt_names()
     try:
         with nowplaying.singleinstance.SingleInstance():
