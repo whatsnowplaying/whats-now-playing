@@ -2,6 +2,7 @@
 """tests for launching the user's own programs from a frozen build"""
 
 import os
+import pathlib
 import subprocess
 import sys
 import webbrowser
@@ -9,6 +10,9 @@ import webbrowser
 import pytest
 
 import nowplaying.systemlaunch
+
+# LD_LIBRARY_PATH handling is Linux-only; on Windows os.pathsep is ";".
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Linux library paths")
 
 
 @pytest.fixture(name="frozen_linux")
@@ -50,6 +54,19 @@ def test_child_environment_drops_bundle_paths(frozen_linux, monkeypatch, ldpath,
     assert env.get("LD_LIBRARY_PATH") == expected
     assert "LD_LIBRARY_PATH_ORIG" not in env
     assert not [key for key in env if key.startswith("_PYI_")]
+
+
+def test_child_environment_survives_symlink_loop(
+    frozen_linux: pathlib.Path, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """an unresolvable entry is kept, not allowed to stop the launch"""
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    monkeypatch.setenv("LD_LIBRARY_PATH", f"{frozen_linux}:{loop}")
+
+    env = nowplaying.systemlaunch.child_environment()
+
+    assert env["LD_LIBRARY_PATH"] == str(loop)
 
 
 def test_child_environment_leaves_process_alone(frozen_linux, monkeypatch):

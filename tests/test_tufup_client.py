@@ -270,6 +270,7 @@ def test_check_for_update_returns_client_when_update_available(tmp_path):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux library paths")
 def test_linux_relaunch_drops_running_bundle_library_path(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
