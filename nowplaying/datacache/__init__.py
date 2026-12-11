@@ -10,7 +10,7 @@ from typing import Any
 
 from httpx2 import Headers as CacheHeaders  # re-exported so callers don't import httpx2 directly
 
-import orjson
+import meteorjson
 
 # Core components
 from .client import DataCacheClient, FetchRequest, get_client, reset_client
@@ -55,14 +55,14 @@ _BYTES_KEY = "__bytes__"
 
 
 def _serialize_default(obj: Any) -> Any:
-    """orjson default handler: base64-encode raw bytes values inside dicts."""
+    """meteorjson default handler: base64-encode raw bytes values inside dicts."""
     if isinstance(obj, bytes):
         return {_BYTES_KEY: base64.b64encode(obj).decode()}
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
 def _deserialize_bytes(data: Any) -> Any:
-    """Recursively restore base64-encoded bytes sentinels after orjson.loads."""
+    """Recursively restore base64-encoded bytes sentinels after meteorjson.loads."""
     if isinstance(data, dict):
         if len(data) == 1 and _BYTES_KEY in data:
             return base64.b64decode(data[_BYTES_KEY])
@@ -138,10 +138,10 @@ async def cached_fetch(  # pylint: disable=too-many-arguments
             logging.debug("Cache HIT (negative) for %s:%s:%s", provider, artist_name, endpoint)
             return None
         try:
-            result = _deserialize_bytes(orjson.loads(cached.data))
+            result = _deserialize_bytes(meteorjson.loads(cached.data))
             logging.debug("Cache HIT for %s:%s:%s", provider, artist_name, endpoint)
             return result
-        except orjson.JSONDecodeError:
+        except meteorjson.JSONDecodeError:
             logging.warning("corrupt cached entry for %s — treating as miss", url)
 
     logging.debug("Cache MISS for %s:%s:%s", provider, artist_name, endpoint)
@@ -162,7 +162,7 @@ async def cached_fetch(  # pylint: disable=too-many-arguments
             identifier=normalized,
             data_type="api_response",
             provider=provider,
-            data_value=orjson.dumps(fresh, default=_serialize_default),
+            data_value=meteorjson.dumps(fresh, default=_serialize_default),
             ttl_seconds=store_ttl,
             status_code=effective_status,
         )

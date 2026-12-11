@@ -10,7 +10,7 @@ import logging
 import os
 
 import aiosqlite
-import orjson
+import meteorjson
 import pytest
 
 import nowplaying.datacache.utils
@@ -49,7 +49,7 @@ async def datacache_pending_urls(client) -> list[str]:
     async with aiosqlite.connect(str(db_path)) as conn:
         cursor = await conn.execute("SELECT params FROM pending_requests WHERE status = 'pending'")
         rows = await cursor.fetchall()
-    return [orjson.loads(row[0]).get("url", "") for row in rows]
+    return [meteorjson.loads(row[0]).get("url", "") for row in rows]
 
 
 async def datacache_has_pending(client, identifier: str, data_type: str) -> bool:
@@ -63,7 +63,7 @@ async def datacache_has_pending(client, identifier: str, data_type: str) -> bool
         cursor = await conn.execute("SELECT params FROM pending_requests WHERE status = 'pending'")
         rows = await cursor.fetchall()
     for row in rows:
-        params = orjson.loads(row[0])
+        params = meteorjson.loads(row[0])
         if params.get("identifier") == identifier and params.get("data_type") == data_type:
             return True
     return False

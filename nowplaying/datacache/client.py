@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx2
-import orjson
+import meteorjson
 from httpx2 import Headers as CacheHeaders
 
 import nowplaying.exceptions
@@ -191,7 +191,7 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
                 "metadata": request.metadata,
                 "expected_checksum": request.expected_checksum,
             }
-            params_str = orjson.dumps(params, option=orjson.OPT_SORT_KEYS).decode()
+            params_str = meteorjson.dumps(params, option=meteorjson.OPT_SORT_KEYS).decode()
             digest = hashlib.sha256(params_str.encode()).hexdigest()[:16]
             request_id = f"{request.provider}:fetch_url:{digest}"
             if request.on_complete:
