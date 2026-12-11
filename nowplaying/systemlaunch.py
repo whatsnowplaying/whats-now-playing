@@ -44,7 +44,8 @@ def _inside_bundle(entry: str, bundle: pathlib.Path) -> bool:
     """Whether a library-path entry points into the running bundle."""
     try:
         return pathlib.Path(entry).resolve().is_relative_to(bundle)
-    except (OSError, ValueError):
+    # RuntimeError: a symlink loop, before Python 3.13
+    except (OSError, RuntimeError, ValueError):
         return False
 
 

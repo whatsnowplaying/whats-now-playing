@@ -129,7 +129,8 @@ jobs:
             pushd /tmp
             curl --location --output fpcalc.zip \
               https://github.com/acoustid/chromaprint/releases/download/v1.5.1/chromaprint-fpcalc-1.5.1-windows-x86_64.zip
-            unzip fpcalc.zip
+            # the Windows runner image has no unzip
+            python -m zipfile -e fpcalc.zip .
             FPCALC=/tmp/chromaprint-fpcalc-1.5.1-windows-x86_64/fpcalc.exe
             export FPCALC
             popd
