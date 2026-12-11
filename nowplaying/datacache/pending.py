@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import aiosqlite
-import orjson
+import meteorjson
 
 import nowplaying.utils.sqlite
 from .utils import ensure_datacache_schema, get_datacache_path
@@ -53,7 +53,7 @@ class RequestQueue:
 
         try:
             # Generate unique request ID
-            params_str = orjson.dumps(params, option=orjson.OPT_SORT_KEYS).decode()
+            params_str = meteorjson.dumps(params, option=meteorjson.OPT_SORT_KEYS).decode()
             request_id = (
                 f"{provider}:{request_key}:{hashlib.sha256(params_str.encode()).hexdigest()[:16]}"
             )
@@ -158,7 +158,7 @@ class RequestQueue:
                         "request_id": req_id,
                         "provider": req_provider,
                         "request_key": req_key,
-                        "params": orjson.loads(params_str),
+                        "params": meteorjson.loads(params_str),
                         "priority": req_priority,
                         "created_at": created_at,
                     }
@@ -270,7 +270,7 @@ class RequestQueue:
                             "request_id": r[0],
                             "provider": r[1],
                             "request_key": r[2],
-                            "params": orjson.loads(r[3]),
+                            "params": meteorjson.loads(r[3]),
                             "priority": r[4],
                             "created_at": r[5],
                         }

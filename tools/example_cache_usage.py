@@ -16,7 +16,7 @@ import tempfile
 import time
 import traceback
 
-import orjson
+import meteorjson
 
 import nowplaying.bootstrap
 import nowplaying.datacache
@@ -76,7 +76,7 @@ async def demo_storage_layer(storage: nowplaying.datacache.DataStorage):
         identifier="Daft Punk",
         data_type="api_response",
         provider="demo",
-        data_value=orjson.dumps(payload),
+        data_value=meteorjson.dumps(payload),
         ttl_seconds=300,
     )
     print(f"   🔑 cachekey: {entry.cachekey if entry else '<store failed>'}")
@@ -87,7 +87,7 @@ async def demo_storage_layer(storage: nowplaying.datacache.DataStorage):
     cached = await storage.retrieve_by_url(url)
     print(f"   ⏱️  Time: {time.time() - start_time:.2f}s")
     if cached:
-        print(f"   📄 Data: {orjson.loads(cached.data)}")
+        print(f"   📄 Data: {meteorjson.loads(cached.data)}")
         print(f"   📟 status_code: {cached.status_code}")
 
 

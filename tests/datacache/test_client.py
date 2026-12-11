@@ -12,7 +12,7 @@ from pathlib import Path
 import aiosqlite
 import httpx  # respx type-checks its canned replies as httpx.Response, even under httpcore2
 import httpx2
-import orjson
+import meteorjson
 import pytest
 import pytest_asyncio
 import respx
@@ -207,7 +207,7 @@ async def test_fetch_and_store_json_response(temp_client):  # pylint: disable=re
 
         assert result is not None
         assert isinstance(result.data, bytes)
-        assert orjson.loads(result.data) == test_data
+        assert meteorjson.loads(result.data) == test_data
 
         # Verify stored in cache
         cached = await temp_client.storage.retrieve_by_url("https://api.example.com/test.json")
@@ -669,7 +669,7 @@ async def test_fetch_rebuilds_a_session_that_went_away(temp_client):  # pylint: 
         )
 
         assert result.ok, "a dropped session should be rebuilt on the first attempt"
-        assert orjson.loads(result.data) == test_data
+        assert meteorjson.loads(result.data) == test_data
 
 
 @pytest.mark.asyncio

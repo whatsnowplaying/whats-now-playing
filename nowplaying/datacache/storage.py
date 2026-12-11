@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Literal, overload
 
-import orjson
+import meteorjson
 import PIL.Image
 import puremagic
 
@@ -180,7 +180,7 @@ class DataStorage:
         status_code: int = 200,
         checksum: str | None = None,
     ) -> "CachedEntry | None":
-        """Store bytes in the cache. Callers are responsible for encoding (e.g. orjson.dumps).
+        """Store bytes in the cache. Callers are responsible for encoding (e.g. meteorjson.dumps).
 
         Returns the stored entry on success, None on failure -- so existing truthiness
         checks still read correctly. Returning the entry rather than just a cachekey
@@ -196,7 +196,7 @@ class DataStorage:
         try:
             now = time.time()
             expires_at = now + _effective_ttl(ttl_seconds, status_code)
-            metadata_json = orjson.dumps(metadata).decode() if metadata else None
+            metadata_json = meteorjson.dumps(metadata).decode() if metadata else None
             new_cachekey = str(uuid.uuid4())
             data_size = len(data_value)
             content_checksum = (
@@ -337,7 +337,7 @@ class DataStorage:
                     await conn.execute(
                         "UPDATE cached_data SET color_palette = ?"
                         " WHERE url = ? AND color_palette IS NULL",
-                        (orjson.dumps(colors).decode(), url),
+                        (meteorjson.dumps(colors).decode(), url),
                     )
                     await conn.commit()
 
@@ -430,7 +430,7 @@ class DataStorage:
             else:
                 data = bytes(data_value)
 
-            metadata = orjson.loads(metadata_json) if metadata_json else {}
+            metadata = meteorjson.loads(metadata_json) if metadata_json else {}
             return CachedEntry(
                 data=data,
                 metadata=metadata,
@@ -439,7 +439,7 @@ class DataStorage:
                 url=url,
                 cachekey=cachekey,
                 checksum=content_checksum,
-                color_palette=orjson.loads(color_palette_json) if color_palette_json else None,
+                color_palette=meteorjson.loads(color_palette_json) if color_palette_json else None,
             )
 
         except Exception as error:  # pylint: disable=broad-exception-caught
@@ -536,7 +536,7 @@ class DataStorage:
             else:
                 data = bytes(data_value)
 
-            metadata = orjson.loads(metadata_json) if metadata_json else {}
+            metadata = meteorjson.loads(metadata_json) if metadata_json else {}
             return CachedEntry(
                 data=data,
                 metadata=metadata,
@@ -544,7 +544,7 @@ class DataStorage:
                 mime_type=mime_type,
                 url=url,
                 cachekey=cachekey,
-                color_palette=orjson.loads(color_palette_json) if color_palette_json else None,
+                color_palette=meteorjson.loads(color_palette_json) if color_palette_json else None,
             )
 
         except Exception as error:  # pylint: disable=broad-exception-caught
@@ -588,12 +588,12 @@ class DataStorage:
             data = bytes(data_value)
         return CachedEntry(
             data=data,
-            metadata=orjson.loads(metadata_json) if metadata_json else {},
+            metadata=meteorjson.loads(metadata_json) if metadata_json else {},
             status_code=status_code,
             mime_type=mime_type,
             url=url,
             cachekey=cachekey,
-            color_palette=orjson.loads(color_palette_json) if color_palette_json else None,
+            color_palette=meteorjson.loads(color_palette_json) if color_palette_json else None,
         )
 
     @overload
@@ -714,12 +714,14 @@ class DataStorage:
             return [
                 CachedEntry(
                     data=b"",
-                    metadata=orjson.loads(metadata_json) if metadata_json else {},
+                    metadata=meteorjson.loads(metadata_json) if metadata_json else {},
                     status_code=status_code,
                     mime_type=mime_type,
                     url=url,
                     cachekey=cachekey,
-                    color_palette=orjson.loads(color_palette_json) if color_palette_json else None,
+                    color_palette=meteorjson.loads(color_palette_json)
+                    if color_palette_json
+                    else None,
                 )
                 for (
                     metadata_json,

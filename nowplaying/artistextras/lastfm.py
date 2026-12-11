@@ -7,7 +7,7 @@ import urllib.parse
 from typing import TYPE_CHECKING, Any
 
 import httpx2
-import orjson
+import meteorjson
 
 import nowplaying.artistextras
 import nowplaying.config
@@ -61,8 +61,8 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
     def _is_pro_required(cls, content: bytes) -> bool:
         """True if a Last.fm error body is the Pro-subscription rejection."""
         try:
-            data = orjson.loads(content)
-        except orjson.JSONDecodeError:
+            data = meteorjson.loads(content)
+        except meteorjson.JSONDecodeError:
             return False
         return isinstance(data, dict) and data.get("error") == cls.PRO_REQUIRED_ERROR
 
@@ -100,7 +100,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
             if response.status_code != 200:
                 logging.warning("Last.fm HTTP %d for %s", response.status_code, safe_url)
                 return None
-            data = orjson.loads(response.content)
+            data = meteorjson.loads(response.content)
             if not _well_formed(data):
                 # None, not {}, so the bad reply is not cached
                 logging.warning("Last.fm sent a malformed reply for %s", safe_url)

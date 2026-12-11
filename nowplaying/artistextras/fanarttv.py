@@ -5,7 +5,7 @@ import logging
 import logging.config
 import logging.handlers
 
-import orjson
+import meteorjson
 
 import nowplaying.datacache
 from nowplaying.artistextras import ArtistExtrasPlugin
@@ -51,8 +51,8 @@ class Plugin(ArtistExtrasPlugin):
             if result is None:
                 continue
             try:
-                artist_data = orjson.loads(result.data)
-            except orjson.JSONDecodeError:
+                artist_data = meteorjson.loads(result.data)
+            except meteorjson.JSONDecodeError:
                 continue
             if not artist_data or artist_data.get("status") == "error":
                 continue

@@ -8,7 +8,7 @@ import os
 import sys
 from typing import Any, NamedTuple
 
-import orjson
+import meteorjson
 from wnpmb import (
     MusicBrainzClient,
     MusicBrainzError,
@@ -53,8 +53,8 @@ class _WNPDatacacheAdapter:
         if cached is None:
             return None
         try:
-            return orjson.loads(cached.data)
-        except orjson.JSONDecodeError:
+            return meteorjson.loads(cached.data)
+        except meteorjson.JSONDecodeError:
             return None
 
     async def set(  # pylint: disable=too-many-arguments
@@ -73,7 +73,7 @@ class _WNPDatacacheAdapter:
                 identifier=cache_key,
                 data_type="musicbrainz",
                 provider=provider,
-                data_value=orjson.dumps(data),
+                data_value=meteorjson.dumps(data),
                 ttl_seconds=ttl,
                 status_code=200,
             )

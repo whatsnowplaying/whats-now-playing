@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 import httpx
-import orjson
+import meteorjson
 import pytest
 import respx
 
@@ -277,7 +277,7 @@ async def test_api_response_caching_integration(bootstrap, isolated_datacache_cl
 
         assert result is not None
         assert isinstance(result.data, bytes)
-        assert orjson.loads(result.data) == test_bio_data
+        assert meteorjson.loads(result.data) == test_bio_data
         assert result.metadata["language"] == "en"
         assert result.metadata["source"] == "test_api"
 

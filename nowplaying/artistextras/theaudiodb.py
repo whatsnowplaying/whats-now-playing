@@ -5,7 +5,7 @@ import logging
 import urllib.parse
 from typing import TYPE_CHECKING, Any
 
-import orjson
+import meteorjson
 
 import nowplaying.datacache
 import nowplaying.artistextras
@@ -61,8 +61,8 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         if result is None:
             return None
         try:
-            return orjson.loads(result.data)
-        except orjson.JSONDecodeError:
+            return meteorjson.loads(result.data)
+        except meteorjson.JSONDecodeError:
             return None
 
     def _check_artist(self, artdata: dict[str, Any]) -> bool:

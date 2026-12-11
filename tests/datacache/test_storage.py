@@ -11,7 +11,7 @@ import time
 import unittest.mock
 from pathlib import Path
 
-import orjson
+import meteorjson
 import pytest
 import pytest_asyncio
 
@@ -416,7 +416,7 @@ async def test_data_serialization_json(temp_storage):  # pylint: disable=redefin
         identifier="json_test",
         data_type="api_data",
         provider="test",
-        data_value=orjson.dumps(test_data),
+        data_value=meteorjson.dumps(test_data),
         ttl_seconds=3600,
     )
     # store() returns the stored entry, carrying the cachekey and detected mime_type
@@ -424,7 +424,7 @@ async def test_data_serialization_json(temp_storage):  # pylint: disable=redefin
 
     result = await temp_storage.retrieve_by_url(url)
     assert result is not None
-    assert orjson.loads(result.data) == test_data
+    assert meteorjson.loads(result.data) == test_data
 
 
 @pytest.mark.asyncio
@@ -861,7 +861,7 @@ async def test_store_allows_non_image_under_non_image_type(temp_storage):  # pyl
         identifier="wnpmockartist",
         data_type="api_response",
         provider="theaudiodb",
-        data_value=orjson.dumps({"artists": []}),
+        data_value=meteorjson.dumps({"artists": []}),
         ttl_seconds=3600,
     )
 
