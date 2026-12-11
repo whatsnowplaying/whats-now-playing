@@ -200,6 +200,9 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes,too-m
                 seratourl=self.url,
                 testmode=self.testmode,
                 polling_interval=polling_interval,
+                remote_interval=self.config.cparser.value(
+                    "serato/interval", type=float, defaultValue=10.0
+                ),
             )
             return
 
@@ -249,13 +252,9 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes,too-m
         """wrapper to call getplayingtrack"""
         await self.gethandler()
 
-        # get poll interval and then poll
+        # remote fetches are paced by SeratoRemoteHandler
         if self.local:
-            interval = 1
-        else:
-            interval = self.config.cparser.value("settings/interval", type=float)
-
-        await asyncio.sleep(interval)
+            await asyncio.sleep(1)
 
         if self.serato:
             deckskip = self.config.cparser.value("serato/deckskip")

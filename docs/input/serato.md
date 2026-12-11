@@ -49,7 +49,8 @@ Select **Remote** if **What's Now Playing** runs on a different computer than Se
 
 3. **In What's Now Playing**:
    * Paste the URL into the URL field
-   * Set polling interval (30 seconds is recommended)
+   * Set polling interval (30 seconds is recommended). The interval is kept between
+     10 seconds (serato.com limits how often the page can be read) and 60 seconds
 
 > **Note:** Remote mode only provides artist and title information.
 

@@ -5,11 +5,13 @@
 import logging
 import os
 import pathlib
+import time
 from datetime import datetime
 
 import lxml.html
 import pytest
 import pytest_asyncio  # pylint: disable=import-error
+import pytest_httpserver
 
 import nowplaying.inputs.serato3  # pylint: disable=import-error
 import nowplaying.serato.remote
@@ -356,6 +358,114 @@ def test_remote_extract_edge_cases():  # pylint: disable=protected-access
 
     # Pattern matching should fail on short content
     assert handler._extract_by_pattern(malformed_tree) is None
+
+
+def _playlist_page(getroot: str) -> str:
+    return pathlib.Path(
+        getroot, "tests", "seratolive", "2025_05_27_dj_marcus_mcbride.html"
+    ).read_text(encoding="utf8")
+
+
+@pytest.mark.parametrize(
+    "requested,expected",
+    [
+        (0.0, 10.0),
+        (1.0, 10.0),
+        (float("nan"), 10.0),
+        (float("inf"), 10.0),
+        (45.0, 45.0),
+        (120.0, 60.0),
+        (1e308, 60.0),
+    ],
+)
+def test_remote_interval_bounds(requested: float, expected: float) -> None:
+    """the interval stays between 10 seconds, as serato.com asks, and a minute"""
+    handler = nowplaying.serato.remote.SeratoRemoteHandler("https://example.com", requested)
+    assert handler.poll_interval == expected
+
+
+@pytest.mark.asyncio
+async def test_remote_fetches_once_per_interval(
+    getroot: str, httpserver: pytest_httpserver.HTTPServer
+) -> None:
+    """polls inside the interval reuse the last track instead of fetching"""
+    httpserver.expect_request("/playlist").respond_with_data(_playlist_page(getroot))
+    handler = nowplaying.serato.remote.SeratoRemoteHandler(httpserver.url_for("/playlist"))
+
+    first = await handler.get_current_track()
+    second = await handler.get_current_track()
+
+    assert len(httpserver.log) == 1
+    assert first["artist"] == "Barrett Strong"
+    assert second == first
+
+    handler.next_fetch = 0.0  # the interval has passed
+    await handler.get_current_track()
+    assert len(httpserver.log) == 2
+
+
+@pytest.mark.parametrize(
+    "interval,headers,expected_delay",
+    [
+        (10.0, {"Retry-After": "60"}, 60.0),  # what serato.com sends
+        (30.0, {"Retry-After": "120"}, 120.0),
+        (30.0, {"Retry-After": "5"}, 90.0),
+        (30.0, {"Retry-After": "7200"}, 300.0),
+        (30.0, {"Retry-After": "-5"}, 90.0),
+        (30.0, {"Retry-After": "inf"}, 90.0),
+        (30.0, {"Retry-After": "nan"}, 90.0),
+        (30.0, {"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}, 90.0),
+        (30.0, {}, 90.0),
+        (60.0, {}, 180.0),
+    ],
+)
+@pytest.mark.asyncio
+async def test_remote_rate_limited(
+    httpserver: pytest_httpserver.HTTPServer,
+    interval: float,
+    headers: dict[str, str],
+    expected_delay: float,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """a 429 holds off for Retry-After or three intervals, whichever is longer, up to 5 minutes"""
+    httpserver.expect_request("/playlist").respond_with_data(
+        "Too Many Requests - slow down please", status=429, headers=headers
+    )
+    handler = nowplaying.serato.remote.SeratoRemoteHandler(
+        httpserver.url_for("/playlist"), interval
+    )
+
+    before = time.monotonic()
+    assert await handler.get_current_track() is None
+    assert handler.next_fetch - before == pytest.approx(expected_delay, abs=2.0)
+    assert f"(Retry-After: {headers.get('Retry-After')})" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_remote_error_page_is_not_a_track(
+    httpserver: pytest_httpserver.HTTPServer,
+) -> None:
+    """an error page with an 'artist - title' shaped line yields no track"""
+    httpserver.expect_request("/playlist").respond_with_data(
+        "<html><body><p>Page Not Found - try again later</p></body></html>", status=404
+    )
+    handler = nowplaying.serato.remote.SeratoRemoteHandler(httpserver.url_for("/playlist"))
+
+    assert await handler.get_current_track() is None
+    assert handler.network_failure_count == 1
+
+
+@pytest.mark.serato3settings(mode="remote", url="https://localhost.example.com")
+@pytest.mark.asyncio
+async def test_serato3_remote_uses_configured_interval(
+    getserato3plugin: nowplaying.inputs.serato3.Plugin,  # pylint: disable=redefined-outer-name
+) -> None:
+    """the legacy plugin hands serato/interval to the remote handler"""
+    plugin = getserato3plugin
+    plugin.config.cparser.setValue("serato/interval", 45.0)
+    plugin.url = None
+    await plugin.gethandler()
+    assert plugin.serato.remote_handler.poll_interval == 45.0
 
 
 # --- Unit tests for serato3/base.py UTF-16-BE decoder null-stripping ---

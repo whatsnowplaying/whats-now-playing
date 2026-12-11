@@ -8,13 +8,24 @@ Used by both serato3 (legacy) and serato (4+) plugins.
 Remote mode always returns "newest" track - no mixmode logic needed.
 """
 
+import contextlib
 import logging
+import math
 import re
 import time
 import typing as t
 
 import aiohttp
 import lxml.html
+
+# serato.com rate-limits the playlist page; Serato asks for 10s or slower
+MIN_POLL_INTERVAL = 10.0
+# slower than this and the overlay is too stale to be worth showing
+MAX_POLL_INTERVAL = 60.0
+# a 429 without a usable Retry-After holds off this many polling intervals
+RATE_LIMIT_INTERVALS = 3
+# longest 429 hold-off, so one bad header cannot blank a set
+MAX_RATE_LIMIT_DELAY = 300.0
 
 
 class SeratoRemoteHandler:
@@ -25,14 +36,24 @@ class SeratoRemoteHandler:
 
         Args:
             url: Serato Live Playlist URL (serato.com/playlists/...)
-            poll_interval: How often to poll (used for backoff timing)
+            poll_interval: Seconds between fetches, MIN_POLL_INTERVAL to MAX_POLL_INTERVAL
         """
         self.url = url
-        self.poll_interval = poll_interval
+        if math.isfinite(poll_interval):
+            self.poll_interval = min(max(poll_interval, MIN_POLL_INTERVAL), MAX_POLL_INTERVAL)
+        else:
+            self.poll_interval = MIN_POLL_INTERVAL
+        if self.poll_interval != poll_interval:
+            logging.info(
+                "Serato Live Playlists interval %s is outside %s-%ss; using %ss",
+                poll_interval,
+                MIN_POLL_INTERVAL,
+                MAX_POLL_INTERVAL,
+                self.poll_interval,
+            )
+        self.next_fetch = 0.0
 
-        # Circuit breaker state for network failures
         self.network_failure_count = 0
-        self.backoff_until = 0.0
 
         # Track extraction state to reduce log spam
         self.last_extracted_track: str | None = None
@@ -55,14 +76,17 @@ class SeratoRemoteHandler:
     async def get_current_track(self) -> dict[str, t.Any] | None:
         """Get the currently playing track from Live Playlists
 
+        Callers poll far more often than serato.com allows, so between fetches
+        this returns the last track found.
+
         Returns:
             dict with 'artist' and 'title' keys, or None if no track found
         """
-        # Circuit breaker: check if we should back off due to recent failures
-        if not self._can_make_request():
-            return None
+        now = time.monotonic()
+        if now < self.next_fetch:
+            return self.current_track.copy() if self.current_track else None
+        self.next_fetch = now + self.poll_interval
 
-        # Fetch the page with error handling
         page_text = await self._fetch_page()
         if not page_text:
             return None
@@ -74,38 +98,44 @@ class SeratoRemoteHandler:
 
         return None
 
-    def _can_make_request(self) -> bool:
-        """Check if we can make a request based on circuit breaker state"""
-        current_time = time.time()
-        return current_time >= self.backoff_until
-
     async def _fetch_page(self) -> str | None:
         """Fetch the page with network error handling"""
-        current_time = time.time()
         try:
             timeout = aiohttp.ClientTimeout(total=5)
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.get(self.url) as response:
+                    if response.status == 429:
+                        self._handle_rate_limit(response.headers.get("Retry-After"))
+                        return None
+                    # an error page is not a playlist; parsing it could invent a track
+                    response.raise_for_status()
                     page_text = await response.text()
 
-            # Success: reset failure tracking
             self.network_failure_count = 0
-            self.backoff_until = 0
             return page_text
         except Exception as error:  # pylint: disable=broad-exception-caught
-            self._handle_network_failure(current_time, error)
+            self._handle_network_failure(error)
             return None
 
-    def _handle_network_failure(self, current_time: float, error):
-        """Handle network failure with live DJ-friendly backoff"""
-        self.network_failure_count += 1
+    def _handle_rate_limit(self, retry_after: str | None) -> None:
+        """Hold off after serato.com answers 429"""
+        delay = self.poll_interval * RATE_LIMIT_INTERVALS
+        # Retry-After may also be an HTTP date; the default covers that
+        with contextlib.suppress(TypeError, ValueError):
+            if math.isfinite(requested := float(retry_after)):
+                delay = max(delay, requested)
+        delay = min(delay, MAX_RATE_LIMIT_DELAY)
+        self.next_fetch = time.monotonic() + delay
+        logging.warning(
+            "serato.com is rate limiting %s (Retry-After: %s); next try in %ds",
+            self.url,
+            retry_after,
+            delay,
+        )
 
-        # Live DJ backoff: 1s, 2s, 3s, then max 5s
-        if self.network_failure_count <= 3:
-            backoff_seconds = self.network_failure_count
-        else:
-            backoff_seconds = 5
-        self.backoff_until = current_time + backoff_seconds
+    def _handle_network_failure(self, error: Exception) -> None:
+        """Log a failed fetch; the polling interval already spaces out retries"""
+        self.network_failure_count += 1
 
         # Reduce log spam: only log every 10th error after first few
         should_log = self.network_failure_count <= 3 or self.network_failure_count % 10 == 0
@@ -115,11 +145,10 @@ class SeratoRemoteHandler:
                 logging.error("Cannot process %s: %s", self.url, error)
             else:
                 logging.error(
-                    "Cannot process %s: %s (failure #%d, backing off for %ds)",
+                    "Cannot process %s: %s (failure #%d)",
                     self.url,
                     error,
                     self.network_failure_count,
-                    backoff_seconds,
                 )
 
     def _extract_track_from_page(self, page_text: str) -> str | None:
