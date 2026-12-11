@@ -437,7 +437,8 @@ async def test_remote_rate_limited(
 
     before = time.monotonic()
     assert await handler.get_current_track() is None
-    assert handler.next_fetch - before == pytest.approx(expected_delay, abs=2.0)
+    after = time.monotonic()
+    assert before + expected_delay <= handler.next_fetch <= after + expected_delay
     assert f"(Retry-After: {headers.get('Retry-After')})" in caplog.text
 
 
@@ -460,12 +461,37 @@ async def test_remote_error_page_is_not_a_track(
 async def test_serato3_remote_uses_configured_interval(
     getserato3plugin: nowplaying.inputs.serato3.Plugin,  # pylint: disable=redefined-outer-name
 ) -> None:
-    """the legacy plugin hands serato/interval to the remote handler"""
+    """the legacy plugin hands serato/interval to the remote handler, and follows changes"""
     plugin = getserato3plugin
     plugin.config.cparser.setValue("serato/interval", 45.0)
     plugin.url = None
     await plugin.gethandler()
     assert plugin.serato.remote_handler.poll_interval == 45.0
+
+    handler = plugin.serato.remote_handler
+    handler.next_fetch = time.monotonic() + 60
+    hold_off = handler.next_fetch
+
+    for setting, expected in [(45.0, 45.0), (20.0, 20.0), ("nan", 10.0), ("nan", 10.0)]:
+        plugin.config.cparser.setValue("serato/interval", setting)
+        await plugin.gethandler()
+        # the same handler, so a 429 hold-off and the last track survive
+        assert plugin.serato.remote_handler is handler
+        assert handler.next_fetch == hold_off
+        assert handler.poll_interval == expected
+
+
+@pytest.mark.serato3settings(mode="remote", url="")
+@pytest.mark.asyncio
+async def test_serato3_remote_blank_url(
+    getserato3plugin: nowplaying.inputs.serato3.Plugin,  # pylint: disable=redefined-outer-name
+) -> None:
+    """remote mode with no URL set yet keeps polling without a remote handler"""
+    plugin = getserato3plugin
+    plugin.url = None
+    await plugin.gethandler()
+    await plugin.gethandler()
+    assert plugin.serato.mode is None
 
 
 # --- Unit tests for serato3/base.py UTF-16-BE decoder null-stripping ---

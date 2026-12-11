@@ -39,18 +39,9 @@ class SeratoRemoteHandler:
             poll_interval: Seconds between fetches, MIN_POLL_INTERVAL to MAX_POLL_INTERVAL
         """
         self.url = url
-        if math.isfinite(poll_interval):
-            self.poll_interval = min(max(poll_interval, MIN_POLL_INTERVAL), MAX_POLL_INTERVAL)
-        else:
-            self.poll_interval = MIN_POLL_INTERVAL
-        if self.poll_interval != poll_interval:
-            logging.info(
-                "Serato Live Playlists interval %s is outside %s-%ss; using %ss",
-                poll_interval,
-                MIN_POLL_INTERVAL,
-                MAX_POLL_INTERVAL,
-                self.poll_interval,
-            )
+        # below MIN_POLL_INTERVAL, so the first set_poll_interval always applies
+        self.poll_interval = 0.0
+        self.set_poll_interval(poll_interval)
         self.next_fetch = 0.0
 
         self.network_failure_count = 0
@@ -61,6 +52,24 @@ class SeratoRemoteHandler:
 
         # Current track data
         self.current_track: dict[str, t.Any] = {}
+
+    def set_poll_interval(self, poll_interval: float) -> None:
+        """Apply a configured interval, kept between MIN_POLL_INTERVAL and MAX_POLL_INTERVAL"""
+        if math.isfinite(poll_interval):
+            interval = min(max(poll_interval, MIN_POLL_INTERVAL), MAX_POLL_INTERVAL)
+        else:
+            interval = MIN_POLL_INTERVAL
+        if interval == self.poll_interval:
+            return
+        if interval != poll_interval:
+            logging.info(
+                "Serato Live Playlists interval %s is outside %s-%ss; using %ss",
+                poll_interval,
+                MIN_POLL_INTERVAL,
+                MAX_POLL_INTERVAL,
+                interval,
+            )
+        self.poll_interval = interval
 
     @staticmethod
     def validate_url(url: str) -> bool:

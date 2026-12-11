@@ -182,9 +182,15 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes,too-m
         # now configured as remote!
         if not stilllocal:
             stillurl: str = self.config.cparser.value("serato/url")
+            stillinterval: float = self.config.cparser.value(
+                "serato/interval", type=float, defaultValue=10.0
+            )
 
-            # if previously remote and same URL, do nothing
+            # if previously remote and same URL, keep the handler and its hold-off
             if not self.local and self.url == stillurl:
+                # a blank URL builds no remote handler
+                if self.url:
+                    self.serato.remote_handler.set_poll_interval(stillinterval)
                 return
 
             logging.debug("new url = %s", stillurl)
@@ -200,9 +206,7 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes,too-m
                 seratourl=self.url,
                 testmode=self.testmode,
                 polling_interval=polling_interval,
-                remote_interval=self.config.cparser.value(
-                    "serato/interval", type=float, defaultValue=10.0
-                ),
+                remote_interval=stillinterval,
             )
             return
 
