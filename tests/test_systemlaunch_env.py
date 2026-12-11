@@ -11,6 +11,9 @@ import pytest
 
 import nowplaying.systemlaunch
 
+# LD_LIBRARY_PATH handling is Linux-only; on Windows os.pathsep is ";".
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Linux library paths")
+
 
 @pytest.fixture(name="frozen_linux")
 def fixture_frozen_linux(monkeypatch, tmp_path):
