@@ -212,12 +212,13 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes,too-m
 
         # configured as local!
 
+        wasremote = not self.local
         self.local = stilllocal
         stilllibpath = self.config.cparser.value("serato/libpath")
         stillmixmode = self.config.cparser.value("serato/mixmode")
 
-        # same path and same mixmode, no nothing
-        if self.libpath == stilllibpath and self.mixmode == stillmixmode:
+        # same path and same mixmode, do nothing, unless the remote handler is still in place
+        if not wasremote and self.libpath == stilllibpath and self.mixmode == stillmixmode:
             return
 
         self.libpath = stilllibpath

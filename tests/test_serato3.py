@@ -494,6 +494,26 @@ async def test_serato3_remote_blank_url(
     assert plugin.serato.mode is None
 
 
+@pytest.mark.serato3settings(datadir="serato-2.4-mac", mixmode="newest")
+@pytest.mark.asyncio
+async def test_serato3_remote_then_back_to_local(
+    getserato3plugin: nowplaying.inputs.serato3.Plugin,  # pylint: disable=redefined-outer-name
+) -> None:
+    """switching back from remote to the same local library stops using serato.com"""
+    plugin = getserato3plugin
+    await plugin.gethandler()
+    assert plugin.serato.mode == "local"
+
+    plugin.config.cparser.setValue("serato/local", False)
+    plugin.config.cparser.setValue("serato/url", "https://localhost.example.com")
+    await plugin.gethandler()
+    assert plugin.serato.mode == "remote"
+
+    plugin.config.cparser.setValue("serato/local", True)
+    await plugin.gethandler()
+    assert plugin.serato.mode == "local"
+
+
 # --- Unit tests for serato3/base.py UTF-16-BE decoder null-stripping ---
 
 
