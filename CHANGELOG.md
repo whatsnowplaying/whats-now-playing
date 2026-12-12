@@ -74,8 +74,10 @@
     first one to find any, so a last.fm page no longer disappears because
     MusicBrainz got there first. A link written two ways, such as with and
     without www, is listed once. Looked-up links now include the artist's
-    Wikidata page, so a template that prints every link will show it. Your
-    file's own website tags still win unless the Artist Websites checkbox
+    Wikidata page, so a template that prints every link will show it, and the
+    artist's last.fm page when Wikidata has one. last.fm links now go to the
+    artist's own page rather than its +noredirect address. Your file's
+    own website tags still win unless the Artist Websites checkbox
     under Recognition and Replacement is on. The Template Variables page
     shows how to pick which sites appear
 * Twitch no longer throws away your saved login while it is trying to connect.
@@ -123,6 +125,21 @@
     library several times a second, even with djay Pro closed
 * DJUCED tracks no longer go missing before DJUCED has created its database.
     The artist and title still come through; only the extra details are lost
+* Serato Live Playlists no longer asks serato.com for the playlist page about
+    twice a second. It checks at most once per the configured interval, kept
+    between 10 seconds and a minute, and waits longer when serato.com reports
+    too many requests
+* Discogs biographies no longer show link codes such as `[a182232]` in place
+    of the artist names they stand for
+* Expired entries in the API response cache are now deleted when WNP starts,
+    so the cache no longer keeps every lookup ever made
+* Last.fm now requires the owner of the API key to have a Last.fm Pro
+    subscription. When Last.fm rejects a key for that reason, WNP logs a
+    warning saying so, and lookups work again from the next track once the
+    key's owner subscribes
+* Network discovery no longer advertises link-local addresses for WNP's web
+    server, nor an address that is its subnet's network or broadcast address,
+    as some virtual machine bridges use. Other machines cannot reach those
 
 ### Platform
 
@@ -152,9 +169,11 @@
     ones cover image decoding, which handles artwork downloaded from outside
 * Updated charset-normalizer to 3.5.2, dbus-fast to 5.2.0 (Linux),
     lxml to 6.1.3, mac-alias to 2.2.4 (macOS), pillow-avif-plugin to 1.6.0,
-    pyicu to 2.17 (macOS and Linux), pyinstaller to 6.22.3, pypresence to
-    4.6.2, rapidfuzz to 3.14.6, requests-cache to 1.3.3, truststore to 0.10.5,
-    url_normalize to 3.1.0, wnpmb to 0.6.0, and zeroconf to 0.154.0
+    puremagic to 2.3.0, pyicu to 2.17 (macOS and Linux), pyinstaller to
+    6.22.3, pypresence to 4.6.2, rapidfuzz to 3.14.7, requests-cache to 1.3.3,
+    truststore to 0.10.5, twitchAPI to 4.6.1, url_normalize to 3.1.0, wnpmb to
+    0.6.3, and zeroconf to 0.154.0. Added meteorjson 3.13.0, which wnpmb now
+    uses
 
 ## Version 5.2.2 - 2026-06-20
 
