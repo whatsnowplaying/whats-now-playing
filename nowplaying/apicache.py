@@ -431,38 +431,6 @@ class APIResponseCache:
             )
             yield None
 
-    async def cleanup_expired(self) -> int:
-        """Remove expired cache entries.
-
-        Returns:
-            Number of entries removed
-        """
-        # Ensure database is initialized before operations
-        await self._ensure_initialized()
-
-        current_time = int(time.time())
-
-        async with self._lock:
-
-            async def _do_cleanup():
-                async with aiosqlite.connect(self.db_file) as connection:
-                    cursor = await connection.execute(
-                        "DELETE FROM api_responses WHERE expires_at < ?", (current_time,)
-                    )
-                    removed_count = cursor.rowcount
-                    await connection.commit()
-
-                    if removed_count > 0:
-                        logging.info("Cleaned up %d expired cache entries", removed_count)
-
-                    return removed_count
-
-            try:
-                return await nowplaying.utils.sqlite.retry_sqlite_operation_async(_do_cleanup)
-            except sqlite3.Error as error:
-                logging.error("Database error during cleanup: %s", error)
-                return 0
-
     async def get_cache_stats(self) -> dict:
         """Get cache usage statistics.
 
@@ -598,6 +566,36 @@ class APIResponseCache:
                 logging.warning("API cache database does not exist at %s", db_file)
         except (sqlite3.Error, OSError) as error:
             logging.error("Database error during vacuum: %s", error, exc_info=True)
+
+    @staticmethod
+    def cleanup_expired(db_file: pathlib.Path | None = None) -> int:
+        """Synchronously delete expired rows.
+
+        Reads skip expired rows but never delete them, and a row is only
+        replaced when its own key is stored again, so without this every
+        lookup ever made would stay on disk. Run at startup before the vacuum.
+
+        Returns the number of rows removed.
+        """
+        if db_file is None:
+            db_file = APIResponseCache._default_db_path()
+
+        if not db_file.exists():
+            return 0
+
+        try:
+            with nowplaying.utils.sqlite.sqlite_connection(str(db_file)) as connection:
+                cursor = connection.execute(
+                    "DELETE FROM api_responses WHERE expires_at <= ?", (int(time.time()),)
+                )
+                removed = cursor.rowcount or 0
+                connection.commit()
+            if removed:
+                logging.info("Removed %d expired API cache row(s)", removed)
+            return removed
+        except (sqlite3.Error, OSError) as error:
+            logging.error("Database error during expired-row cleanup: %s", error, exc_info=True)
+            return 0
 
     @staticmethod
     def purge_providers(providers: list[str], db_file: pathlib.Path | None = None) -> int:

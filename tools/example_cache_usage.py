@@ -127,7 +127,7 @@ async def demo_cache_stats():
 
     # Cleanup expired entries
     print("\n5. Cleanup expired entries:")
-    cleaned = await cache.cleanup_expired()
+    cleaned = nowplaying.apicache.APIResponseCache.cleanup_expired(cache.db_file)
     print(f"   🧹 Cleaned up {cleaned} expired entries")
 
 

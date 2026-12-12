@@ -284,6 +284,18 @@ def test_start_background_vacuum(qtbot, mock_dependencies):
         mock_thread_instance.start.assert_called_once()
 
 
+def test_vacuum_thread_drops_expired_rows_before_vacuum(qtbot) -> None:  # pylint: disable=unused-argument
+    """expired API cache rows are deleted before the vacuum, so their space is reclaimed"""
+    calls = MagicMock()
+    with (
+        patch("nowplaying.apicache.APIResponseCache.cleanup_expired", calls.cleanup),
+        patch("nowplaying.apicache.APIResponseCache.vacuum_database_file", calls.vacuum),
+        patch("nowplaying.guessgame.GuessGame.vacuum_database", calls.guessgame),
+    ):
+        nowplaying.systemtray._VacuumThread().run()  # pylint: disable=protected-access
+    assert [name for name, _, _ in calls.mock_calls] == ["cleanup", "vacuum", "guessgame"]
+
+
 def test_settings_window_integration(qtbot, mock_dependencies):
     """Test settings window creation and integration"""
     tray = nowplaying.systemtray.Tray()
