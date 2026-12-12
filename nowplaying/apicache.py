@@ -584,7 +584,7 @@ class APIResponseCache:
             return 0
 
         try:
-            with nowplaying.utils.sqlite.sqlite_connection(db_file) as connection:
+            with nowplaying.utils.sqlite.sqlite_connection(str(db_file)) as connection:
                 cursor = connection.execute(
                     "DELETE FROM api_responses WHERE expires_at <= ?", (int(time.time()),)
                 )
