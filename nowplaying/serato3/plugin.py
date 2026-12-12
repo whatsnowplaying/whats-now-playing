@@ -103,9 +103,15 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes
         # now configured as remote!
         if not stilllocal:
             stillurl: str = self.config.cparser.value("serato/url")
+            stillinterval: float = self.config.cparser.value(
+                "serato/interval", type=float, defaultValue=10.0
+            )
 
-            # if previously remote and same URL, do nothing
+            # if previously remote and same URL, keep the handler and its hold-off
             if not self.local and self.url == stillurl:
+                # a blank URL builds no remote handler
+                if self.url:
+                    self.serato.remote_handler.set_poll_interval(stillinterval)
                 return
 
             logging.debug("new url = %s", stillurl)
@@ -121,17 +127,19 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes
                 seratourl=self.url,
                 testmode=self.testmode,
                 polling_interval=polling_interval,
+                remote_interval=stillinterval,
             )
             return
 
         # configured as local!
 
+        wasremote = not self.local
         self.local = stilllocal
         stilllibpath = self.config.cparser.value("serato/libpath")
         stillmixmode = self.config.cparser.value("serato/mixmode")
 
-        # same path and same mixmode, no nothing
-        if self.libpath == stilllibpath and self.mixmode == stillmixmode:
+        # same path and same mixmode, do nothing, unless the remote handler is still in place
+        if not wasremote and self.libpath == stilllibpath and self.mixmode == stillmixmode:
             return
 
         self.libpath = stilllibpath
@@ -170,13 +178,9 @@ class Plugin(InputPlugin):  # pylint: disable=too-many-instance-attributes
         """wrapper to call getplayingtrack"""
         await self.gethandler()
 
-        # get poll interval and then poll
+        # remote fetches are paced by SeratoRemoteHandler
         if self.local:
-            interval = 1
-        else:
-            interval = self.config.cparser.value("settings/interval", type=float)
-
-        await asyncio.sleep(interval)
+            await asyncio.sleep(1)
 
         if self.serato:
             deckskip = self.config.cparser.value("serato/deckskip")

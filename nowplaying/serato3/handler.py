@@ -48,6 +48,7 @@ class SeratoHandler:  # pylint: disable=too-many-instance-attributes
         seratourl: str | None = None,
         testmode: bool = False,
         polling_interval: float = 1.0,
+        remote_interval: float = 30.0,
     ):
         self.pollingobserver = pollingobserver
         self.polling_interval = polling_interval
@@ -75,7 +76,7 @@ class SeratoHandler:  # pylint: disable=too-many-instance-attributes
             self.mixmode = "newest"  # there is only 1 deck so always newest
             self.seratodir = None
             # Initialize shared remote handler
-            self.remote_handler = SeratoRemoteHandler(seratourl, 30.0)
+            self.remote_handler = SeratoRemoteHandler(seratourl, remote_interval)
         else:
             self.url = None
             self.seratodir = None
