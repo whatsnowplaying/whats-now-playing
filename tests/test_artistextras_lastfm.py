@@ -5,9 +5,9 @@ import logging
 import os
 import urllib.parse
 
-import httpx
+import httpx2
+import httpx2_respx
 import pytest
-import respx
 from utils_artistextras import (
     configuresettings,
     datacache_has_pending,
@@ -147,8 +147,8 @@ async def test_lastfm_bio_and_website(bootstrap):
     """successful fetch returns bio and website"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
 
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
@@ -165,8 +165,8 @@ async def test_lastfm_bio_stripped(bootstrap):
     """Last.fm attribution is stripped from bio"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -182,8 +182,8 @@ async def test_lastfm_bio_disabled(bootstrap):
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/bio", False)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -199,8 +199,8 @@ async def test_lastfm_websites_disabled(bootstrap):
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/websites", False)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -215,8 +215,8 @@ async def test_lastfm_existing_bio_not_overwritten(bootstrap):
     """does not overwrite existing artistlongbio"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -236,9 +236,9 @@ async def test_lastfm_api_error(bootstrap):
     """Last.fm API error response returns None"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(XYZ_URL).mock(
-            return_value=httpx.Response(200, json={"error": 6, "message": "Artist not found"})
+            return_value=httpx2.Response(200, json={"error": 6, "message": "Artist not found"})
         )
         result = await plugin.download_async(
             {"artist": "XYZ Nonexistent Artist XYZ", "imagecacheartist": "xyz"},
@@ -252,8 +252,8 @@ async def test_lastfm_http_error(bootstrap):
     """HTTP error returns None without raising"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(side_effect=lambda _r: httpx.Response(503))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(side_effect=lambda _r: httpx2.Response(503))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -280,10 +280,10 @@ async def test_lastfm_pro_required_warns_and_not_cached(
 
     with (
         caplog.at_level(logging.WARNING),
-        respx.mock(using="httpcore2", assert_all_called=False) as mock_http,
+        httpx2_respx.mock(assert_all_called=False) as mock_http,
     ):
         route = mock_http.get(WNP_MOCK_URL).mock(
-            return_value=httpx.Response(403, json=PRO_REQUIRED_BODY)
+            return_value=httpx2.Response(403, json=PRO_REQUIRED_BODY)
         )
         assert await plugin.download_async(dict(metadata)) is None
         assert await plugin.download_async(dict(metadata)) is None
@@ -295,8 +295,8 @@ async def test_lastfm_pro_required_warns_and_not_cached(
     assert "HTTP 403" not in caplog.text
 
     # once the key is upgraded the next lookup succeeds without a restart
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(dict(metadata))
 
     assert result is not None
@@ -323,9 +323,9 @@ async def test_lastfm_403_not_pro_required(
 
     with (
         caplog.at_level(logging.WARNING),
-        respx.mock(using="httpcore2", assert_all_called=False) as mock_http,
+        httpx2_respx.mock(assert_all_called=False) as mock_http,
     ):
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(403, content=body))
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(403, content=body))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -340,9 +340,9 @@ async def test_lastfm_429_sets_cooldown(bootstrap, isolated_datacache_client):  
     """429 response sets provider cooldown; second call skips network"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_URL).mock(
-            side_effect=lambda _r: httpx.Response(429, headers={"Retry-After": "60"})
+            side_effect=lambda _r: httpx2.Response(429, headers={"Retry-After": "60"})
         )
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
@@ -352,8 +352,10 @@ async def test_lastfm_429_sets_cooldown(bootstrap, isolated_datacache_client):  
     assert isolated_datacache_client.in_cooldown("lastfm")
 
     # Second call during cooldown must not touch the network
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http2:
-        mock_http2.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http2:
+        mock_http2.get(WNP_MOCK_URL).mock(
+            return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE)
+        )
         result2 = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -366,9 +368,9 @@ async def test_lastfm_429_cooldown_expires_allows_retry(bootstrap, isolated_data
     """After cooldown expires the next call hits the network again"""
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_URL).mock(
-            side_effect=lambda _r: httpx.Response(429, headers={"Retry-After": "60"})
+            side_effect=lambda _r: httpx2.Response(429, headers={"Retry-After": "60"})
         )
         await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
@@ -382,8 +384,10 @@ async def test_lastfm_429_cooldown_expires_allows_retry(bootstrap, isolated_data
     # After clearing, cooldown should be gone
     assert not isolated_datacache_client.in_cooldown("lastfm")
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http2:
-        mock_http2.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http2:
+        mock_http2.get(WNP_MOCK_URL).mock(
+            return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE)
+        )
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -398,8 +402,8 @@ async def test_lastfm_both_disabled_returns_none(bootstrap):
     bootstrap.cparser.setValue("lastfm/bio", False)
     bootstrap.cparser.setValue("lastfm/websites", False)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -432,8 +436,8 @@ async def test_lastfm_lang_returned(bootstrap):
         }
     }
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(de_url).mock(return_value=httpx.Response(200, json=de_response))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(de_url).mock(return_value=httpx2.Response(200, json=de_response))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -457,9 +461,9 @@ async def test_lastfm_lang_fallback_to_en(bootstrap):
         }
     }
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(ko_url).mock(return_value=httpx.Response(200, json=ko_response))
-        mock_http.get(en_url).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(ko_url).mock(return_value=httpx2.Response(200, json=ko_response))
+        mock_http.get(en_url).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -476,12 +480,12 @@ async def test_lastfm_lang_fallback_null_bio(bootstrap: nowplaying.config.Config
     ko_response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "bio": {"content": ""}}}
     en_response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "bio": None}}
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(_artist_url("WNP Mock Artist", lang="ko")).mock(
-            return_value=httpx.Response(200, json=ko_response)
+            return_value=httpx2.Response(200, json=ko_response)
         )
         mock_http.get(_artist_url("WNP Mock Artist", lang="en")).mock(
-            return_value=httpx.Response(200, json=en_response)
+            return_value=httpx2.Response(200, json=en_response)
         )
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
@@ -504,8 +508,8 @@ async def test_lastfm_lang_no_fallback(bootstrap):
         }
     }
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(ko_url).mock(return_value=httpx.Response(200, json=ko_response))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(ko_url).mock(return_value=httpx2.Response(200, json=ko_response))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -594,12 +598,14 @@ async def test_lastfm_coverart_queued(bootstrap):  # pylint: disable=redefined-o
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
         )
-        mock_http.get(COVER_IMAGE_URL).mock(return_value=httpx.Response(200, content=MINIMAL_JPEG))
+        mock_http.get(COVER_IMAGE_URL).mock(
+            return_value=httpx2.Response(200, content=MINIMAL_JPEG)
+        )
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -622,8 +628,8 @@ async def test_lastfm_coverart_disabled(bootstrap):  # pylint: disable=redefined
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/coverart", False)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -646,8 +652,8 @@ async def test_lastfm_coverart_skipped_when_coverimageraw_present(
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -669,8 +675,8 @@ async def test_lastfm_coverart_no_album(bootstrap):  # pylint: disable=redefined
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -687,10 +693,10 @@ async def test_lastfm_coverart_album_api_error(bootstrap):  # pylint: disable=re
     plugin = _setup_plugin(bootstrap)
     bootstrap.cparser.setValue("lastfm/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json={"error": 6, "message": "Album not found"})
+            return_value=httpx2.Response(200, json={"error": 6, "message": "Album not found"})
         )
         result = await plugin.download_async(
             {
@@ -715,12 +721,14 @@ async def test_lastfm_coverart_with_album_mbid(bootstrap):  # pylint: disable=re
     album_mbid = "00000000-0000-0000-0000-000000000002"
     mbid_url = _album_mbid_url(album_mbid)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         mock_http.get(mbid_url).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
         )
-        mock_http.get(COVER_IMAGE_URL).mock(return_value=httpx.Response(200, content=MINIMAL_JPEG))
+        mock_http.get(COVER_IMAGE_URL).mock(
+            return_value=httpx2.Response(200, content=MINIMAL_JPEG)
+        )
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -770,8 +778,8 @@ async def test_lastfm_contributes_alongside_other_websites(bootstrap):
     """
     plugin = _setup_plugin(bootstrap)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         result = await plugin.download_async(
             {
                 "artist": "WNP Mock Artist",
@@ -802,8 +810,8 @@ async def test_lastfm_website_drops_noredirect(
     plugin = _setup_plugin(bootstrap)
     response = {"artist": {**WNP_MOCK_RESPONSE["artist"], "url": given}}
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=response))
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
         )
@@ -833,8 +841,8 @@ async def test_lastfm_malformed_artist_reply_not_cached(
     plugin = _setup_plugin(bootstrap)
     metadata = {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"}
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        route = mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=response))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        route = mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=response))
         assert await plugin.download_async(dict(metadata)) is None
         assert await plugin.download_async(dict(metadata)) is None
 
@@ -863,10 +871,10 @@ async def test_lastfm_malformed_album_reply_not_cached(
         "imagecacheartist": "wnpmockartist",
     }
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx.Response(200, json=WNP_MOCK_RESPONSE))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(WNP_MOCK_URL).mock(return_value=httpx2.Response(200, json=WNP_MOCK_RESPONSE))
         route = mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json=response)
+            return_value=httpx2.Response(200, json=response)
         )
         await plugin.download_async(dict(metadata))
         await plugin.download_async(dict(metadata))
