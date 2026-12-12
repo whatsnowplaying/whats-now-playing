@@ -82,7 +82,7 @@ class DiscogsArtist:  # pylint: disable=too-few-public-methods
         self.data = data
         self.discogs_id = data.get("id")
         self.name = data.get("name", "")
-        self.profile_plaintext = data.get("profile", "")
+        self.profile_plaintext = data.get("profile_plaintext", "")
         self.urls = data.get("urls", [])
         self.images = data.get("images", [])
 
@@ -135,7 +135,11 @@ class AsyncDiscogsClient:
         self.ssl_context = nowplaying.tlstrust.create_ssl_context()
 
     async def __aenter__(self):
-        headers = {"User-Agent": self.user_agent}
+        headers = {
+            "User-Agent": self.user_agent,
+            # adds profile_plaintext, with [a123]-style links resolved to names
+            "Accept": "application/vnd.discogs.v2.plaintext+json",
+        }
         # Only add Authorization header if user_token is not None
         if self.user_token is not None:
             headers["Authorization"] = f"Discogs token={self.user_token}"
@@ -250,8 +254,10 @@ class AsyncDiscogsClient:
                             data["images"] = (primary_images + other_images)[:limit_images]
 
                     # Remove bio data if not needed for performance
-                    if not include_bio and "profile" in data:
-                        data["profile"] = ""
+                    if not include_bio:
+                        for key in ("profile", "profile_plaintext"):
+                            if key in data:
+                                data[key] = ""
 
                     return DiscogsArtist(data)
 
