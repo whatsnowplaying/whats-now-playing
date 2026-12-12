@@ -62,9 +62,7 @@ def enforce_single_pytest_instance():
 # setuplogging() is not called during tests, so borrow its list rather than
 # keeping a second copy: the copies drifted, and aiosqlite statement tracing
 # ended up burying everything else in CI.
-nowplaying.bootstrap.quiet_noisy_libraries(
-    extra=("httpcore",)  # respx still pulls plain httpx
-)
+nowplaying.bootstrap.quiet_noisy_libraries()
 
 # DO NOT CHANGE THIS TO BE com.github.whatsnowplaying
 # otherwise your actual bits will disappear!
