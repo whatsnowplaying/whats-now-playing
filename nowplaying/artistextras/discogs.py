@@ -83,7 +83,8 @@ class Plugin(ArtistExtrasPlugin):
             cached_result = await nowplaying.datacache.cached_fetch(
                 provider="discogs",
                 artist_name=artist_name,
-                endpoint=f"search_{search_type}_{album_title}",
+                # "plaintext" skips older entries, which hold only the marked-up profile
+                endpoint=f"search_plaintext_{search_type}_{album_title}",
                 fetch_func=fetch_func,
                 ttl_seconds=_DISCOGS_TTL,
             )
@@ -140,7 +141,7 @@ class Plugin(ArtistExtrasPlugin):
             cached_result = await nowplaying.datacache.cached_fetch(
                 provider="discogs",
                 artist_name=artist_name,
-                endpoint=f"artist_{artist_id}",
+                endpoint=f"artist_plaintext_{artist_id}",
                 fetch_func=fetch_func,
                 ttl_seconds=_DISCOGS_TTL,
             )
@@ -317,7 +318,7 @@ class Plugin(ArtistExtrasPlugin):
 
         # If load_full_artist_data was rate-limited during the search, the cached result
         # may have an incomplete artist (no bio/urls).  Fetch the full profile explicitly
-        # so we always have a separate artist_{id} cache entry to fall back on.
+        # so we always have a separate artist_plaintext_{id} cache entry to fall back on.
         needs_bio = self.config.cparser.value("discogs/bio", type=bool)
         needs_websites = self.config.cparser.value("discogs/websites", type=bool)
         missing_bio = needs_bio and not getattr(artistresultlist, "profile_plaintext", None)
