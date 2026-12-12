@@ -48,9 +48,10 @@ class _VacuumThread(QThread):  # pylint: disable=too-few-public-methods
     """Background thread for database vacuum operations on startup."""
 
     def run(self) -> None:  # pylint: disable=no-self-use
-        """Run vacuum operations on API cache and guess game databases."""
+        """Drop expired API cache rows, then vacuum the API cache and guess game databases."""
         logging.debug("Starting background database vacuum")
         try:
+            nowplaying.apicache.APIResponseCache.cleanup_expired()
             nowplaying.apicache.APIResponseCache.vacuum_database_file()
         except (sqlite3.Error, OSError) as error:
             logging.error("Error vacuuming API cache: %s", error)

@@ -855,3 +855,28 @@ async def test_cached_fetch_preserves_artist_names(isolated_api_cache):  # pylin
     finally:
         # Restore original cache instance
         nowplaying.apicache.set_cache_instance(original_cache)
+
+
+@pytest.mark.asyncio
+async def test_cleanup_expired_removes_only_expired_rows(isolated_api_cache):  # pylint: disable=redefined-outer-name
+    """expired rows are deleted from disk; live rows stay readable"""
+    cache = isolated_api_cache
+    await cache.put("discogs", "wnpmockartist1", "artist_1", {"keep": True}, ttl_seconds=3600)
+    await cache.put("discogs", "wnpmockartist2", "artist_2", {"keep": False}, ttl_seconds=3600)
+    async with aiosqlite.connect(cache.db_file) as connection:
+        await connection.execute(
+            "UPDATE api_responses SET expires_at = 0 WHERE endpoint = ?", ("artist_2",)
+        )
+        await connection.commit()
+
+    assert nowplaying.apicache.APIResponseCache.cleanup_expired(cache.db_file) == 1
+
+    async with aiosqlite.connect(cache.db_file) as connection:
+        cursor = await connection.execute("SELECT endpoint FROM api_responses")
+        assert [row[0] for row in await cursor.fetchall()] == ["artist_1"]
+    assert await cache.get("discogs", "wnpmockartist1", "artist_1") == {"keep": True}
+
+
+def test_cleanup_expired_missing_database(tmp_path: pathlib.Path) -> None:
+    """a cache file that does not exist yet is not an error"""
+    assert nowplaying.apicache.APIResponseCache.cleanup_expired(tmp_path / "none.db") == 0
