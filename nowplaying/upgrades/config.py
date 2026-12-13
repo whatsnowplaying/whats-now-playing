@@ -25,6 +25,21 @@ import nowplaying.version  # pylint: disable=import-error, no-name-in-module
 from . import Version
 
 
+def get_user_settings() -> QSettings:
+    """Return the user-scope QSettings store for the current app identity.
+
+    Matches ConfigFile's backend/format selection so the update check reads
+    the store the settings dialog writes to.
+    """
+    fmt = QSettings.IniFormat if sys.platform == "win32" else QSettings.NativeFormat
+    return QSettings(
+        fmt,
+        QSettings.UserScope,
+        QCoreApplication.organizationName(),
+        QCoreApplication.applicationName(),
+    )
+
+
 class UpgradeConfig:
     """methods to upgrade from old configs to new configs"""
 
