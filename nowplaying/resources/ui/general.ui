@@ -372,15 +372,12 @@
      <property name="frameShadow">
       <enum>QFrame::Sunken</enum>
      </property>
-     <property name="margin">
-      <number>6</number>
-     </property>
      <property name="text">
       <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;p&gt;&lt;span style=&quot;color:orange; font-weight:600;&quot;&gt;⚠️ Exported configuration files contain sensitive data including API keys, tokens, and passwords. Store them securely and do not share them.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style=&quot;color:orange; font-weight:600;&quot;&gt;⚠️ Exported files contain API keys, tokens, and passwords. Keep them private.&lt;/span&gt;&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</string>
      </property>
     </widget>
