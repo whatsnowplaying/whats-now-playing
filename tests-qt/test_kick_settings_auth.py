@@ -76,7 +76,7 @@ def test_copies_auth_url_and_stores_pkce(bootstrap, kick_settings, clipboard):
     # A verifier regenerated after the URL was built would fail the token exchange.
     digest = hashlib.sha256(verifier.encode("utf-8")).digest()
     assert params["code_challenge"] == [base64.urlsafe_b64encode(digest).decode().rstrip("=")]
-    assert widget.oauth_status_label.text().startswith("URL copied to clipboard.")
+    assert widget.oauth_status_label.text() == "Auth URL copied to clipboard"
     # Re-copying has to stay possible until a token actually arrives.
     assert widget.authenticate_button.isEnabled()
     assert widget.authenticate_button.text() == "Copy Kick Auth URL"

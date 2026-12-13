@@ -144,10 +144,8 @@ class KickSettings:
             return
         QApplication.clipboard().setText(url)
         # Left enabled so the URL can be copied again if this attempt is abandoned.
-        self.widget.oauth_status_label.setText(
-            "URL copied to clipboard. Paste it into the browser where your "
-            "Kick account is logged in, then authorize WNP."
-        )
+        # The help text below says where to paste it; a longer status widens the window.
+        self.widget.oauth_status_label.setText("Auth URL copied to clipboard")
         logging.info("Kick OAuth2 authentication URL copied to clipboard")
 
     def start_status_timer(self) -> None:
