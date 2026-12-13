@@ -28,8 +28,8 @@ def get_user_settings() -> QSettings:
     """Return the user-scope QSettings store for the current app identity.
 
     Single home for the backend/format selection so every upgrade-time
-    settings consumer (UpgradeConfig, TemplateDirMigration) agrees with
-    what ConfigFile uses at runtime.
+    settings consumer (UpgradeConfig, TemplateDirMigration, the update
+    check) agrees with what ConfigFile uses at runtime.
     """
     fmt = QSettings.IniFormat if sys.platform == "win32" else QSettings.NativeFormat
     return QSettings(
