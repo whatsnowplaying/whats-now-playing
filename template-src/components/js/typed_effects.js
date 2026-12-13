@@ -140,6 +140,8 @@ class TypingEffects {
             showCursor: options.showCursor !== undefined ? options.showCursor : true,
             cursorChar: options.cursorChar || '|',
             loop: false,
+            // metadata is plain text; in html mode & and < make Typed.js skip ahead
+            contentType: null,
             onComplete: options.onComplete || null
         });
 
