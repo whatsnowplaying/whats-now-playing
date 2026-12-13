@@ -8,7 +8,7 @@ import pathlib
 import sys
 import webbrowser
 
-from PySide6.QtCore import Qt, QSettings  # pylint: disable=no-name-in-module
+from PySide6.QtCore import Qt  # pylint: disable=no-name-in-module
 from PySide6.QtWidgets import (  # pylint: disable=no-name-in-module
     QDialog,
     QDialogButtonBox,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (  # pylint: disable=no-name-in-module
 
 import nowplaying.upgrades
 import nowplaying.upgrades.autoinstall
+import nowplaying.upgrades.config
 import nowplaying.upgrades.tufup_client
 import nowplaying.version  # pylint: disable=import-error, no-name-in-module
 from nowplaying.upgrades.config import UpgradeConfig
@@ -216,14 +217,11 @@ class UpgradeDialog(QDialog):  # pylint: disable=too-few-public-methods
         if self.newversion and self.oldversion:
             # Same setting check_for_update() used, so the notes cover the build
             # actually being offered rather than only the stable ones.
-            prefer_prerelease = bool(
-                QSettings().value("upgrades/prefer_prerelease", defaultValue=False, type=bool)
-            )
             ReleaseNotesDialog(
                 self.newversion,
                 self.oldversion,
                 parent=self,
-                prefer_prerelease=prefer_prerelease,
+                prefer_prerelease=_prefer_prerelease(),
             ).exec_()
 
     def _view_downloads(self) -> None:
@@ -266,6 +264,20 @@ class UpgradeDialog(QDialog):  # pylint: disable=too-few-public-methods
         self.setLayout(self.layout)
 
 
+def _prefer_prerelease() -> bool:
+    """Read the pre-release opt-in from the store ConfigFile writes it to.
+
+    A bare QSettings() is NativeFormat, which on Windows is the registry, but
+    the settings dialog saves to the .ini there.
+    """
+    # value() returns `object` even with type=bool, so cast defensively.
+    return bool(
+        nowplaying.upgrades.config.get_user_settings().value(
+            "upgrades/prefer_prerelease", defaultValue=False, type=bool
+        )
+    )
+
+
 def upgrade(bundledir: str | pathlib.Path | None = None) -> None:
     """do an upgrade of an existing install"""
     logging.debug("Called upgrade")
@@ -274,12 +286,7 @@ def upgrade(bundledir: str | pathlib.Path | None = None) -> None:
         platform_info = PlatformDetector.get_platform_info()
         platform_str = PlatformDetector.get_platform_display_string()
 
-        # QSettings reads the org/app name set up by bootstrap.set_qt_names()
-        # so it lands on the same backing store as the rest of the app.
-        # value() returns `object` even with type=bool, so cast defensively.
-        prefer_prerelease = bool(
-            QSettings().value("upgrades/prefer_prerelease", defaultValue=False, type=bool)
-        )
+        prefer_prerelease = _prefer_prerelease()
         nowplaying.upgrades.tufup_client.cleanup_stale_targets()
         if data := nowplaying.upgrades.check_for_update(
             platform_info, prefer_prerelease=prefer_prerelease
