@@ -27,20 +27,21 @@ def bare_qsettings_elsewhere() -> collections.abc.Iterator[None]:
         QSettings.setDefaultFormat(original)
 
 
-@pytest.mark.parametrize("saved", [True, False])
+@pytest.mark.parametrize(
+    ("saved", "expected"),
+    [(True, True), (False, False), (None, False)],
+    ids=["true", "false", "unset"],
+)
 def test_prefer_prerelease_reads_configfile_store(
     bootstrap: nowplaying.config.ConfigFile,
     bare_qsettings_elsewhere: None,  # pylint: disable=redefined-outer-name,unused-argument
-    saved: bool,
+    saved: bool | None,
+    expected: bool,
 ) -> None:
-    """A value saved through ConfigFile is what the update check sees."""
-    bootstrap.cparser.setValue("upgrades/prefer_prerelease", saved)
+    """The update check sees what ConfigFile saved, and stays stable when nothing was."""
+    if saved is None:
+        bootstrap.cparser.remove("upgrades/prefer_prerelease")
+    else:
+        bootstrap.cparser.setValue("upgrades/prefer_prerelease", saved)
     bootstrap.cparser.sync()
-    assert nowplaying.upgrade._prefer_prerelease() is saved  # pylint: disable=protected-access
-
-
-def test_prefer_prerelease_unset_is_false(bootstrap: nowplaying.config.ConfigFile) -> None:
-    """With no saved value the update check stays on the stable track."""
-    bootstrap.cparser.remove("upgrades/prefer_prerelease")
-    bootstrap.cparser.sync()
-    assert nowplaying.upgrade._prefer_prerelease() is False  # pylint: disable=protected-access
+    assert nowplaying.upgrade._prefer_prerelease() is expected  # pylint: disable=protected-access

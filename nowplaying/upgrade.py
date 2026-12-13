@@ -25,7 +25,6 @@ import nowplaying.upgrades.autoinstall
 import nowplaying.upgrades.config
 import nowplaying.upgrades.tufup_client
 import nowplaying.version  # pylint: disable=import-error, no-name-in-module
-from nowplaying.upgrades.config import UpgradeConfig
 from nowplaying.upgrades.platform import PlatformDetector
 from nowplaying.upgrades.templates import TemplateDirMigration
 
@@ -338,5 +337,5 @@ def upgrade(bundledir: str | pathlib.Path | None = None) -> None:
     except Exception as error:  # pylint: disable=broad-except
         logging.error(error)
 
-    UpgradeConfig()
+    nowplaying.upgrades.config.UpgradeConfig()
     TemplateDirMigration(bundledir=bundledir)
