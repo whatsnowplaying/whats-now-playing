@@ -2,12 +2,12 @@
  "signatures": [
   {
    "keyid": "3009823a498e7d7dd5b244f5f7c3fab05d5a7f0923e141de96d0f1eaa8d2fe9e",
-   "sig": "a11a54b36d795bb81a08e77f87809f1d4011ea671af13786fea4eb471737744bd844fecb4040a36ec086a92f8a1ec91add0d94a977ba7612e67fbdc65e0bc102"
+   "sig": "e1ab5bf591497bc0dc587e79cc147b70081245648e5a29bbe01fea60299aac56e24dda69903b7bc376b566ed396b3f2bbebabb3ebd747b59de63824281798a01"
   }
  ],
  "signed": {
   "_type": "targets",
-  "expires": "2027-01-11T21:27:52Z",
+  "expires": "2027-01-12T06:11:25Z",
   "spec_version": "1.0.31",
   "targets": {
    "WhatsNowPlaying_linux_x86_64-5.2.1.tar.gz": {
@@ -33,6 +33,18 @@
      "sha256": "cd7d4dc8710b65c8980ca6b7bc46eae659b09f1e7bf4f228a7b118fa92787211"
     },
     "length": 311569286
+   },
+   "WhatsNowPlaying_linux_x86_64-5.2.3-preview2.tar.gz": {
+    "custom": {
+     "tufup": {
+      "required": false
+     },
+     "user": null
+    },
+    "hashes": {
+     "sha256": "e8e4d10458291e2b8ef70e39a4c0185f28b21f3e642d33d74b3a4e447bb0a033"
+    },
+    "length": 313188521
    },
    "WhatsNowPlaying_linux_x86_64_prerelease-5.2.2-preview1.tar.gz": {
     "custom": {
@@ -94,6 +106,18 @@
     },
     "length": 267537627
    },
+   "WhatsNowPlaying_macos15_arm-5.2.3-preview2.tar.gz": {
+    "custom": {
+     "tufup": {
+      "required": false
+     },
+     "user": null
+    },
+    "hashes": {
+     "sha256": "21a38700830064275c9aaf4fde2732b9a2847f597991e00ab64960b95c2b9e6b"
+    },
+    "length": 270063079
+   },
    "WhatsNowPlaying_macos15_arm_prerelease-5.2.2-preview1.tar.gz": {
     "custom": {
      "tufup": {
@@ -153,6 +177,18 @@
      "sha256": "95cf556dbafc3f14d1b761e118d58b3c4cdd0e97f8f53db7fbd889b91e019141"
     },
     "length": 288490760
+   },
+   "WhatsNowPlaying_macos15_intel-5.2.3-preview2.tar.gz": {
+    "custom": {
+     "tufup": {
+      "required": false
+     },
+     "user": null
+    },
+    "hashes": {
+     "sha256": "dd945b1d12c02d76c7927998b81aae8a69b5141b517706b1ed198e3346982620"
+    },
+    "length": 291084578
    },
    "WhatsNowPlaying_macos15_intel_prerelease-5.2.2-preview1.tar.gz": {
     "custom": {
@@ -214,6 +250,18 @@
     },
     "length": 310404558
    },
+   "WhatsNowPlaying_windows_x86_64-5.2.3-preview2.tar.gz": {
+    "custom": {
+     "tufup": {
+      "required": false
+     },
+     "user": null
+    },
+    "hashes": {
+     "sha256": "3dff5ade1f1812f0d5764c6f7ec7e34decc8c07df80d4d886347701bd0971962"
+    },
+    "length": 309432437
+   },
    "WhatsNowPlaying_windows_x86_64_prerelease-5.2.2-preview1.tar.gz": {
     "custom": {
      "tufup": {
@@ -251,6 +299,6 @@
     "length": 308793419
    }
   },
-  "version": 209
+  "version": 210
  }
 }
