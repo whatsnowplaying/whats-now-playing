@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (  # pylint: disable=no-name-in-module
 import nowplaying.upgrades
 import nowplaying.upgrades.config
 import nowplaying.version  # pylint: disable=import-error, no-name-in-module
-from nowplaying.upgrades.config import UpgradeConfig
 from nowplaying.upgrades.platform import PlatformDetector
 from nowplaying.upgrades.templates import UpgradeTemplates
 
@@ -222,5 +221,5 @@ def upgrade(bundledir: str | pathlib.Path | None = None) -> None:
     except Exception as error:  # pylint: disable=broad-except
         logging.error(error)
 
-    myupgrade = UpgradeConfig()  # pylint: disable=unused-variable
+    myupgrade = nowplaying.upgrades.config.UpgradeConfig()  # pylint: disable=unused-variable
     myupgrade = UpgradeTemplates(bundledir=bundledir)
