@@ -16,9 +16,20 @@ template_families:
         body_layout: basic-text-layout
         display_js: basic-text-display
 
+  cover_title_artist:
+    base: websocket-base
+    description: "Cover image beside the title and artist"
+    common_css:
+      - obs-compatibility
+      - cover-title-artist
+    common_websocket:
+      - metadata-streaming
 
+    templates:
       ws-cover-title-artist:
         title: "Now Playing"
         description: "Cover, Title, Artist WebSocket Display"
-        body_layout: basic-text-layout
-        display_js: basic-text-display
+        body_layout: cover-title-artist-layout
+        display_js: cover-title-artist-display
+        effects: [fade-effects]
+        image_field: coverimage
