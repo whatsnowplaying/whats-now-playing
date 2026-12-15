@@ -19,15 +19,15 @@
 > Supports Serato DJ, Traktor, Virtual DJ, Denon DJ, djay Pro, DJUCED, and more.
 > Vinyl decks, standalone CDJs, Rekordbox, and analog mixers are supported via
 > WNP EarShot, an optional companion app using Shazam-based audio identification.
-> Includes built-in Twitch, Kick, and Discord bots for track announcements and
-> chat commands. Outputs to OBS and custom HTML overlays via a built-in web server
+> Includes built-in Twitch, Kick, and Discord bots for track announcements, plus
+> Twitch chat commands. Outputs to OBS and custom HTML overlays via a built-in web server
 > with WebSocket streaming and Jinja2 templating; browser source overlays update
 > the instant a track changes — no polling, no page refresh needed.
-> Ships with 45 OBS browser overlay templates spanning multiple effect categories:
+> Ships with 43 OBS browser overlay templates spanning multiple effect categories:
 > WebGL 3D GPU-rendered effects (spinning vinyl record textured with cover art,
 > animated EQ spectrum bars, cyberpunk scanline hologram with glitch text reveal,
-> floating particle field, rotating 3D cube textured with artist fanart, animated
-> wave boundary); 13 full-screen dynamic background templates that automatically
+> rotating 3D cube textured with artist fanart, animated wave boundary); a Canvas 2D
+> floating particle field; 13 full-screen dynamic background templates that automatically
 > adapt their color palette to cover art (plasma, aurora, voronoi, noise-field,
 > ripple with fluid refraction, magma rise, nebula, neon lightning, digital grid,
 > halftone dot matrix, flow field, geometric weave, gradient sweep) — every

@@ -52,7 +52,7 @@ to see if any known problems apply to your situation, or join the
 ## Configuration Problems
 
 * If settings appear corrupted or lost, restore from a backup:
-  * Open Core Settings → General → **Import Configuration**
+  * Open Core Settings → Updates & Backup → **Import Configuration**
   * Select a JSON file from `Documents/WhatsNowPlaying/configbackup/` (created
     automatically before each upgrade) or a manual export you made previously
 * If the app fails to start after an upgrade, check the logs for errors before
@@ -62,4 +62,4 @@ to see if any known problems apply to your situation, or join the
 
 Logs are written to `Documents/WhatsNowPlaying/logs/`. If you are reporting a bug,
 including the relevant log file will help enormously. The logging level can be
-adjusted under Core Settings → General → Logging Level.
+adjusted under Core Settings → Updates & Backup → Runtime Logging → Level.

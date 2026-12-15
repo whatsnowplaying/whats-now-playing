@@ -1,11 +1,11 @@
 # Real-time Setlist
 
-[![Real-time Setlist settings](images/setlist.png)](images/setlist.png)
-
 Real-time Setlist appends each track to a file as it plays, using a template, so the setlist
 is always up to date during a session.
 
 ## Setup
+
+[![Real-time Setlist settings](images/setlist.png)](images/setlist.png)
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select **Output & Display → Real-time Setlist**
@@ -18,8 +18,9 @@ is always up to date during a session.
 
 * **Template File** - The [Jinja2
   template](https://jinja.palletsprojects.com/en/stable/templates/) used to write each
-  entry. **Browse for File ...** lets you pick one of the `setlist-*.txt` templates, such as
-  `setlist-table.txt`, `setlist-csv.txt`, and `setlist-timestamp.txt`. See
+  entry. **Browse for File ...** opens the template chooser, which lists the `setlist-*.txt`
+  templates in the `plain` folder, such as `plain/setlist-table.txt`, `plain/setlist-csv.txt`,
+  and `plain/setlist-timestamp.txt`. See
   [Templates](../reference/templatevariables.md) for more information.
 * **File Pattern** - The file name, using
   [strftime](https://docs.python.org/3/library/time.html#time.strftime) codes for the date

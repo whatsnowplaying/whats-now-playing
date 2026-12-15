@@ -28,6 +28,7 @@ This feature is built into macOS, Windows 10+, and most Linux distributions.
 | TCP Port | The HTTP server's TCP port. A firewall should protect this port for security reasons to limit which hosts will be permitted to connect. **What's Now Playing** does not limit what systems may connect to it. |
 | index.html Template | The [Jinja2 template](https://jinja.palletsprojects.com/en/stable/templates/) file to use when fetching `/`. See [Templates](../reference/templatevariables.md) for more information. |
 | Send Refresh | Only serve `/` once per title, then return an empty refresh page until the next song change. This setting is handy for providing a simple way to do fade-in and fade-out using simple HTML. |
+| Remote Input Secret | If set, clients must include this secret for remote track submissions (see [Remote Services](../input/remote.md)), the `/v1/requests` endpoints, and the `/v1/images/ws` WebSocket. See the [API Reference](../reference/api.md#authentication). |
 
 ## Template Preview
 

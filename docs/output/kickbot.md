@@ -68,7 +68,7 @@ Kick templates support powerful formatting features:
 
 Example announcement template:
 
-``` jinja { title="kickbot_track.txt" data-download="blob" }
+``` jinja { title="track.txt" data-download="blob" }
 {% raw %}
 {% if artist %}{{ artist }} - {% endif %}"{{ title }}"
 {% if album %} from {{ album }}{% endif %}
@@ -93,7 +93,7 @@ Example announcement template:
 
 Click the **Preview** button next to the announcement template field to open a
 preview of the rendered output using sample metadata. Use the template dropdown
-to browse available `kickbot_*.txt` templates, then click **Use This Template**
+to browse available `kick/*.txt` templates, then click **Use This Template**
 to apply your selection back to the announcement template setting.
 
 ## Current Limitations

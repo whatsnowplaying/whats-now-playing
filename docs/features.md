@@ -141,8 +141,8 @@ shown twice during a stream.
   sources to include, choose the template for each, set dimensions and layout
   hints (fill, top, bottom, left, right, center), and preview each template
   before exporting. The file is saved directly to the OBS scenes directory
-  (auto-detected per platform) so it appears in OBS immediately without
-  manual file copying.
+  (auto-detected per platform) so it appears in OBS without manual file
+  copying.
 
 ### [Web Server](output/webserver.md)
 
@@ -151,8 +151,8 @@ overlays using the Jinja2 template engine. Supports:
 
 * Real-time updates via WebSockets
 * Full HTML, CSS, and JavaScript customization
-* 45 bundled OBS browser overlay templates, including animated WebGL/canvas effects
-* 13 full-screen [dynamic background templates](gallery/dynamic-backgrounds.md) that
+* 43 bundled OBS browser overlay templates, including 6 animated WebGL/canvas effects and
+  13 full-screen [dynamic background templates](gallery/dynamic-backgrounds.md) that
   automatically adapt to cover art palette colors via WebGL
 * Access to all track metadata as template variables
 * Remote control APIs

@@ -29,10 +29,6 @@
   These options forcibly replace title and artist from any enabled
   recognition services.
 
-* **Runtime Logging** - By default, **What's Now Playing** will write
-  debug logs into your `Documents/WhatsNowPlaying/logs` directory. This option
-  lets you control the level of logging.
-
 * **Tray Icon** - Controls whether the tray icon uses a light or dark variant.
 
   * **Auto** (default) — switches automatically based on the OS color scheme.
@@ -55,6 +51,29 @@
   * **Bundled with What's Now Playing** — always use the bundled certificates.
 
   Changes take effect the next time **What's Now Playing** starts.
+
+At the bottom of every page will be the "Reset", "Cancel", and "Save"
+buttons:
+
+* **Reset** - Change all settings back to default
+* **Cancel** - Close the window without saving
+* **Save** - Save the settings
+
+## Updates & Backup
+
+These settings are on the **Core Settings → Updates & Backup** page.
+
+* **Software Updates**
+  * **Include pre-release versions when checking for updates** - Also offer preview
+    builds. Anyone already running a preview sees them regardless.
+  * **Download updates in the background** - Download updates while the app runs so the
+    next launch can install without waiting.
+  * **Background download limit** - Maximum speed in KB/s for background downloads;
+    0 means unlimited. Useful during live sets.
+
+* **Runtime Logging** - By default, **What's Now Playing** will write
+  debug logs into your `Documents/WhatsNowPlaying/logs` directory. This option
+  lets you control the level of logging.
 
 * **Configuration Backup** - Export and import your complete
   configuration to make version upgrades easier.
@@ -79,10 +98,3 @@
     * Transfer settings between installations
     * Restore settings after a fresh install
     * Recover from configuration corruption
-
-At the bottom of every page will be the "Reset", "Cancel", and "Save"
-buttons:
-
-* **Reset** - Change all settings back to default
-* **Cancel** - Close the window without saving
-* **Save** - Save the settings
