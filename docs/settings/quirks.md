@@ -22,6 +22,10 @@ application to perform a manual file system check. The drawbacks to this
 method are that more CPU and disk IO is performed and being on delay to
 get updates. However, the software will not miss events.
 
+When `Poll` is selected, **Polling Interval (seconds)** sets how often
+the check runs. It accepts 0.1 to 60 seconds; any other value is reset to
+the default of 5.0 when saved.
+
 > NOTE: Changing this value REQUIRES a restart of the **What's Now
 > Playing** software.
 
@@ -32,6 +36,9 @@ or when your music files are stored on a network drive. The DJ software reports 
 based on how it sees the drive, but **What's Now Playing** may see that same drive mounted
 at a different path. Setting these values tells **What's Now Playing** how to translate the
 DJ software's paths into ones it can actually access.
+
+Substitution is off by default. Check **Enable Substitution** to turn it on;
+the settings below have no effect until it is checked.
 
 For example:
 

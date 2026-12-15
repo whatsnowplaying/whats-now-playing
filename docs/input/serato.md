@@ -8,7 +8,7 @@
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select Core Settings->Source from the left-hand column
-3. Select "Serato" from the list of available input sources
+3. Select "Serato DJ" from the list of available input sources
 4. Select Input Sources->Serato from the left-hand column
 
 ## Configuration
@@ -19,16 +19,16 @@
 
 Select **Local** if **What's Now Playing** runs on the same computer as Serato:
 
-* **Database Status**: Shows whether your Serato library was found automatically
+* **Serato Directory**: The Serato library location, found automatically
 * **Ignore Deck(s)**: Check any decks you want to skip (1, 2, 3, 4)
 * **Require played flag**: When enabled (default), only tracks that Serato has marked as played
   are detected. Disable this if tracks are loaded onto a deck but are not being detected. Some
   Serato configurations do not set the played flag correctly. Requires a restart to take effect.
-* **Mix Mode**:
-  * **Newest**: Show the most recently started track
-  * **Oldest**: Show the longest-playing track
 
 No other setup is required - the plugin finds your Serato library automatically.
+
+Local mode supports both **Newest** (most recently started track) and **Oldest**
+(longest-playing track) mix modes, selected from the **What's Now Playing** menu.
 
 ### Remote Mode
 
@@ -58,8 +58,7 @@ Select **Remote** if **What's Now Playing** runs on a different computer than Se
 
 [![Library and Query Settings](images/serato4-libandquery.png)](images/serato4-libandquery.png)
 
-The Serato plugin supports artist-based library queries for the `!hasartist` Twitch chat command and
-roulette playlist features.
+The Serato plugin supports artist-based library queries for the `!hasartist` Twitch chat command.
 
 ### Artist Query Scope
 
@@ -76,7 +75,7 @@ configuration is needed.
 
 ## Troubleshooting
 
-### "No Serato 4+ installation found"
+### No tracks detected and the Serato Directory field is empty
 
 * Make sure Serato DJ Pro/Lite 4.0+ is installed
 * Run Serato at least once after installation

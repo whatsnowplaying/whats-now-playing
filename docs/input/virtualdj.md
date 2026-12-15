@@ -8,8 +8,8 @@
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select Core Settings->Source from the left-hand column
-3. Select Virtual DJ from the list of available input sources
-4. Select Input Sources->Virtual DJ from the left-hand column
+3. Select VirtualDJ from the list of available input sources
+4. Select Input Sources->VirtualDJ from the left-hand column
 
 ## Setup
 
@@ -23,9 +23,11 @@
 
 ### Database Settings
 
-1. Click **Re-read** to build the track database
-2. Set **Max age** for automatic database refreshes (default: 7 days)
-3. **Use Remix Field** - Filters out remix data (recommended)
+1. Click **Re-read Playlists** to build the track database
+2. Set **Auto-refresh after (days)** for automatic database refreshes (default: 7 days)
+3. **Use Remix Field** - Appends VirtualDJ's remix field to the title in parentheses (default: on)
+4. **Artist Query Scope** - Choose **Entire Library** or **Selected Playlists** (comma-separated
+   playlist names) for the `!hasartist` chat command
 
 ## Troubleshooting
 
@@ -36,12 +38,12 @@
 
 ### No Enhanced Track Details
 
-- Click **Re-read** to build database from VirtualDJ's collection
+- Click **Re-read Playlists** to build database from VirtualDJ's collection
 
 ### Playlist Requests Not Working
 
 - Ensure Playlists directory is correct
-- Click **Re-read** after making playlist changes in VirtualDJ
+- Click **Re-read Playlists** after making playlist changes in VirtualDJ
 - Playlist files only update when VirtualDJ is closed
 
 ### Changing Track Tags

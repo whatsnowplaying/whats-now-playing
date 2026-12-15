@@ -23,6 +23,10 @@ Guess Game, and set lists exactly as stored in the file.
 
 ## Filter Types
 
+Filtering is off by default on new installs. Check **Filter titles using text patterns** at the
+top of the page to turn it on; while it is unchecked, no filters are applied,
+whatever is selected below.
+
 **What's Now Playing** provides two filtering approaches:
 
 ### Simple Filters
@@ -104,8 +108,10 @@ This provides a clean starting point if filters become misconfigured.
 ## Testing Your Filters
 
 The test section at the bottom works with **both** simple and
-complex filters together, showing exactly what will happen to track titles
-in real usage:
+complex filters together, showing what will happen to track titles
+in real usage once filtering is turned on. The test ignores the
+**Filter titles using text patterns** checkbox, so it shows the result even
+while filtering is off:
 
 1. Enter test text in the input field
 2. Click "Test" button

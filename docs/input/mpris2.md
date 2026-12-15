@@ -18,6 +18,7 @@ including VLC and MIXXX (Linux builds with MPRIS2 support).
 [![mpris2-input-source](images/mpris2-dbus-source.png)](images/mpris2-dbus-source.png)
 
 1. Select Input Sources->MPRIS2 from the left-hand column
-2. Select from the detected MPRIS2 sources. Closing and re-opening the
-   Settings UI will update the list.
+2. Select from the detected MPRIS2 sources. The list is read when **What's Now
+   Playing** starts; to pick up a player started since then, click Cancel and re-open
+   Settings, or restart **What's Now Playing**.
 3. Click Save

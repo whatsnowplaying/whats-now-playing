@@ -16,7 +16,7 @@ depends on several factors:
   feature is active; `artistlongbio` only when Artist Extras is configured;
   `acoustidid` only when AcoustID recognition is enabled
 - **File format compatibility**: some formats have limited tag support
-- **Tag presence**: fields like `originalyear`, `composer`, or `lyricist` are only
+- **Tag presence**: fields like `composer` or `lyricist` are only
   set when the track's file or DJ software actually provides them
 
 Unpopulated variables are always set to an empty string rather than being undefined,
@@ -61,6 +61,7 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.
 | duration_hhmmss | Same as duration but in `HH:MM:SS` format (so 1 minute 30 seconds becomes 01:30) |
 | filename | Local filename of the media |
 | genre | Genre of the song |
+| genres | List of genres (from MusicBrainz) |
 | has_video | `True` if the file contains video content, `False` for audio-only files |
 | hostip | IP address of the machine running **What's Now Playing** |
 | hostfqdn | Fully qualified hostname of the machine running **What's Now Playing** |
@@ -77,9 +78,7 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.
 | musicbrainzrecordingid | MusicBrainz Recording Id |
 | musicbrainzreleasegroupid | MusicBrainz Release Group Id |
 | now() | Current time in HH:MM:SS format (function call) |
-| originalyear | Original release year of the song |
 | previoustrack | See [Previous Track Details](#previous-track-details) below |
-| publisher | Publisher of the media |
 | requestdisplayname | Display name of the viewer who requested this track |
 | requestedfor | Viewer the track was requested for (e.g. from `!track song for @user`) |
 | requester | Twitch username of the viewer who requested this track |
@@ -91,7 +90,6 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.
 | track | Track number on the disc |
 | track_total | Total tracks on the disc |
 | twitchchannel | Twitch channel name (if configured) |
-| year | Release year of the media |
 
 ## Implementation Notes
 

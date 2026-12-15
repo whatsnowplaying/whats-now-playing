@@ -15,7 +15,7 @@ sent, so there is no way to reply. Use Discord or GitHub if you want an answer.
 
 ## Github
 
-The main repository page with has issues tracking for bug reports and
+The main repository page with issue tracking for bug reports and
 feature requests is on [Whats Now Playing
 Github](https://github.com/whatsnowplaying/whats-now-playing)
 

@@ -25,16 +25,16 @@ This feature is built into macOS, Windows 10+, and most Linux distributions.
 
 | Setting | Description |
 | --------- | ----------- |
-| Port | The HTTP server's TCP port. A firewall should protect this port for security reasons to limit which hosts will be permitted to connect. **What's Now Playing** does not limit what systems may connect to it. |
-| HTML Template | The [Jinja2 template](https://jinja.palletsprojects.com/en/stable/templates/) file to use when fetching `/`. See [Templates](../reference/templatevariables.md) for more information. |
-| Once | Only serve `/` once per title, then return an empty refresh page until the next song change. This setting is handy for providing a simple way to do fade-in and fade-out using simple HTML. |
+| TCP Port | The HTTP server's TCP port. A firewall should protect this port for security reasons to limit which hosts will be permitted to connect. **What's Now Playing** does not limit what systems may connect to it. |
+| index.html Template | The [Jinja2 template](https://jinja.palletsprojects.com/en/stable/templates/) file to use when fetching `/`. See [Templates](../reference/templatevariables.md) for more information. |
+| Send Refresh | Only serve `/` once per title, then return an empty refresh page until the next song change. This setting is handy for providing a simple way to do fade-in and fade-out using simple HTML. |
 
 ## Template Preview
 
 Click the **Preview** button in the Web Server settings to open a live preview
 of any template using sample metadata, with no live track required. Use the
 template dropdown in the preview window to browse templates, then click
-**Use This Template** to apply your selection to the HTML Template setting.
+**Use This Template** to apply your selection to the index.html Template setting.
 
 ## OBS Browser Source
 
@@ -54,7 +54,7 @@ the webserver:
 | URL | Description |
 | ----- | ----------- |
 | `/` (or `/index.htm`) | Renders the configured HTML template as a title card. |
-| `/index.txt` | Same output as the text output in the General settings. |
+| `/index.txt` | Renders the Text Template from **Output & Display → Text File Output**. |
 | `/cover.png` | Returns the cover image, if available. |
 | `/httpstatic/` | Any content in `Documents/WhatsNowPlaying/httpstatic` will be served under this URL. Use this to serve custom fonts, images, or CSS files referenced by your templates. |
 | `/<templatename>.htm` | Renders any template file in the `templates` directory by name. |

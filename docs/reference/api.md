@@ -102,8 +102,11 @@ X-WNP-Client-Auth: your_api_key
 
 - `400`: Invalid JSON or query parameters
 - `403`: Missing or invalid secret key
-- `408`: Metadata processing timeout (30 seconds)
+- `426`: Client version is below the minimum the server accepts
 - `500`: Server error during processing
+
+If metadata processing takes longer than 30 seconds, the submitted metadata is stored
+without enrichment and the request still succeeds.
 
 #### Supported Fields
 
@@ -122,7 +125,7 @@ security-sensitive information are automatically removed.
 The API includes automatic validation and processing:
 
 1. **Field Length Limits**: String fields are truncated to 1000 characters
-2. **Null Byte Stripping**: Removes null bytes (`\x00`) from string values
+2. **Null Byte Stripping**: Removes trailing null bytes (`\x00`) from string values
 3. **Security Filtering**: Blocks system fields and binary data
 4. **Full Metadata Processing**: Runs complete enrichment including MusicBrainz lookups, artist extras,
    and recognition services
@@ -146,7 +149,9 @@ Health check endpoint. Returns the application status and version number.
 
 WebSocket endpoint for real-time image updates (cover art slideshow functionality).
 
-**Authentication**: None required
+**Authentication**: When the webserver's Remote Input Secret is set, the `hello` message must
+include it as a `secret` field. A missing or wrong secret gets a `MISSING_SECRET` or
+`INVALID_SECRET` error and the connection is closed.
 
 **Protocol**: WebSocket
 
@@ -166,7 +171,6 @@ All endpoints return appropriate HTTP status codes:
 - `400`: Bad request (invalid parameters)
 - `403`: Authentication failed
 - `404`: Endpoint not found
-- `408`: Request timeout
 - `500`: Internal server error
 
 Error responses include a JSON object with an `error` field describing the issue.

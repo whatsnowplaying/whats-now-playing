@@ -38,7 +38,7 @@ Once enabled and an API key is entered, select what to download:
 * **Fanart** — large background/fan art images
 * **Logos** — artist logo graphics (HD version used when available)
 * **Thumbnails** — artist photos and thumbnails
-* **Cover Art** — album cover image
+* **Cover Art** — album cover image; requires an album name and a MusicBrainz release group ID
 
 ## Troubleshooting
 
