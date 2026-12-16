@@ -45,7 +45,6 @@ mono is enough if this stream is only feeding **What's Now Playing**.
 2. If necessary, change the port from 8000 to another port, such
    as 5001. (Hint: port 8000 appears to be used on macOS.)
 3. Click Save
-4. If you changed the Icecast port, restart **What's Now Playing**
 
 ## Settings For MIXXX
 
@@ -63,7 +62,7 @@ mono is enough if this stream is only feeding **What's Now Playing**.
       Now Playing**. (HINT: IP Address is visible on **What's Now
       Playing**'s Webserver setting page)
    2. Change the Port to match the port in **What's Now Playing**'s
-      Iceast settings page.
+      Icecast settings page.
 2. Under Encoding, change the format to be 32 kbps, Ogg Vorbis, Mono.
 3. Select 'OK' to exit Preferences
 4. Back on the main MIXXX screen, activate Icecast broadcasting:

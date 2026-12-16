@@ -99,14 +99,14 @@ To build a stand-alone executable:
 ./builder.sh linuxbin  # Linux build via Docker (see below)
 ```
 
-The script handles the full build pipeline and produces a zip file containing
-the binary in the current directory.
+The script handles the full build pipeline. On macOS and Linux it produces a zip
+file containing the binary in the current directory; on Windows the binary is left
+in the `WhatsNowPlaying-<version>-Windows` directory and no zip is created.
 
 ### Linux Builds
 
-Linux binaries are built inside a Docker container to ensure compatibility with
-older glibc versions (Debian Bullseye / glibc 2.31). This produces a binary that
-runs on Ubuntu 20.04 and later.
+Linux binaries are built inside an AlmaLinux 8 Docker container (glibc 2.28) to
+ensure compatibility with older glibc versions.
 
 Requirements:
 

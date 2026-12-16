@@ -47,7 +47,7 @@ information is usually available. For mixes that are more than one
 person (e.g., "A vs B"-types), the software will generally pick
 _one_.
 
-In general, the primary principal thus far has been: if the actual track
+In general, the primary principle thus far has been: if the actual track
 can't be found, then supply artist-level data. If nothing about the
 artist can be found, then supply nothing extra.
 

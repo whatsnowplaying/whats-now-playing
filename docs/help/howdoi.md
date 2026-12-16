@@ -12,11 +12,11 @@ file to another is an easy way to add commands:
 1. Copy the `Documents/WhatsNowPlaying/templates/twitchbot_track.txt`
    file to `twitchbot_song.txt`
 2. Restart **What's Now Playing**
-3. Go into Streaming & Chat → Twitch and set the permissions as required.
+3. Go into Streaming & Chat → Twitch, open the Chat tab, and set the permissions as required.
 
 ## Change the time Twitch announcements happen?
 
-Under Streaming & Chat → Twitch there is an 'Announce Delay' field that
+Under Streaming & Chat → Twitch on the Chat tab there is an 'Announce Delay' field that
 takes number of seconds to wait before announcing to chat. To things to
 keep in mind:
 
@@ -45,7 +45,7 @@ page.
 
 ## Stop autoposting the track info in Twitch chat?
 
-1. Under Streaming & Chat → Twitch, set the announce template to be empty.
+1. Under Streaming & Chat → Twitch on the Chat tab, set the Track Announce template to be empty.
 2. Save
 
 ## Back up my settings or transfer them to a new machine?
@@ -54,11 +54,11 @@ page.
 2. Click **Export Configuration** and save the JSON file somewhere safe
 3. On the destination machine, open Core Settings → General
 4. Click **Import Configuration** and select the JSON file
-5. Save and restart **What's Now Playing**
+5. **What's Now Playing** closes after a successful import; start it again
 
-File paths that don't exist on the new machine are skipped automatically. A
-`_import_warnings.txt` file is created next to the import file listing any paths
-that need to be reconfigured manually.
+File paths whose folder doesn't exist on the new machine are skipped automatically. A
+warnings file listing any paths that need to be reconfigured manually is created next to
+the import file (importing `settings.json` creates `settings_import_warnings.txt`).
 
 > [!WARNING]
 > The exported file contains API keys, passwords, and other sensitive data.
@@ -69,9 +69,9 @@ that need to be reconfigured manually.
 1. Make sure [TwitchBot](../output/twitchbot.md) is configured and connected
 2. Make sure the [Webserver](../output/webserver.md) is enabled
 3. Open Streaming & Chat → Guessgame and configure to your liking, then Save
-4. Open Streaming & Chat → Twitch Bot and enable the `guess` and `mypoints` commands
-   (they are disabled by default)
-5. Enable the game from the menu bar (macOS) or system tray (Windows) by
+4. Open Streaming & Chat → Twitch, go to the Chat tab, and set permissions for the
+   `guess` and `mypoints` commands (they are disabled by default)
+5. Enable the game from the menu bar (macOS) or system tray (Windows and Linux) by
    clicking **Guess Game**
 6. To show the game state in OBS, add a Browser source pointed at
    `http://localhost:8899/guessgame/guessgame.htm`
@@ -84,11 +84,14 @@ templates, and customization options.
 
 ## Show the Guess Game online at whatsnowplaying.com?
 
-1. Sign up at <https://whatsnowplaying.com> and copy your API key
-2. Add the API key under Output & Display → Charts
+1. Under Output & Display → Charts, the **Secret**
+   field is filled in automatically with an anonymous key; claim it at
+   <https://whatsnowplaying.com> to attach it to your account
+2. Make sure **Link streaming platform account (Twitch) to charts profile** is checked
 3. Make sure the Guess Game is enabled (see above)
-4. Under Streaming & Chat → Guessgame → Advanced, ensure **Send to Server** is enabled
-5. Your game board will be available at
+4. Under Streaming & Chat → Guessgame → Advanced, ensure
+   **Send game state to charts server (for live display on profile)** is checked
+5. Your game board will be at
    `https://whatsnowplaying.com/guessgame/(your-twitch-username)`
 
 ## Speed up track changes by disabling artist extras?
@@ -96,8 +99,9 @@ templates, and customization options.
 Artist extras (biographies, images, etc.) make network calls to external services
 on every track change, which can add several seconds of delay. To disable them:
 
-1. Open Artist Data → Artist Extras
-2. Uncheck every service you don't need (Discogs, FanartTV, TheAudioDB, Wikimedia)
+1. To turn them all off, open Artist Data → Artist Extras and uncheck **Enabled**
+2. To turn off individual services, open each one under Artist Data (Discogs,
+   FanartTV, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox
 3. Save
 
 If you only use artist extras for specific outputs (e.g. a biography in Twitch chat

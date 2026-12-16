@@ -67,9 +67,10 @@
   * **Import Configuration** - Restores settings from a previously
     exported JSON file. This will overwrite your current settings.
     Cache and runtime settings are automatically excluded and rebuilt.
-    File paths that do not exist on the current machine are skipped
-    automatically; a `_import_warnings.txt` file is generated next to the
-    imported file listing any paths that need to be reconfigured manually.
+    File paths whose folder does not exist on the current machine are skipped
+    automatically; a warnings file named after the imported file (for
+    example `settings_import_warnings.txt` for `settings.json`) is generated
+    next to it, listing any paths that need to be reconfigured manually.
   * **Portability**: The exporting machine's home directory is recorded in
     the file so paths are automatically remapped when importing on a different
     machine or operating system.

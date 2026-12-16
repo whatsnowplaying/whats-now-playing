@@ -51,7 +51,7 @@ Charts is **enabled by default** and requires no manual configuration. **What's 
 To access advanced features and view your data online:
 
 1. Navigate to **Output & Display** → **Charts**
-2. Copy your auto-generated **Secret Key** from the input field
+2. Copy your auto-generated key from the **Secret** field
 3. Visit <https://whatsnowplaying.com/signup> to create an account
 4. Sign up using **Twitch** or **Kick** credentials
 5. Once logged in, enter your copied key to claim it and link it to your account
@@ -62,6 +62,10 @@ To access advanced features and view your data online:
 
 * **Enable** - Turn Charts output on or off (enabled by default)
 * **Secret** - Your auto-generated anonymous API key (automatically created)
+* **Link streaming platform account (Twitch) to charts profile** - When checked (the default),
+  **What's Now Playing** links your authenticated Twitch and Kick accounts to the Charts profile
+  for your key, at startup and each time settings are saved. If that account is already linked
+  to a different profile, a dialog explains how to merge them.
 
 ## How it works
 

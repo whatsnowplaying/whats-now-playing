@@ -82,6 +82,8 @@ Control how much content to download per track:
 
 * **Fan Art**: Downloaded continuously while track plays
 
+* **Fanart Timer**: Seconds each fan art image stays on screen before the next one is shown
+
 * **Size Limit**: Total cache size in GB (approximately 1,000 images per GB)
 
 ### Performance Settings
