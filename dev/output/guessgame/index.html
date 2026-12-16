@@ -1617,6 +1617,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#scoring-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scoring Tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#advanced-tab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1829,10 +1840,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#twitchbot_guesstxt-variables" class="md-nav__link">
+  <a href="#twitchguesstxt-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        twitchbot_guess.txt variables
+        twitch/guess.txt variables
       
     </span>
   </a>
@@ -1840,10 +1851,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#twitchbot_mypointstxt-variables" class="md-nav__link">
+  <a href="#twitchmypointstxt-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        twitchbot_mypoints.txt variables
+        twitch/mypoints.txt variables
       
     </span>
   </a>
@@ -1851,10 +1862,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#twitchbot_gamestarttxt-variables" class="md-nav__link">
+  <a href="#twitchgamestarttxt-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        twitchbot_gamestart.txt variables
+        twitch/gamestart.txt variables
       
     </span>
   </a>
@@ -3307,8 +3318,8 @@ leaderboard system to track top performers across your stream session and all-ti
 <li><strong>Webserver enabled</strong>: See <a href="../webserver/">Webserver</a> for configuration</li>
 </ol>
 <h3 id="enable-the-chat-commands">Enable the Chat Commands<a class="headerlink" href="#enable-the-chat-commands" title="Permanent link">&para;</a></h3>
-<p>The Guess Game adds two chat command templates (<code>twitchbot_guess.txt</code> and <code>twitchbot_mypoints.txt</code>)
-that are <strong>disabled by default</strong>. You must enable them in the Twitch Bot settings:</p>
+<p>The Guess Game adds two chat command templates (<code>twitch/guess.txt</code> and <code>twitch/mypoints.txt</code>)
+that are <strong>disabled by default</strong>. You must enable them in the Twitch Chat settings:</p>
 <ol>
 <li>Open Settings from the <strong>What's Now Playing</strong> menu/tray icon</li>
 <li>Select <strong>Twitch</strong> from the <strong>Streaming &amp; Chat</strong> section, then the <strong>Chat</strong> tab</li>
@@ -3393,7 +3404,7 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 <li><strong>Either</strong>: Exact match of track OR artist wins the entire game</li>
 <li><strong>Both Required</strong>: Players must guess both track AND artist together to win</li>
 </ul>
-<h4 id="advanced-tab">Advanced Tab<a class="headerlink" href="#advanced-tab" title="Permanent link">&para;</a></h4>
+<h4 id="scoring-tab">Scoring Tab<a class="headerlink" href="#scoring-tab" title="Permanent link">&para;</a></h4>
 <p><a href="../images/guessgame_advanced.png"><img alt="Guess Game Advanced Settings" src="../images/guessgame_advanced.png" /></a></p>
 <p><strong>Scoring Configuration:</strong></p>
 <table>
@@ -3449,6 +3460,7 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 <li><strong>Excluded from scoring</strong>: Comma-separated usernames who can still guess but earn no further points;
   their existing scores stay on the leaderboards until removed or cleared</li>
 </ul>
+<h4 id="advanced-tab">Advanced Tab<a class="headerlink" href="#advanced-tab" title="Permanent link">&para;</a></h4>
 <p><strong>Advanced Options:</strong></p>
 <table>
 <thead>
@@ -3600,8 +3612,8 @@ an online copy of your game board is available at:</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h2>
 <p>The Guess Game uses Jinja2 templates for chat responses and OBS display:</p>
 <h3 id="chat-templates">Chat Templates<a class="headerlink" href="#chat-templates" title="Permanent link">&para;</a></h3>
-<p><strong>twitchbot_guess.txt</strong>: Response when a viewer makes a guess</p>
-<div class="highlight" data-download="blob"><span class="filename">twitchbot_guess.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">guess_error</span> -<span class="cp">%}</span>
+<p><strong>twitch/guess.txt</strong>: Response when a viewer makes a guess</p>
+<div class="highlight" data-download="blob"><span class="filename">guess.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">guess_error</span> -<span class="cp">%}</span>
 <span class="cp">{{</span> <span class="nv">guess_error</span> <span class="cp">}}</span>
 <span class="cp">{%</span>- <span class="k">elif</span> <span class="nv">guess_already_guessed</span> -<span class="cp">%}</span>
 <span class="x">@</span><span class="cp">{{</span> <span class="nv">guess_user</span> <span class="cp">}}</span><span class="x"> "</span><span class="cp">{{</span> <span class="nv">guess_text</span> <span class="cp">}}</span><span class="x">" is already revealed!</span>
@@ -3619,8 +3631,8 @@ an online copy of your game board is available at:</p>
 <span class="x">@</span><span class="cp">{{</span> <span class="nv">guess_user</span> <span class="cp">}}</span><span class="x"> ✗ Not quite! | Track: </span><span class="cp">{{</span> <span class="nv">guess_masked_track</span> <span class="cp">}}</span><span class="x"> | Artist: </span><span class="cp">{{</span> <span class="nv">guess_masked_artist</span> <span class="cp">}}</span>
 <span class="cp">{%</span>- <span class="k">endif</span> -<span class="cp">%}</span>
 </code></pre></div>
-<p><strong>twitchbot_mypoints.txt</strong>: Response when a viewer checks their stats</p>
-<div class="highlight" data-download="blob"><span class="filename">twitchbot_mypoints.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">stats_none</span> -<span class="cp">%}</span>
+<p><strong>twitch/mypoints.txt</strong>: Response when a viewer checks their stats</p>
+<div class="highlight" data-download="blob"><span class="filename">mypoints.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">stats_none</span> -<span class="cp">%}</span>
 <span class="x">@</span><span class="cp">{{</span> <span class="nv">stats_user</span> <span class="cp">}}</span><span class="x"> You haven't played yet! Type !guess to start playing.</span>
 <span class="cp">{%</span>- <span class="k">else</span> -<span class="cp">%}</span>
 <span class="x">@</span><span class="cp">{{</span> <span class="nv">stats_user</span> <span class="cp">}}</span><span class="x"> Session: </span><span class="cp">{{</span> <span class="nv">stats_session_score</span> <span class="cp">}}</span><span class="x"> pts (</span><span class="cp">{{</span> <span class="nv">stats_session_solves</span> <span class="cp">}}</span><span class="x"> solves,</span>
@@ -3628,12 +3640,12 @@ an online copy of your game board is available at:</p>
 <span class="x">(</span><span class="cp">{{</span> <span class="nv">stats_all_time_solves</span> <span class="cp">}}</span><span class="x"> solves)</span>
 <span class="cp">{%</span>- <span class="k">endif</span> -<span class="cp">%}</span>
 </code></pre></div>
-<p><strong>twitchbot_gamestart.txt</strong>: Automatic announcement when a new game starts</p>
-<div class="highlight" data-download="blob"><span class="filename">twitchbot_gamestart.txt</span><pre><span></span><code><span class="x">🎮 New guessing game! Type !</span><span class="cp">{{</span> <span class="nv">guess_command</span> <span class="cp">}}</span><span class="x"> &lt;letter or word&gt; to play | Track: </span><span class="cp">{{</span> <span class="nv">masked_track</span> <span class="cp">}}</span><span class="x"> |</span>
+<p><strong>twitch/gamestart.txt</strong>: Automatic announcement when a new game starts</p>
+<div class="highlight" data-download="blob"><span class="filename">gamestart.txt</span><pre><span></span><code><span class="x">🎮 New guessing game! Type !</span><span class="cp">{{</span> <span class="nv">guess_command</span> <span class="cp">}}</span><span class="x"> &lt;letter or word&gt; to play | Track: </span><span class="cp">{{</span> <span class="nv">masked_track</span> <span class="cp">}}</span><span class="x"> |</span>
 <span class="x">Artist: </span><span class="cp">{{</span> <span class="nv">masked_artist</span> <span class="cp">}}</span>
 </code></pre></div>
 <h3 id="template-variables">Template Variables<a class="headerlink" href="#template-variables" title="Permanent link">&para;</a></h3>
-<h4 id="twitchbot_guesstxt-variables">twitchbot_guess.txt variables<a class="headerlink" href="#twitchbot_guesstxt-variables" title="Permanent link">&para;</a></h4>
+<h4 id="twitchguesstxt-variables">twitch/guess.txt variables<a class="headerlink" href="#twitchguesstxt-variables" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -3696,7 +3708,7 @@ an online copy of your game board is available at:</p>
 </tr>
 </tbody>
 </table>
-<h4 id="twitchbot_mypointstxt-variables">twitchbot_mypoints.txt variables<a class="headerlink" href="#twitchbot_mypointstxt-variables" title="Permanent link">&para;</a></h4>
+<h4 id="twitchmypointstxt-variables">twitch/mypoints.txt variables<a class="headerlink" href="#twitchmypointstxt-variables" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -3739,7 +3751,7 @@ an online copy of your game board is available at:</p>
 </tr>
 </tbody>
 </table>
-<h4 id="twitchbot_gamestarttxt-variables">twitchbot_gamestart.txt variables<a class="headerlink" href="#twitchbot_gamestarttxt-variables" title="Permanent link">&para;</a></h4>
+<h4 id="twitchgamestarttxt-variables">twitch/gamestart.txt variables<a class="headerlink" href="#twitchgamestarttxt-variables" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -3777,7 +3789,7 @@ an online copy of your game board is available at:</p>
 <ul>
 <li><strong>Enable the commands</strong>: In Settings → Twitch → Chat, the <code>guess</code> and <code>mypoints</code> commands must be
   explicitly enabled (they are disabled by default)</li>
-<li>Check that template files exist: <code>twitchbot_guess.txt</code> and <code>twitchbot_mypoints.txt</code></li>
+<li>Check that template files exist: <code>twitch/guess.txt</code> and <code>twitch/mypoints.txt</code></li>
 <li>Verify bot has proper OAuth authentication</li>
 </ul>
 <h3 id="obs-display-not-updating">OBS Display Not Updating<a class="headerlink" href="#obs-display-not-updating" title="Permanent link">&para;</a></h3>
@@ -3845,7 +3857,7 @@ an online copy of your game board is available at:</p>
 <li><strong>Themed streams</strong>: "Guess the 90s house track" nights with appropriate difficulty settings</li>
 <li><strong>Team competitions</strong>: Track scores manually for "regulars vs newcomers" friendly rivalries</li>
 <li><strong>Streak tracking</strong>: Manually recognize players who solve multiple games in a row</li>
-<li><strong>Custom announcements</strong>: Edit <code>twitchbot_gamestart.txt</code> to match your stream's personality</li>
+<li><strong>Custom announcements</strong>: Edit <code>twitch/gamestart.txt</code> to match your stream's personality</li>
 <li><strong>Integration</strong>: Mention game stats in your post-stream recaps or YouTube highlights</li>
 </ul>
 <h3 id="common-pitfalls-to-avoid">Common Pitfalls to Avoid<a class="headerlink" href="#common-pitfalls-to-avoid" title="Permanent link">&para;</a></h3>

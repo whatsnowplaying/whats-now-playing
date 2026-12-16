@@ -2914,7 +2914,7 @@ with your Kick account.</p>
   automatically split at sentence or word boundaries using NLTK</li>
 </ul>
 <p>Example announcement template:</p>
-<div class="highlight" data-download="blob"><span class="filename">kickbot_track.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">artist</span> <span class="cp">%}{{</span> <span class="nv">artist</span> <span class="cp">}}</span><span class="x"> - </span><span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span><span class="x">"</span><span class="cp">{{</span> <span class="nv">title</span> <span class="cp">}}</span><span class="x">"</span>
+<div class="highlight" data-download="blob"><span class="filename">track.txt</span><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">artist</span> <span class="cp">%}{{</span> <span class="nv">artist</span> <span class="cp">}}</span><span class="x"> - </span><span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span><span class="x">"</span><span class="cp">{{</span> <span class="nv">title</span> <span class="cp">}}</span><span class="x">"</span>
 <span class="cp">{%</span> <span class="k">if</span> <span class="nv">album</span> <span class="cp">%}</span><span class="x"> from </span><span class="cp">{{</span> <span class="nv">album</span> <span class="cp">}}{%</span> <span class="k">endif</span> <span class="cp">%}</span>
 <span class="cp">{{</span> <span class="nv">startnewmessage</span> <span class="cp">}}</span>
 <span class="cp">{%</span> <span class="k">if</span> <span class="nv">artistshortbio</span> <span class="cp">%}{{</span> <span class="nv">artistshortbio</span> <span class="cp">}}{%</span> <span class="k">endif</span> <span class="cp">%}</span>
@@ -2932,7 +2932,7 @@ with your Kick account.</p>
 <h2 id="template-preview">Template Preview<a class="headerlink" href="#template-preview" title="Permanent link">&para;</a></h2>
 <p>Click the <strong>Preview</strong> button next to the announcement template field to open a
 preview of the rendered output using sample metadata. Use the template dropdown
-to browse available <code>kickbot_*.txt</code> templates, then click <strong>Use This Template</strong>
+to browse available <code>kick/*.txt</code> templates, then click <strong>Use This Template</strong>
 to apply your selection back to the announcement template setting.</p>
 <h2 id="current-limitations">Current Limitations<a class="headerlink" href="#current-limitations" title="Permanent link">&para;</a></h2>
 <ul>

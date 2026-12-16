@@ -3057,8 +3057,9 @@ security-sensitive information are automatically removed.</p>
 </code></pre></div>
 <h3 id="get-v1imagesws">GET /v1/images/ws<a class="headerlink" href="#get-v1imagesws" title="Permanent link">&para;</a></h3>
 <p>WebSocket endpoint for real-time image updates (cover art slideshow functionality).</p>
-<p><strong>Authentication</strong>: When the webserver's Remote Input Secret is set, the <code>hello</code> message must
-include it as a <code>secret</code> field. A missing or wrong secret gets a <code>MISSING_SECRET</code> or
+<p><strong>Authentication</strong>: When the webserver's Remote Input Secret is set, the client must present it,
+either in the <code>X-WNP-Client-Auth</code> header on the WebSocket handshake or as a <code>secret</code> field in the
+<code>hello</code> message. A missing or wrong secret gets a <code>MISSING_SECRET</code> or
 <code>INVALID_SECRET</code> error and the connection is closed.</p>
 <p><strong>Protocol</strong>: WebSocket</p>
 <p>Connect to <code>ws://hostname:port/v1/images/ws</code> for continuous image update stream.</p>

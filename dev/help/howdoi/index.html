@@ -2157,10 +2157,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-the-twitch-command-from-track-to-song" class="md-nav__link">
+  <a href="#add-a-twitch-song-command-alongside-track" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Change the Twitch command from !track to !song?
+        Add a Twitch !song command alongside !track?
       
     </span>
   </a>
@@ -2896,12 +2896,13 @@
 <h1 id="how-do-i">How Do I<a class="headerlink" href="#how-do-i" title="Permanent link">&para;</a></h1>
 <h2 id="improve-results-cover-art-biography-etc">Improve Results (cover art, biography, etc)<a class="headerlink" href="#improve-results-cover-art-biography-etc" title="Permanent link">&para;</a></h2>
 <p>See the page on <a href="../accuracy/">Accuracy</a></p>
-<h2 id="change-the-twitch-command-from-track-to-song">Change the Twitch command from <code>!track</code> to <code>!song</code>?<a class="headerlink" href="#change-the-twitch-command-from-track-to-song" title="Permanent link">&para;</a></h2>
-<p>The Twitch commands are all read directly from files. So copying one
-file to another is an easy way to add commands:</p>
+<h2 id="add-a-twitch-song-command-alongside-track">Add a Twitch <code>!song</code> command alongside <code>!track</code>?<a class="headerlink" href="#add-a-twitch-song-command-alongside-track" title="Permanent link">&para;</a></h2>
+<p>The Twitch commands are all read directly from template files:</p>
 <ol>
-<li>Copy the <code>Documents/WhatsNowPlaying/templates/twitchbot_track.txt</code>
-   file to <code>twitchbot_song.txt</code></li>
+<li>In Streaming &amp; Chat → Twitch, open the Chat tab and click the announce <strong>Template</strong>
+   button. Pick <code>twitch/track.txt</code> and click <strong>Customize a Copy</strong>.</li>
+<li>Rename the copy, <code>Documents/WhatsNowPlaying/templates/twitch/track.txt</code>, to <code>song.txt</code>.
+   See <a href="../../output/twitchbot/#adding-new-commands">Adding New Commands</a></li>
 <li>Restart <strong>What's Now Playing</strong></li>
 <li>Go into Streaming &amp; Chat → Twitch, open the Chat tab, and set the permissions as required.</li>
 </ol>
@@ -2938,9 +2939,9 @@ page.</p>
 </ol>
 <h2 id="back-up-my-settings-or-transfer-them-to-a-new-machine">Back up my settings or transfer them to a new machine?<a class="headerlink" href="#back-up-my-settings-or-transfer-them-to-a-new-machine" title="Permanent link">&para;</a></h2>
 <ol>
-<li>On the source machine, open Core Settings → General</li>
+<li>On the source machine, open Core Settings → Updates &amp; Backup</li>
 <li>Click <strong>Export Configuration</strong> and save the JSON file somewhere safe</li>
-<li>On the destination machine, open Core Settings → General</li>
+<li>On the destination machine, open Core Settings → Updates &amp; Backup</li>
 <li>Click <strong>Import Configuration</strong> and select the JSON file</li>
 <li><strong>What's Now Playing</strong> closes after a successful import; start it again</li>
 </ol>
@@ -2987,7 +2988,7 @@ on every track change, which can add several seconds of delay. To disable them:<
 <ol>
 <li>To turn them all off, open Artist Data → Artist Extras and uncheck <strong>Enabled</strong></li>
 <li>To turn off individual services, open each one under Artist Data (Discogs,
-   FanartTV, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox</li>
+   fanart.tv, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox</li>
 <li>Save</li>
 </ol>
 <p>If you only use artist extras for specific outputs (e.g. a biography in Twitch chat

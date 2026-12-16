@@ -2970,7 +2970,7 @@ commands such as <code>!track</code>, <code>!trackdetail</code>, and any custom 
 <p>For example, in chat, if the user types:</p>
 <div class="highlight"><pre><span></span><code>!track
 </code></pre></div>
-<p><strong>What's Now Playing</strong> will read a file called <code>twitchbot_track.txt</code> and
+<p><strong>What's Now Playing</strong> will read the <code>twitch/track.txt</code> template and
 expand any template values in it. The Twitchbot settings section sets
 permissions for commands.</p>
 <p>Additionally, the Twitchbot can send an announcement template to chat
@@ -3005,18 +3005,18 @@ account or create and use another account.</p>
 </ol>
 <p><img alt="Account Settings for bots" src="../images/twitchbot-account-settings.png" /></p>
 <ol>
-<li>
-<p><strong>Register Application on Twitch</strong></p>
-</li>
-<li>
-<p>Go to <a href="https://dev.twitch.tv/console">Twitch Developer Console</a></p>
-</li>
+<li><strong>Register Application on Twitch</strong> (Optional)</li>
+</ol>
+<p>Only needed if the web server is not on port 8899 or you want to use your own
+   Twitch application.</p>
+<ol>
+<li>Go to <a href="https://dev.twitch.tv/console">Twitch Developer Console</a></li>
 <li>Click Login in the upper right</li>
 <li>Click on "Your Console" in the upper right</li>
 <li>Click on "Applications"</li>
 <li>Click on "Register Your Application"</li>
 <li><strong>Name</strong>: Choose a descriptive name (e.g., "YourChannel Now Playing Bot")</li>
-<li><strong>OAuth Redirect URLs</strong>: Enter <strong>both</strong> redirect URIs as shown in <strong>What's Now Playing</strong>'s Twitch settings:<ul>
+<li><strong>OAuth Redirect URLs</strong>: Enter <strong>both</strong> redirect URIs, replacing <code>8899</code> with your web server port:<ul>
 <li><code>http://localhost:8899/twitchredirect</code> (used for channel point redemptions)</li>
 <li><code>http://localhost:8899/twitchchatredirect</code> (used for chat bot)</li>
 </ul>
@@ -3034,23 +3034,26 @@ account or create and use another account.</p>
 <p><img alt="What's Now Playing's Twitch auth panel" src="../images/twitchbot_auth.png" /></p>
 <ol>
 <li>Open Settings from the <strong>What's Now Playing</strong> icon</li>
-<li>Select "Twitch" from the list of settings available</li>
+<li>Select <strong>Twitch</strong> from the <strong>Streaming &amp; Chat</strong> section, then the <strong>Settings</strong> tab</li>
 <li>
-<p>Fill in the required information:</p>
+<p>Check <strong>Enable Twitch</strong> and fill in the information:</p>
 <ul>
 <li><strong>Channel</strong>: Your Twitch channel name (where you want to monitor/send messages)</li>
-<li><strong>Client ID</strong>: From your Twitch application</li>
-<li><strong>Client Secret</strong>: From your Twitch application</li>
-<li><strong>Redirect URI</strong>: Will be automatically populated based on your webserver port</li>
+<li><strong>Client ID</strong> and <strong>Client Secret</strong>: Optional. Leave both blank to use the bundled
+    <strong>What's Now Playing</strong> Twitch application, which requires the web server to be on
+    port 8899. Otherwise, enter the values from the application you registered above.</li>
 </ul>
 </li>
 <li>
 <p>Click "Save" to store the configuration</p>
 </li>
-<li><strong>Important</strong>: You must save the settings before proceeding to authentication</li>
-<li>Click "<strong>Authenticate with Twitch</strong>" to complete OAuth2 setup</li>
-<li>A browser will open - log in and authorize the application</li>
-<li>You should see "Authentication Successful" when complete</li>
+<li><strong>Important</strong>: If you entered a Client ID, you must save the settings before proceeding to authentication</li>
+<li>Click "<strong>Auth Wizard...</strong>" (shown as "<strong>Re-authenticate...</strong>" once authenticated)</li>
+<li>Click "<strong>Copy Broadcaster Auth URL</strong>" to copy the authorization URL to the clipboard</li>
+<li>Paste the URL into a browser logged into your main streaming account and authorize the application</li>
+<li>You should see "Twitch OAuth2 Authentication Successful!" when complete</li>
+<li>On the next page, click "<strong>Copy Bot Auth URL</strong>" to authorize a separate bot account,
+       or click Next to skip it</li>
 </ol>
 <h3 id="additional-setup-considerations">Additional Setup Considerations<a class="headerlink" href="#additional-setup-considerations" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3059,20 +3062,22 @@ account or create and use another account.</p>
   URL filters, and other restrictions.</p>
 </li>
 <li>
-<p><strong>Browser Authentication</strong>: When you click "Authenticate with Twitch", a browser will open asking for permission.
-  Make sure you're logged into the correct Twitch account:</p>
+<p><strong>Browser Authentication</strong>: Each auth button copies a URL; nothing opens automatically. Before
+  pasting the URL, make sure the browser is logged into the correct Twitch account:</p>
 </li>
 <li>
-<p>For <strong>channel point redemptions</strong>: Log in as your <strong>main streaming account</strong> (the channel owner)</p>
+<p><strong>Copy Broadcaster Auth URL</strong>: Log in as your <strong>main streaming account</strong> (the channel owner).
+    This account is also used for chat if no separate bot account is authenticated.</p>
 </li>
-<li>For <strong>chat functionality</strong>: Log in as your <strong>bot account</strong> (if using a separate bot account)</li>
-</ul>
-<p>If you use both redemptions and a separate chat bot account, you will need to authenticate
-  twice, once for each. Click "Authenticate with Twitch" a second time while logged into
-  the other account.</p>
-<ul>
-<li><strong>Required Permissions</strong>: Accept the requested permissions (<code>chat:read</code> and <code>chat:edit</code>) to allow the bot to
-  monitor and send messages.</li>
+<li>
+<p><strong>Copy Bot Auth URL</strong>: Log in as your <strong>bot account</strong> (only if using a separate bot account).
+    The browser shows "Twitch Chat Bot Authentication Successful!" when complete.</p>
+</li>
+<li>
+<p><strong>Required Permissions</strong>: Accept the requested permissions. The broadcaster URL requests
+  <code>chat:read</code>, <code>chat:edit</code>, <code>channel:read:redemptions</code>, and <code>channel:manage:broadcast</code>, for chat,
+  redemptions, and stream title updates. The bot URL requests <code>chat:read</code>, <code>chat:edit</code>, and <code>user:bot</code>.</p>
+</li>
 </ul>
 <h2 id="twitch-chat-configuration">Twitch Chat Configuration<a class="headerlink" href="#twitch-chat-configuration" title="Permanent link">&para;</a></h2>
 <p><a href="../images/twitchbot_chat.png"><img alt="Twitch Chat Settings" src="../images/twitchbot_chat.png" /></a></p>
@@ -3088,7 +3093,7 @@ Replies option.</p>
 <p>You are now ready to set permissions on user interactive commands.</p>
 <h3 id="setting-permissions">Setting Permissions<a class="headerlink" href="#setting-permissions" title="Permanent link">&para;</a></h3>
 <p>Upon launch, <strong>What's Now Playing</strong> will create an entry for every
-<code>twitchbot_*.txt</code> file in the template
+<code>twitch/*.txt</code> template, built-in or in the <code>twitch</code> folder of the templates
 directory. These entries will all be set to completely disabled. In
 order to enable them, you will need to check the appropriate field.</p>
 <p>Twitchbot template files added while <strong>What's Now Playing</strong> is running
@@ -3099,15 +3104,15 @@ be preserved on every restart.</p>
 <h3 id="template-preview">Template Preview<a class="headerlink" href="#template-preview" title="Permanent link">&para;</a></h3>
 <p>Click the <strong>Preview</strong> button next to the announcement template field to open a
 preview of the rendered output using sample metadata. Use the template dropdown
-to browse available <code>twitchbot_*.txt</code> templates, then click <strong>Use This Template</strong>
+to browse available <code>twitch/*.txt</code> templates, then click <strong>Use This Template</strong>
 to apply your selection back to the announcement template setting.</p>
 <h3 id="stream-title-updates">Stream Title Updates<a class="headerlink" href="#stream-title-updates" title="Permanent link">&para;</a></h3>
 <p><strong>What's Now Playing</strong> can automatically update your Twitch stream title on
 every track change using a Jinja2 template file.</p>
 <ol>
 <li>Check <strong>Update stream title on track change</strong> on the Twitch <strong>Settings</strong> tab</li>
-<li>Click <strong>Template</strong> to select a <code>twitchbot_*.txt</code> template file, or use
-   the default <code>twitchbot_streamtitle.txt</code> which renders as
+<li>Click <strong>Template</strong> to select a <code>twitch/*.txt</code> template, or use
+   the default <code>twitch/streamtitle.txt</code> which renders as
    <code>Currently playing: Artist - Title</code> (artist omitted when not available)</li>
 <li>Click <strong>Preview</strong> to open the template preview window and verify the
    output before going live</li>
@@ -3116,8 +3121,8 @@ every track change using a Jinja2 template file.</p>
 <p>The stream title is only sent when it changes, so repeated plays of the
 same track will not trigger unnecessary API calls.</p>
 <h3 id="adding-new-commands">Adding New Commands<a class="headerlink" href="#adding-new-commands" title="Permanent link">&para;</a></h3>
-<p>Create a new file in <strong>What's Now Playing</strong>'s <code>templates</code> directory
-(<code>Documents/WhatsNowPlaying/templates</code>) called <code>twitchbot_yourcommand.txt</code>
+<p>Create a new file in the <code>twitch</code> folder of <strong>What's Now Playing</strong>'s <code>templates</code> directory
+(<code>Documents/WhatsNowPlaying/templates/twitch</code>) called <code>yourcommand.txt</code>
 where <code>yourcommand</code> is the actual command that will be executed by users
 that have the appropriate template code inside it. Note that all text
 will be smashed together as a single line when sent to Twitch, so be

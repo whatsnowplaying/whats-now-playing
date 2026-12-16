@@ -2806,10 +2806,10 @@
 
 
 <h1 id="real-time-setlist">Real-time Setlist<a class="headerlink" href="#real-time-setlist" title="Permanent link">&para;</a></h1>
-<p><a href="../images/setlist.png"><img alt="Real-time Setlist settings" src="../images/setlist.png" /></a></p>
 <p>Real-time Setlist appends each track to a file as it plays, using a template, so the setlist
 is always up to date during a session.</p>
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
+<p><a href="../images/setlist.png"><img alt="Real-time Setlist settings" src="../images/setlist.png" /></a></p>
 <ol>
 <li>Open Settings from the <strong>What's Now Playing</strong> icon</li>
 <li>Select <strong>Output &amp; Display → Real-time Setlist</strong></li>
@@ -2822,8 +2822,9 @@ is always up to date during a session.</p>
 <ul>
 <li><strong>Template File</strong> - The <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja2
   template</a> used to write each
-  entry. <strong>Browse for File ...</strong> lets you pick one of the <code>setlist-*.txt</code> templates, such as
-  <code>setlist-table.txt</code>, <code>setlist-csv.txt</code>, and <code>setlist-timestamp.txt</code>. See
+  entry. <strong>Browse for File ...</strong> opens the template chooser, which lists the <code>setlist-*.txt</code>
+  templates in the <code>plain</code> folder, such as <code>plain/setlist-table.txt</code>, <code>plain/setlist-csv.txt</code>,
+  and <code>plain/setlist-timestamp.txt</code>. See
   <a href="../../reference/templatevariables/">Templates</a> for more information.</li>
 <li><strong>File Pattern</strong> - The file name, using
   <a href="https://docs.python.org/3/library/time.html#time.strftime">strftime</a> codes for the date

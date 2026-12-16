@@ -2916,6 +2916,10 @@ This feature is built into macOS, Windows 10+, and most Linux distributions.</p>
 <td>Send Refresh</td>
 <td>Only serve <code>/</code> once per title, then return an empty refresh page until the next song change. This setting is handy for providing a simple way to do fade-in and fade-out using simple HTML.</td>
 </tr>
+<tr>
+<td>Remote Input Secret</td>
+<td>If set, clients must include this secret for remote track submissions (see <a href="../../input/remote/">Remote Services</a>), the <code>/v1/requests</code> endpoints, and the <code>/v1/images/ws</code> WebSocket. See the <a href="../../reference/api/#authentication">API Reference</a>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="template-preview">Template Preview<a class="headerlink" href="#template-preview" title="Permanent link">&para;</a></h2>
