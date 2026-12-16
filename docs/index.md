@@ -18,8 +18,8 @@ Setups with 2 or more computers are supported: each DJ's machine sends to a
 single central WNP instance via [automatic network discovery](input/remote.md)
 with no IP addresses or port forwarding needed.
 
-Ships with **[42 ready-to-use OBS browser overlay templates](gallery/index.md)**
-including 7 WebGL animated effects. The **[OBS Scene Export](output/obs-export.md)**
+Ships with **[39 ready-to-use OBS browser overlay templates](gallery/index.md)**
+including 7 WebGL/canvas animated effects. The **[OBS Scene Export](output/obs-export.md)**
 generates a complete, ready-to-import OBS scene collection in one click, with no
 manual source configuration or coding required.
 

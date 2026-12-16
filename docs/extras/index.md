@@ -70,7 +70,7 @@ For collaborations (e.g., "David Bowie & Lou Reed"):
 
 * **Hourly verification**: Cache is verified every hour for performance
 
-* **Clear Cache button**: Removes artist-to-image mappings but preserves API response cache
+* **Clear Cache button**: Clears the image cache and the API response cache
 
 ## Configuration
 
@@ -151,7 +151,7 @@ Configure specific services for different types of content:
 
 ### Cache Issues
 
-* Use "Clear Cache" button to reset image mappings
+* Use "Clear Cache" button to clear the image cache and API response cache
 * Restart **What's Now Playing** after changing cache size
 * Monitor disk space usage
 

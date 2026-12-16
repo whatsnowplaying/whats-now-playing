@@ -58,7 +58,7 @@ account or create and use another account.
    4. Click on "Applications"
    5. Click on "Register Your Application"
    6. **Name**: Choose a descriptive name (e.g., "YourChannel Now Playing Bot")
-   7. **OAuth Redirect URLs**: Enter **both** redirect URIs as shown in **What's Now Playing**'s Twitch settings:
+   7. **OAuth Redirect URLs**: Enter **both** redirect URIs, replacing `8899` with your web server port:
       * `http://localhost:8899/twitchredirect` (used for channel point redemptions)
       * `http://localhost:8899/twitchchatredirect` (used for chat bot)
    8. **Category**: Chat Bot
@@ -71,37 +71,36 @@ account or create and use another account.
 ![What's Now Playing's Twitch auth panel](images/twitchbot_auth.png)
 
    1. Open Settings from the **What's Now Playing** icon
-   2. Select "Twitch" from the list of settings available
-   3. Fill in the required information:
+   2. Select **Twitch** from the **Streaming & Chat** section, then the **Settings** tab
+   3. Check **Enable Twitch** and fill in the required information:
 
       * **Channel**: Your Twitch channel name (where you want to monitor/send messages)
       * **Client ID**: From your Twitch application
-      * **Client Secret**: From your Twitch application
-      * **Redirect URI**: Will be automatically populated based on your webserver port
+      * **Secret**: The Client Secret from your Twitch application
 
    4. Click "Save" to store the configuration
    5. **Important**: You must save the settings before proceeding to authentication
-   6. Click "**Authenticate with Twitch**" to complete OAuth2 setup
-   7. A browser will open - log in and authorize the application
-   8. You should see "Authentication Successful" when complete
+   6. Click "**Copy Broadcaster Auth URL**" to copy the authorization URL to the clipboard
+   7. Paste the URL into a browser logged into your main streaming account and authorize the application
+   8. You should see "Twitch OAuth2 Authentication Successful!" when complete
 
 ### Additional Setup Considerations
 
 * **Bot Moderator Status**: Consider making your bot account a moderator on your channel to avoid rate limits,
   URL filters, and other restrictions.
 
-* **Browser Authentication**: When you click "Authenticate with Twitch", a browser will open asking for permission.
-  Make sure you're logged into the correct Twitch account:
+* **Browser Authentication**: Each auth button copies a URL; nothing opens automatically. Before
+  pasting the URL, make sure the browser is logged into the correct Twitch account:
 
-  * For **channel point redemptions**: Log in as your **main streaming account** (the channel owner)
-  * For **chat functionality**: Log in as your **bot account** (if using a separate bot account)
+  * **Copy Broadcaster Auth URL**: Log in as your **main streaming account** (the channel owner).
+    This account is also used for chat if no separate bot account is authenticated.
+  * **Copy Chat Bot Auth URL**: Log in as your **bot account** (only if using a separate bot account).
+    The browser shows "Twitch Chat Bot Authentication Successful!" when complete.
 
-  If you use both redemptions and a separate chat bot account, you will need to authenticate
-  twice, once for each. Click "Authenticate with Twitch" a second time while logged into
-  the other account.
-
-* **Required Permissions**: Accept the requested permissions (`chat:read` and `chat:edit`) to allow the bot to
-  monitor and send messages.
+* **Required Permissions**: Accept the requested permissions. The broadcaster URL requests
+  `chat:read`, `chat:edit`, `user:bot`, `channel:read:redemptions`, and `channel:manage:broadcast`,
+  for chat, redemptions, and stream title updates. The chat bot URL requests `chat:read`, `chat:edit`,
+  and `user:bot`.
 
 ## Twitch Chat Configuration
 

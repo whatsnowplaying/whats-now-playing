@@ -101,7 +101,7 @@ on every track change, which can add several seconds of delay. To disable them:
 
 1. To turn them all off, open Artist Data → Artist Extras and uncheck **Enabled**
 2. To turn off individual services, open each one under Artist Data (Discogs,
-   FanartTV, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox
+   fanart.tv, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox
 3. Save
 
 If you only use artist extras for specific outputs (e.g. a biography in Twitch chat
