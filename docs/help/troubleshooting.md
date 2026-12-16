@@ -62,4 +62,4 @@ to see if any known problems apply to your situation, or join the
 
 Logs are written to `Documents/WhatsNowPlaying/logs/`. If you are reporting a bug,
 including the relevant log file will help enormously. The logging level can be
-adjusted under Core Settings → General → Logging Level.
+adjusted under Core Settings → General → Runtime Logging → Level.

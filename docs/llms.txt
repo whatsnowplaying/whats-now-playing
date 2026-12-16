@@ -19,9 +19,9 @@
 > Supports Serato DJ, Traktor, Virtual DJ, Denon DJ, djay Pro, DJUCED, and more.
 > Vinyl decks, standalone CDJs, Rekordbox, and analog mixers are supported via
 > WNP EarShot, an optional companion app using Shazam-based audio identification.
-> Includes built-in Twitch, Kick, and Discord bots for track announcements and
-> chat commands. Outputs to OBS and custom HTML overlays via a built-in web server
-> with Jinja2 templating. Ships with 42 OBS browser overlay templates (including
+> Includes built-in Twitch, Kick, and Discord bots for automatic track announcements,
+> plus Twitch chat commands. Outputs to OBS and custom HTML overlays via a built-in web
+> server with Jinja2 templating. Ships with 39 OBS browser overlay templates (including
 > 7 WebGL/canvas animated effects) and 36 text templates for Twitch, Kick, and
 > plain text output, all ready to use out of the box.
 > OBS Scene Export generates a complete, ready-to-import OBS 28+ scene collection

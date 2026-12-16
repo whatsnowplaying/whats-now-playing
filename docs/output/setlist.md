@@ -1,11 +1,11 @@
 # Real-time Setlist
 
-[![Real-time Setlist settings](images/setlist.png)](images/setlist.png)
-
 Real-time Setlist appends each track to a file as it plays, using a template, so the setlist
 is always up to date during a session.
 
 ## Setup
+
+[![Real-time Setlist settings](images/setlist.png)](images/setlist.png)
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select **Output & Display → Real-time Setlist**

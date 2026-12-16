@@ -28,7 +28,7 @@ Before enabling the Guess Game, you must have:
 ### Enable the Chat Commands
 
 The Guess Game adds two chat command templates (`twitchbot_guess.txt` and `twitchbot_mypoints.txt`)
-that are **disabled by default**. You must enable them in the Twitch Bot settings:
+that are **disabled by default**. You must enable them in the Twitch Chat settings:
 
 1. Open Settings from the **What's Now Playing** menu/tray icon
 2. Select **Twitch** from the **Streaming & Chat** section, then the **Chat** tab
