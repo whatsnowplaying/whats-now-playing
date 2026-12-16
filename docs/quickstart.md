@@ -62,8 +62,8 @@ browser sources pre-configured, with no manual URL copying or source sizing requ
    width/height, and pick a canvas position. Click **Preview** on any row to see
    how a template looks before committing.
 4. Click **Export**
-5. Relaunch OBS Studio. The new **WhatsNowPlaying** scene collection will appear
-   under **Scene Collection** in the menu bar
+5. Relaunch OBS Studio. The new **WhatsNowPlaying** scene collection (named with the
+   export date) will appear under **Scene Collection** in the menu bar
 
 WNP ships with 42 browser overlay templates (including 7 WebGL animated effects) and
 36 text templates for Twitch, Kick, and plain text output, all ready to use without
@@ -83,7 +83,7 @@ instructions on adding a Browser Source by hand.
 
 **What's Now Playing** can automatically post track announcements to chat when a new song plays.
 
-* **[Twitch Bot](output/twitchbot.md)**: announcements, chat commands (`!track`, `!artist`),
+* **[Twitch Bot](output/twitchbot.md)**: announcements, chat commands (`!track`, `!trackdetail`),
   channel point redemptions, and the Guess Game
 * **[Kick Bot](output/kickbot.md)**: track announcement support
 

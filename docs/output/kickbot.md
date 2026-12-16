@@ -83,7 +83,7 @@ Example announcement template:
 
 [![What's Now Playing Kick chat settings](images/kickbot-chat.png)](images/kickbot-chat.png)
 
-1. Enable Kick chat in the Kick settings tab
+1. Check **Enable Kick** on the Kick **Settings** tab and **Enable Kick Chat** on the **Chat** tab
 2. Configure your OAuth2 credentials
 3. Set up your announcement template
 4. Configure announcement delay if needed

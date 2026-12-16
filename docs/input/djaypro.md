@@ -26,8 +26,8 @@ djay Pro is DJ software by Algoriddim available for macOS and Windows.
 
 ### Artist Query Scope
 
-Controls which tracks are searched for the `!hasartist` Twitch chat command and roulette playlist
-requests. Choose **Entire Library** to search all tracks, or **Selected Playlists** and enter
+Controls which tracks are searched for the `!hasartist` Twitch chat command. Choose **Entire Library**
+to search all tracks, or **Selected Playlists** and enter
 comma-separated playlist names to limit the search to specific playlists.
 
 > NOTE: **Selected Playlists** only searches playlists created natively in djay Pro. Playlists
@@ -45,6 +45,12 @@ consistently missing, increase the value. On fast NVMe storage you may be able t
 Note that the file path is also required for What's Now Playing to read tags stored in the audio
 file itself (cover art, ISRC, MusicBrainz IDs, and other metadata not kept in djay Pro's
 database). If the file path is missing, those tags will not be available.
+
+### Location Index
+
+What's Now Playing keeps its own index of file paths from the djay Pro library and rebuilds it
+automatically when it is older than **Rebuild after (days)** (default: 7). Click **Rebuild Now**
+after moving or renaming files in djay Pro.
 
 ### Ignore Deck(s)
 

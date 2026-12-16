@@ -7,7 +7,7 @@ the same time.
 ## Twitch Chat Support
 
 The chat bot can announce new tracks automatically and respond to viewer
-commands such as `!track`, `!artist`, and any custom commands you create.
+commands such as `!track`, `!trackdetail`, and any custom commands you create.
 
 For example, in chat, if the user types:
 
@@ -108,9 +108,9 @@ account or create and use another account.
 [![Twitch Chat Settings](images/twitchbot_chat.png)](images/twitchbot_chat.png)
 
 1. Open Settings from the **What's Now Playing** icon
-2. Select **Twitch** from the **Streaming & Chat** section.
-3. Check Enable
-4. To have the bot announce new tracks in chat, select the template.
+2. Select **Twitch** from the **Streaming & Chat** section, then the **Chat** tab.
+3. Check **Enable Twitch Chat**
+4. To have the bot announce new tracks in chat, select the **Track Announce** template.
 
 By default, the bot will respond to user commands in the form of Twitch
 Replies. If you would prefer the bot just post a message, uncheck the
@@ -144,10 +144,10 @@ to apply your selection back to the announcement template setting.
 **What's Now Playing** can automatically update your Twitch stream title on
 every track change using a Jinja2 template file.
 
-1. Check **Update Stream Title** in the Twitch settings
+1. Check **Update stream title on track change** on the Twitch **Settings** tab
 2. Click **Template** to select a `twitchbot_*.txt` template file, or use
    the default `twitchbot_streamtitle.txt` which renders as
-   `Artist - Title` (artist omitted when not available)
+   `Currently playing: Artist - Title` (artist omitted when not available)
 3. Click **Preview** to open the template preview window and verify the
    output before going live
 4. Click **Save**

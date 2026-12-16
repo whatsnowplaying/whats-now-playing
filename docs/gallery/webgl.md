@@ -3,7 +3,7 @@
 Most of these templates use WebGL shaders for GPU-accelerated animations. OBS Studio's
 built-in browser (CEF) supports WebGL out of the box.
 
-All templates are 800px wide. Set your OBS browser source to the listed dimensions.
+Set your OBS browser source to the listed dimensions.
 
 ## ws-webgl-vinyl
 
