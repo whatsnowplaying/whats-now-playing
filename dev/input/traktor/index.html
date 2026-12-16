@@ -1386,6 +1386,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../output/textoutput/" class="md-nav__link">
         
   
@@ -2880,7 +2908,7 @@ to provide rich track information and playlist access.</p>
 <p><a href="../images/traktor.png"><img alt="Traktor Settings" src="../images/traktor.png" /></a></p>
 <ol>
 <li>Select Input Sources-&gt;Traktor from the left-hand column</li>
-<li>Set the <strong>Port</strong> to match what you'll configure in Traktor (default: 8000)</li>
+<li>Set the <strong>Icecast Port</strong> to match what you'll configure in Traktor (default: 8000)</li>
 <li><strong>Browse</strong> for your Traktor <code>collection.nml</code> file</li>
 <li>The path varies by version. Common locations:<ul>
 <li>Traktor Pro 3: <code>Documents/Native Instruments/Traktor Pro 3/</code></li>
@@ -2889,7 +2917,9 @@ to provide rich track information and playlist access.</p>
 </li>
 <li>If you're not sure, search your Documents folder for <code>collection.nml</code></li>
 <li>Click <strong>Re-read</strong> to build the database (may take time for large collections)</li>
-<li>Set <strong>Max age</strong> for automatic database refreshes (default: 7 days)</li>
+<li>Set <strong>Auto-refresh after (days)</strong> for automatic database refreshes (default: 7 days)</li>
+<li>Optionally set <strong>Artist Query Scope</strong> to <strong>Entire Library</strong> or <strong>Selected Playlists</strong>
+   (comma-separated playlist names) for the <code>!hasartist</code> chat command</li>
 </ol>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>

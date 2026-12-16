@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../textoutput/" class="md-nav__link">
         
   
@@ -3283,32 +3311,32 @@ leaderboard system to track top performers across your stream session and all-ti
 that are <strong>disabled by default</strong>. You must enable them in the Twitch Bot settings:</p>
 <ol>
 <li>Open Settings from the <strong>What's Now Playing</strong> menu/tray icon</li>
-<li>Select <strong>Twitch Bot</strong> from the <strong>Streaming &amp; Chat</strong> section</li>
+<li>Select <strong>Twitch</strong> from the <strong>Streaming &amp; Chat</strong> section, then the <strong>Chat</strong> tab</li>
 <li>Find the <code>guess</code> and <code>mypoints</code> entries in the permissions list and check the appropriate
-   permission levels (e.g. Everyone)</li>
+   permission levels (e.g. Anyone)</li>
 <li>Click Save</li>
 </ol>
 <p>See <a href="../twitchbot/#setting-permissions">TwitchBot → Setting Permissions</a> for details.</p>
 <h3 id="enabling-the-guess-game">Enabling the Guess Game<a class="headerlink" href="#enabling-the-guess-game" title="Permanent link">&para;</a></h3>
 <blockquote>
-<p>NOTE: The <strong>Enable Guess Game</strong> menu item is only available when Twitch Bot
+<p>NOTE: The <strong>Guess Game</strong> menu item is only available when Twitch Bot
 is fully configured (access token and channel set). If it appears grayed out,
 complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first.</p>
 </blockquote>
 <p><strong>macOS:</strong></p>
 <ol>
 <li>Click the <strong>What's Now Playing</strong> menu bar icon</li>
-<li>Check <strong>Enable Guess Game</strong></li>
+<li>Check <strong>Guess Game</strong></li>
 </ol>
 <p><strong>Windows:</strong></p>
 <ol>
 <li>Right-click the <strong>What's Now Playing</strong> system tray icon</li>
-<li>Check <strong>Enable Guess Game</strong></li>
+<li>Check <strong>Guess Game</strong></li>
 </ol>
 <p><strong>Linux:</strong></p>
 <ol>
 <li>Click the <strong>What's Now Playing</strong> system tray icon</li>
-<li>Check <strong>Enable Guess Game</strong></li>
+<li>Check <strong>Guess Game</strong></li>
 </ol>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
 <ol>
@@ -3379,17 +3407,17 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 <tbody>
 <tr>
 <td>Common Letter Points</td>
-<td>Points for guessing common letters (e, a, o, etc.)</td>
+<td>Points for guessing common letters (e, a, i, o, etc.)</td>
 <td><code>1</code></td>
 </tr>
 <tr>
 <td>Uncommon Letter Points</td>
-<td>Points for guessing uncommon letters (d, h, etc.)</td>
+<td>Points for guessing uncommon letters (d, h, l, etc.)</td>
 <td><code>2</code></td>
 </tr>
 <tr>
 <td>Rare Letter Points</td>
-<td>Points for guessing rare letters (x, z, q, etc.)</td>
+<td>Points for guessing rare letters (q, x, z, j)</td>
 <td><code>3</code></td>
 </tr>
 <tr>
@@ -3398,7 +3426,7 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 <td><code>10</code></td>
 </tr>
 <tr>
-<td>Wrong Word Points</td>
+<td>Wrong Word Penalty</td>
 <td>Penalty for guessing an incorrect word</td>
 <td><code>-1</code></td>
 </tr>
@@ -3414,6 +3442,13 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 </tr>
 </tbody>
 </table>
+<p><strong>Leaderboard Management:</strong></p>
+<ul>
+<li><strong>Clear All Leaderboards</strong> button: Permanently deletes all user scores (session and all-time)</li>
+<li><strong>Remove User from All-Time Leaderboard</strong>: Enter a Twitch username and click <strong>Remove from All-Time</strong></li>
+<li><strong>Excluded from scoring</strong>: Comma-separated usernames who can still guess but earn no further points;
+  their existing scores stay on the leaderboards until removed or cleared</li>
+</ul>
 <p><strong>Advanced Options:</strong></p>
 <table>
 <thead>
@@ -3435,7 +3470,7 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 <td>Disabled</td>
 </tr>
 <tr>
-<td>Send to Server</td>
+<td>Send game state to charts server (for live display on profile)</td>
 <td>Enable online game board at whatsnowplaying.com (requires Charts API key)</td>
 <td>Enabled</td>
 </tr>
@@ -3446,10 +3481,6 @@ complete the <a href="../twitchbot/">TwitchBot setup</a> and save settings first
 </tr>
 </tbody>
 </table>
-<p><strong>Leaderboard Management:</strong></p>
-<ul>
-<li><strong>Clear All Leaderboards</strong> button: Permanently deletes all user scores (session and all-time)</li>
-</ul>
 <h2 id="obs-integration">OBS Integration<a class="headerlink" href="#obs-integration" title="Permanent link">&para;</a></h2>
 <p>The easiest way to add Guess Game sources to OBS is via <strong>Export for OBS</strong> in the system tray
 menu; it creates a scene collection with all three sources pre-configured. See
@@ -3524,16 +3555,17 @@ still active on their screen.</p>
 <h3 id="scoring-system">Scoring System<a class="headerlink" href="#scoring-system" title="Permanent link">&para;</a></h3>
 <p>Points are awarded based on guess type and letter frequency:</p>
 <ul>
-<li><strong>Common letters</strong> (e, a, o, i, n, t, s, r, h, l): 1 point each</li>
-<li><strong>Uncommon letters</strong> (d, c, u, m, p, f, g, w, y, b): 2 points each</li>
-<li><strong>Rare letters</strong> (v, k, x, j, q, z): 3 points each</li>
+<li><strong>Common letters</strong> (e, a, i, o, t, u, s, n, r): 1 point each</li>
+<li><strong>Uncommon letters</strong> (all other letters, e.g. d, h, l, c, m): 2 points each</li>
+<li><strong>Rare letters</strong> (q, x, z, j): 3 points each</li>
 <li><strong>Correct words</strong>: 10 points</li>
 <li><strong>Wrong words</strong>: -1 point (penalty)</li>
 <li><strong>Complete solve</strong>: 100 point bonus</li>
 <li><strong>First solver bonus</strong>: 50 additional points (on difficult tracks with threshold above configured value)</li>
 </ul>
 <h2 id="online-game-board">Online Game Board<a class="headerlink" href="#online-game-board" title="Permanent link">&para;</a></h2>
-<p>If you have a <strong>Charts API key</strong> configured and have enabled <strong>Send to Server</strong> in the Guess Game settings,
+<p>If you have a <strong>Charts API key</strong> configured and have enabled
+<strong>Send game state to charts server (for live display on profile)</strong> in the Guess Game settings,
 an online copy of your game board is available at:</p>
 <div class="highlight"><pre><span></span><code>https://whatsnowplaying.com/guessgame/(your-twitch-username)
 </code></pre></div>
@@ -3555,7 +3587,8 @@ an online copy of your game board is available at:</p>
 <ol>
 <li><strong>Charts Account</strong>: Sign up at <a href="https://whatsnowplaying.com">https://whatsnowplaying.com</a> and obtain an API key</li>
 <li><strong>Configure API Key</strong>: Add your Charts API key in Output &amp; Display → Charts</li>
-<li><strong>Enable Sync</strong>: Ensure "Send to Server" is enabled in Streaming &amp; Chat → Guessgame</li>
+<li><strong>Enable Sync</strong>: Ensure "Send game state to charts server (for live display on profile)" is enabled in
+   Streaming &amp; Chat → Guessgame</li>
 </ol>
 <h3 id="difficulty-calculation">Difficulty Calculation<a class="headerlink" href="#difficulty-calculation" title="Permanent link">&para;</a></h3>
 <p>The game calculates difficulty based on:</p>
@@ -3742,7 +3775,7 @@ an online copy of your game board is available at:</p>
 </ul>
 <h3 id="chat-commands-not-working">Chat Commands Not Working<a class="headerlink" href="#chat-commands-not-working" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Enable the commands</strong>: In Settings → Twitch Bot, the <code>guess</code> and <code>mypoints</code> commands must be
+<li><strong>Enable the commands</strong>: In Settings → Twitch → Chat, the <code>guess</code> and <code>mypoints</code> commands must be
   explicitly enabled (they are disabled by default)</li>
 <li>Check that template files exist: <code>twitchbot_guess.txt</code> and <code>twitchbot_mypoints.txt</code></li>
 <li>Verify bot has proper OAuth authentication</li>

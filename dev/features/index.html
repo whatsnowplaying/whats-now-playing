@@ -1683,6 +1683,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../output/textoutput/" class="md-nav__link">
         
   
@@ -3137,10 +3165,11 @@ updates required.</p>
   artist search</li>
 <li><strong><a href="../input/denon/">Denon DJ</a></strong> (StagelinQ protocol) — direct network connection to supported
   hardware, including multi-player setups (e.g. two SC6000s), with or without a Denon mixer</li>
-<li><strong><a href="../input/djaypro/">djay Pro</a></strong> — track detection and metadata</li>
+<li><strong><a href="../input/djaypro/">djay Pro</a></strong> — track detection and metadata, artist search</li>
 <li><strong><a href="../input/djuced/">DJUCED</a></strong> — database integration, smart playlists, artist search</li>
 <li><strong><a href="../input/jriver/">JRiver Media Center</a></strong> — via network API</li>
-<li><strong><a href="../input/mixxx/">MIXXX</a></strong> — via MPRIS2 (Linux) or Windows Media API (Windows)</li>
+<li><strong><a href="../input/mixxx/">MIXXX</a></strong> — via Icecast for standard builds, or MPRIS2 on Linux builds that
+  support it</li>
 </ul>
 <h3 id="protocol-based-sources">Protocol-Based Sources<a class="headerlink" href="#protocol-based-sources" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3294,12 +3323,11 @@ variable and exportable.</p>
 <li>Automatic track announcements when tracks change</li>
 <li>36 bundled announcement and response templates for Twitch, Kick, and text output</li>
 <li>Configurable announcement templates with full Jinja2 support</li>
-<li>Chat commands for viewers: <code>!track</code>, <code>!artist</code>, <code>!album</code>, and more</li>
+<li>Chat commands for viewers: <code>!track</code>, <code>!trackdetail</code>, <code>!previoustrack</code>, and more</li>
 <li>Contextual help via <code>!track help</code></li>
 <li>Channel point redemption support</li>
 <li>Automatic stream title updates on each track change using a Jinja2 template</li>
 <li>Per-command permission controls (broadcaster, moderator, subscriber, VIP)</li>
-<li>Cooldown timers per command and per user</li>
 </ul>
 <h3 id="kick-bot"><a href="../output/kickbot/">Kick Bot</a><a class="headerlink" href="#kick-bot" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3340,7 +3368,8 @@ track. Features include:</p>
 <li><code>!hasartist</code> command to check if an artist is in the library</li>
 <li>Supports searching the full library or specific crates/playlists</li>
 <li>Channel point redemption support</li>
-<li>Moderation queue with approve/reject controls</li>
+<li>Requests window to review the queue, delete requests, and <strong>Respin</strong> roulette requests
+  to pick a new track</li>
 <li>Animated GIF/meme responses via Klipy</li>
 </ul>
 <h2 id="metadata-processing">Metadata Processing<a class="headerlink" href="#metadata-processing" title="Permanent link">&para;</a></h2>

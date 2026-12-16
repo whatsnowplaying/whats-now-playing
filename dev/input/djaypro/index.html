@@ -803,6 +803,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#location-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Location Index
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ignore-decks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1366,6 +1377,34 @@
     
   
     OBS WebSocket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
   
 
     
@@ -2861,8 +2900,8 @@
 </ol>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <h3 id="artist-query-scope">Artist Query Scope<a class="headerlink" href="#artist-query-scope" title="Permanent link">&para;</a></h3>
-<p>Controls which tracks are searched for the <code>!hasartist</code> Twitch chat command and roulette playlist
-requests. Choose <strong>Entire Library</strong> to search all tracks, or <strong>Selected Playlists</strong> and enter
+<p>Controls which tracks are searched for the <code>!hasartist</code> Twitch chat command. Choose <strong>Entire Library</strong>
+to search all tracks, or <strong>Selected Playlists</strong> and enter
 comma-separated playlist names to limit the search to specific playlists.</p>
 <blockquote>
 <p>NOTE: <strong>Selected Playlists</strong> only searches playlists created natively in djay Pro. Playlists
@@ -2877,6 +2916,10 @@ consistently missing, increase the value. On fast NVMe storage you may be able t
 <p>Note that the file path is also required for What's Now Playing to read tags stored in the audio
 file itself (cover art, ISRC, MusicBrainz IDs, and other metadata not kept in djay Pro's
 database). If the file path is missing, those tags will not be available.</p>
+<h3 id="location-index">Location Index<a class="headerlink" href="#location-index" title="Permanent link">&para;</a></h3>
+<p>What's Now Playing keeps its own index of file paths from the djay Pro library and rebuilds it
+automatically when it is older than <strong>Rebuild after (days)</strong> (default: 7). Click <strong>Rebuild Now</strong>
+after moving or renaming files in djay Pro.</p>
 <h3 id="ignore-decks">Ignore Deck(s)<a class="headerlink" href="#ignore-decks" title="Permanent link">&para;</a></h3>
 <p>Check the deck numbers you want What's Now Playing to ignore. Tracks played on ignored decks
 are never reported. Useful for preview decks or sampler decks that should not trigger

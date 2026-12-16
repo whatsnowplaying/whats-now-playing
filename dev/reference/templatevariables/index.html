@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../output/textoutput/" class="md-nav__link">
         
   
@@ -2893,7 +2921,7 @@ depends on several factors:</p>
   feature is active; <code>artistlongbio</code> only when Artist Extras is configured;
   <code>acoustidid</code> only when AcoustID recognition is enabled</li>
 <li><strong>File format compatibility</strong>: some formats have limited tag support</li>
-<li><strong>Tag presence</strong>: fields like <code>originalyear</code>, <code>composer</code>, or <code>lyricist</code> are only
+<li><strong>Tag presence</strong>: fields like <code>composer</code> or <code>lyricist</code> are only
   set when the track's file or DJ software actually provides them</li>
 </ul>
 <p>Unpopulated variables are always set to an empty string rather than being undefined,
@@ -3015,6 +3043,10 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.</p>
 <td>Genre of the song</td>
 </tr>
 <tr>
+<td>genres</td>
+<td>List of genres (from MusicBrainz)</td>
+</tr>
+<tr>
 <td>has_video</td>
 <td><code>True</code> if the file contains video content, <code>False</code> for audio-only files</td>
 </tr>
@@ -3079,16 +3111,8 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.</p>
 <td>Current time in HH:MM:SS format (function call)</td>
 </tr>
 <tr>
-<td>originalyear</td>
-<td>Original release year of the song</td>
-</tr>
-<tr>
 <td>previoustrack</td>
 <td>See <a href="#previous-track-details">Previous Track Details</a> below</td>
-</tr>
-<tr>
-<td>publisher</td>
-<td>Publisher of the media</td>
 </tr>
 <tr>
 <td>requestdisplayname</td>
@@ -3133,10 +3157,6 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.</p>
 <tr>
 <td>twitchchannel</td>
 <td>Twitch channel name (if configured)</td>
-</tr>
-<tr>
-<td>year</td>
-<td>Release year of the media</td>
 </tr>
 </tbody>
 </table>

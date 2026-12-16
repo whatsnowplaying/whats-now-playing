@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../textoutput/" class="md-nav__link">
         
   
@@ -2938,7 +2966,7 @@ redemptions and chat. They may be run independently or run both at
 the same time.</p>
 <h2 id="twitch-chat-support">Twitch Chat Support<a class="headerlink" href="#twitch-chat-support" title="Permanent link">&para;</a></h2>
 <p>The chat bot can announce new tracks automatically and respond to viewer
-commands such as <code>!track</code>, <code>!artist</code>, and any custom commands you create.</p>
+commands such as <code>!track</code>, <code>!trackdetail</code>, and any custom commands you create.</p>
 <p>For example, in chat, if the user types:</p>
 <div class="highlight"><pre><span></span><code>!track
 </code></pre></div>
@@ -3050,9 +3078,9 @@ account or create and use another account.</p>
 <p><a href="../images/twitchbot_chat.png"><img alt="Twitch Chat Settings" src="../images/twitchbot_chat.png" /></a></p>
 <ol>
 <li>Open Settings from the <strong>What's Now Playing</strong> icon</li>
-<li>Select <strong>Twitch</strong> from the <strong>Streaming &amp; Chat</strong> section.</li>
-<li>Check Enable</li>
-<li>To have the bot announce new tracks in chat, select the template.</li>
+<li>Select <strong>Twitch</strong> from the <strong>Streaming &amp; Chat</strong> section, then the <strong>Chat</strong> tab.</li>
+<li>Check <strong>Enable Twitch Chat</strong></li>
+<li>To have the bot announce new tracks in chat, select the <strong>Track Announce</strong> template.</li>
 </ol>
 <p>By default, the bot will respond to user commands in the form of Twitch
 Replies. If you would prefer the bot just post a message, uncheck the
@@ -3077,10 +3105,10 @@ to apply your selection back to the announcement template setting.</p>
 <p><strong>What's Now Playing</strong> can automatically update your Twitch stream title on
 every track change using a Jinja2 template file.</p>
 <ol>
-<li>Check <strong>Update Stream Title</strong> in the Twitch settings</li>
+<li>Check <strong>Update stream title on track change</strong> on the Twitch <strong>Settings</strong> tab</li>
 <li>Click <strong>Template</strong> to select a <code>twitchbot_*.txt</code> template file, or use
    the default <code>twitchbot_streamtitle.txt</code> which renders as
-   <code>Artist - Title</code> (artist omitted when not available)</li>
+   <code>Currently playing: Artist - Title</code> (artist omitted when not available)</li>
 <li>Click <strong>Preview</strong> to open the template preview window and verify the
    output before going live</li>
 <li>Click <strong>Save</strong></li>

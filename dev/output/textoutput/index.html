@@ -13,7 +13,7 @@
         <link rel="canonical" href="http://whatsnowplaying.github.io/dev/output/textoutput/">
       
       
-        <link rel="prev" href="../obswebsocket/">
+        <link rel="prev" href="../setlist/">
       
       
         <link rel="next" href="../webserver/">
@@ -1236,6 +1236,34 @@
     
   
     OBS WebSocket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
   
 
     
@@ -2767,9 +2795,9 @@
 
 
 <h1 id="text-output">Text Output<a class="headerlink" href="#text-output" title="Permanent link">&para;</a></h1>
-<p><a href="../images/textoutput.png"><img alt="Account Settings for text files" src="../images/textoutput.png" /></a></p>
-<p>A simple output method that just writes a template to a file and writes
-the entire setlist on exit.</p>
+<p><a href="../images/textoutput.png"><img alt="Text File Output settings" src="../images/textoutput.png" /></a></p>
+<p>A simple output method that writes a template to a file. Its settings are under
+<strong>Output &amp; Display → Text File Output</strong>.</p>
 <ul>
 <li><strong>Text Template</strong> - The <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja2
   template</a> file
@@ -2780,13 +2808,10 @@ the entire setlist on exit.</p>
   of a new file.</li>
 <li><strong>Clear file on startup</strong> - Empty the file when <strong>What's Now Playing</strong>
   is launched.</li>
-<li><strong>Append new track</strong> - Keep adding new tracks to the file rather than
+<li><strong>Append new tracks</strong> - Keep adding new tracks to the file rather than
   replace the content.</li>
-<li><strong>Enable setlists</strong> - Setting this option will create a file in the
-  WhatsNowPlaying/setlists directory when <strong>What's Now Playing</strong> is shut down
-  of all of the tracks that were played as a GitHub-flavored markdown
-  table.</li>
 </ul>
+<p>To keep a file of every track played, use <a href="../setlist/">Real-time Setlist</a>.</p>
 <h2 id="template-preview">Template Preview<a class="headerlink" href="#template-preview" title="Permanent link">&para;</a></h2>
 <p>Click the <strong>Preview</strong> button next to the Text Template field to open a preview
 of the rendered output using sample metadata. Use the template dropdown to

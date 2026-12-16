@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../output/textoutput/" class="md-nav__link">
         
   
@@ -2881,12 +2909,12 @@ some templates depend on live data sources that cannot be simulated:</p>
 ./builder.sh<span class="w"> </span>windows<span class="w">   </span><span class="c1"># explicit Windows build</span>
 ./builder.sh<span class="w"> </span>linuxbin<span class="w">  </span><span class="c1"># Linux build via Docker (see below)</span>
 </code></pre></div>
-<p>The script handles the full build pipeline and produces a zip file containing
-the binary in the current directory.</p>
+<p>The script handles the full build pipeline. On macOS and Linux it produces a zip
+file containing the binary in the current directory; on Windows the binary is left
+in the <code>WhatsNowPlaying-&lt;version&gt;-Windows</code> directory and no zip is created.</p>
 <h3 id="linux-builds">Linux Builds<a class="headerlink" href="#linux-builds" title="Permanent link">&para;</a></h3>
-<p>Linux binaries are built inside a Docker container to ensure compatibility with
-older glibc versions (Debian Bullseye / glibc 2.31). This produces a binary that
-runs on Ubuntu 20.04 and later.</p>
+<p>Linux binaries are built inside an AlmaLinux 8 Docker container (glibc 2.28) to
+ensure compatibility with older glibc versions.</p>
 <p>Requirements:</p>
 <ul>
 <li>Docker installed and running</li>

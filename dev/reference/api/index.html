@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../output/textoutput/" class="md-nav__link">
         
   
@@ -2994,9 +3022,11 @@ access logs, proxy logs, and browser history.</p>
 <ul>
 <li><code>400</code>: Invalid JSON or query parameters</li>
 <li><code>403</code>: Missing or invalid secret key</li>
-<li><code>408</code>: Metadata processing timeout (30 seconds)</li>
+<li><code>426</code>: Client version is below the minimum the server accepts</li>
 <li><code>500</code>: Server error during processing</li>
 </ul>
+<p>If metadata processing takes longer than 30 seconds, the submitted metadata is stored
+without enrichment and the request still succeeds.</p>
 <h4 id="supported-fields">Supported Fields<a class="headerlink" href="#supported-fields" title="Permanent link">&para;</a></h4>
 <p>The API accepts any metadata fields that the Remote Output plugin sends, including:</p>
 <ul>
@@ -3011,7 +3041,7 @@ security-sensitive information are automatically removed.</p>
 <p>The API includes automatic validation and processing:</p>
 <ol>
 <li><strong>Field Length Limits</strong>: String fields are truncated to 1000 characters</li>
-<li><strong>Null Byte Stripping</strong>: Removes null bytes (<code>\x00</code>) from string values</li>
+<li><strong>Null Byte Stripping</strong>: Removes trailing null bytes (<code>\x00</code>) from string values</li>
 <li><strong>Security Filtering</strong>: Blocks system fields and binary data</li>
 <li><strong>Full Metadata Processing</strong>: Runs complete enrichment including MusicBrainz lookups, artist extras,
    and recognition services</li>
@@ -3027,7 +3057,9 @@ security-sensitive information are automatically removed.</p>
 </code></pre></div>
 <h3 id="get-v1imagesws">GET /v1/images/ws<a class="headerlink" href="#get-v1imagesws" title="Permanent link">&para;</a></h3>
 <p>WebSocket endpoint for real-time image updates (cover art slideshow functionality).</p>
-<p><strong>Authentication</strong>: None required</p>
+<p><strong>Authentication</strong>: When the webserver's Remote Input Secret is set, the <code>hello</code> message must
+include it as a <code>secret</code> field. A missing or wrong secret gets a <code>MISSING_SECRET</code> or
+<code>INVALID_SECRET</code> error and the connection is closed.</p>
 <p><strong>Protocol</strong>: WebSocket</p>
 <p>Connect to <code>ws://hostname:port/v1/images/ws</code> for continuous image update stream.</p>
 <h2 id="dj-software-integration">DJ Software Integration<a class="headerlink" href="#dj-software-integration" title="Permanent link">&para;</a></h2>
@@ -3041,7 +3073,6 @@ examples.</p>
 <li><code>400</code>: Bad request (invalid parameters)</li>
 <li><code>403</code>: Authentication failed</li>
 <li><code>404</code>: Endpoint not found</li>
-<li><code>408</code>: Request timeout</li>
 <li><code>500</code>: Internal server error</li>
 </ul>
 <p>Error responses include a JSON object with an <code>error</code> field describing the issue.</p>

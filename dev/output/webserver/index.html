@@ -1256,6 +1256,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../textoutput/" class="md-nav__link">
         
   
@@ -2877,15 +2905,15 @@ This feature is built into macOS, Windows 10+, and most Linux distributions.</p>
 </thead>
 <tbody>
 <tr>
-<td>Port</td>
+<td>TCP Port</td>
 <td>The HTTP server's TCP port. A firewall should protect this port for security reasons to limit which hosts will be permitted to connect. <strong>What's Now Playing</strong> does not limit what systems may connect to it.</td>
 </tr>
 <tr>
-<td>HTML Template</td>
+<td>index.html Template</td>
 <td>The <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja2 template</a> file to use when fetching <code>/</code>. See <a href="../../reference/templatevariables/">Templates</a> for more information.</td>
 </tr>
 <tr>
-<td>Once</td>
+<td>Send Refresh</td>
 <td>Only serve <code>/</code> once per title, then return an empty refresh page until the next song change. This setting is handy for providing a simple way to do fade-in and fade-out using simple HTML.</td>
 </tr>
 </tbody>
@@ -2894,7 +2922,7 @@ This feature is built into macOS, Windows 10+, and most Linux distributions.</p>
 <p>Click the <strong>Preview</strong> button in the Web Server settings to open a live preview
 of any template using sample metadata, with no live track required. Use the
 template dropdown in the preview window to browse templates, then click
-<strong>Use This Template</strong> to apply your selection to the HTML Template setting.</p>
+<strong>Use This Template</strong> to apply your selection to the index.html Template setting.</p>
 <h2 id="obs-browser-source">OBS Browser Source<a class="headerlink" href="#obs-browser-source" title="Permanent link">&para;</a></h2>
 <p>To display track information as an overlay in OBS Studio, add a Browser Source and point it at
 the webserver:</p>
@@ -2921,7 +2949,7 @@ the webserver:</p>
 </tr>
 <tr>
 <td><code>/index.txt</code></td>
-<td>Same output as the text output in the General settings.</td>
+<td>Renders the Text Template from <strong>Output &amp; Display → Text File Output</strong>.</td>
 </tr>
 <tr>
 <td><code>/cover.png</code></td>

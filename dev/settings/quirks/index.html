@@ -1254,6 +1254,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../output/textoutput/" class="md-nav__link">
         
   
@@ -2797,6 +2825,9 @@ file has changed. Selecting the `poll` option will force the
 application to perform a manual file system check. The drawbacks to this
 method are that more CPU and disk IO is performed and being on delay to
 get updates. However, the software will not miss events.</p>
+<p>When <code>Poll</code> is selected, <strong>Polling Interval (seconds)</strong> sets how often
+the check runs. It accepts 0.1 to 60 seconds; any other value is reset to
+the default of 5.0 when saved.</p>
 <blockquote>
 <p>NOTE: Changing this value REQUIRES a restart of the <strong>What's Now
 Playing</strong> software.</p>
@@ -2807,6 +2838,8 @@ or when your music files are stored on a network drive. The DJ software reports 
 based on how it sees the drive, but <strong>What's Now Playing</strong> may see that same drive mounted
 at a different path. Setting these values tells <strong>What's Now Playing</strong> how to translate the
 DJ software's paths into ones it can actually access.</p>
+<p>Substitution is off by default. Check <strong>Enable Substitution</strong> to turn it on;
+the settings below have no effect until it is checked.</p>
 <p>For example:</p>
 <blockquote>
 <ul>

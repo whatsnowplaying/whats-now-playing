@@ -1266,6 +1266,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../output/setlist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time Setlist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../output/textoutput/" class="md-nav__link">
         
   
@@ -2803,9 +2831,10 @@
 <li><strong>Import Configuration</strong> - Restores settings from a previously
     exported JSON file. This will overwrite your current settings.
     Cache and runtime settings are automatically excluded and rebuilt.
-    File paths that do not exist on the current machine are skipped
-    automatically; a <code>_import_warnings.txt</code> file is generated next to the
-    imported file listing any paths that need to be reconfigured manually.</li>
+    File paths whose folder does not exist on the current machine are skipped
+    automatically; a warnings file named after the imported file (for
+    example <code>settings_import_warnings.txt</code> for <code>settings.json</code>) is generated
+    next to it, listing any paths that need to be reconfigured manually.</li>
 <li><strong>Portability</strong>: The exporting machine's home directory is recorded in
     the file so paths are automatically remapped when importing on a different
     machine or operating system.</li>
