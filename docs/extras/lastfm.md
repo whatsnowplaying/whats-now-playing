@@ -81,5 +81,5 @@ enabled.
 
 ### Biography in wrong language
 
-* Verify the **Language ISO Code** is a valid two-letter ISO 639-1 code (e.g. `de` not `DE`)
+* Verify the **Language ISO Code** is a valid two-letter ISO 639-1 code (e.g. `de`)
 * Enable **Fallback to EN** if the artist may not have a biography in your preferred language

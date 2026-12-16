@@ -10,7 +10,7 @@ AcoustID uses audio fingerprinting to identify tracks and returns basic MusicBra
 - Track title, artist, and album information
 - MusicBrainz IDs for recordings, artists, and releases
 
-For additional enhanced metadata like artist biography and website links, MusicBrainz must also be enabled
+For additional enhanced metadata like website links and cover art, MusicBrainz must also be enabled
 for local lookups.
 
 ## Requirements
@@ -39,5 +39,5 @@ for local lookups.
 **What's Now Playing** will now use AcoustID to identify untagged tracks and provide basic metadata that
 was not available from your DJ software or file tags.
 
-> **Tip**: Enable MusicBrainz as well to get enhanced metadata including artist biographies, website
-> links, and additional track details beyond what AcoustID provides.
+> **Tip**: Enable MusicBrainz as well to get enhanced metadata including website links, cover art,
+> and additional track details beyond what AcoustID provides.

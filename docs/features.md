@@ -48,10 +48,11 @@ updates required.
   artist search
 * **[Denon DJ](input/denon.md)** (StagelinQ protocol) — direct network connection to supported
   hardware, including multi-player setups (e.g. two SC6000s), with or without a Denon mixer
-* **[djay Pro](input/djaypro.md)** — track detection and metadata
+* **[djay Pro](input/djaypro.md)** — track detection and metadata, artist search
 * **[DJUCED](input/djuced.md)** — database integration, smart playlists, artist search
 * **[JRiver Media Center](input/jriver.md)** — via network API
-* **[MIXXX](input/mixxx.md)** — via MPRIS2 (Linux) or Windows Media API (Windows)
+* **[MIXXX](input/mixxx.md)** — via Icecast for standard builds, or MPRIS2 on Linux builds that
+  support it
 
 ### Protocol-Based Sources
 
@@ -171,12 +172,11 @@ variable and exportable.
 * Automatic track announcements when tracks change
 * 36 bundled announcement and response templates for Twitch, Kick, and text output
 * Configurable announcement templates with full Jinja2 support
-* Chat commands for viewers: `!track`, `!artist`, `!album`, and more
+* Chat commands for viewers: `!track`, `!trackdetail`, `!previoustrack`, and more
 * Contextual help via `!track help`
 * Channel point redemption support
 * Automatic stream title updates on each track change using a Jinja2 template
 * Per-command permission controls (broadcaster, moderator, subscriber, VIP)
-* Cooldown timers per command and per user
 
 ### [Kick Bot](output/kickbot.md)
 
@@ -212,7 +212,8 @@ Viewers can request tracks directly from Twitch chat:
 * `!hasartist` command to check if an artist is in the library
 * Supports searching the full library or specific crates/playlists
 * Channel point redemption support
-* Moderation queue with approve/reject controls
+* Requests window to review the queue, delete requests, and **Respin** roulette requests
+  to pick a new track
 * Animated GIF/meme responses via Klipy
 
 ## Metadata Processing

@@ -24,8 +24,8 @@ generates a complete, ready-to-import OBS scene collection in one click, with no
 manual source configuration or coding required.
 
 Includes built-in **[Twitch](output/twitchbot.md), [Kick](output/kickbot.md), and
-[Discord](output/discord.md) bots** for automatic track announcements and chat
-commands. Fetches **[album art and artist images](extras/index.md)** from
+[Discord](output/discord.md) bots** for automatic track announcements, plus
+Twitch chat commands. Fetches **[album art and artist images](extras/index.md)** from
 [Discogs](extras/discogs.md), [TheAudioDB](extras/theaudiodb.md),
 [Last.fm](extras/lastfm.md), [FanArt.TV](extras/fanarttv.md), and
 [Wikimedia](extras/wikimedia.md) (some need an API key).

@@ -118,6 +118,7 @@ nav:
       - Charts: output/charts.md
       - Export for OBS: output/obs-export.md
       - OBS WebSocket: output/obswebsocket.md
+      - Real-time Setlist: output/setlist.md
       - Text Output: output/textoutput.md
       - Web Server: output/webserver.md
   - Streaming & Chat:

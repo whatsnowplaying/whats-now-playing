@@ -31,33 +31,33 @@ The Guess Game adds two chat command templates (`twitchbot_guess.txt` and `twitc
 that are **disabled by default**. You must enable them in the Twitch Bot settings:
 
 1. Open Settings from the **What's Now Playing** menu/tray icon
-2. Select **Twitch Bot** from the **Streaming & Chat** section
+2. Select **Twitch** from the **Streaming & Chat** section, then the **Chat** tab
 3. Find the `guess` and `mypoints` entries in the permissions list and check the appropriate
-   permission levels (e.g. Everyone)
+   permission levels (e.g. Anyone)
 4. Click Save
 
 See [TwitchBot → Setting Permissions](twitchbot.md#setting-permissions) for details.
 
 ### Enabling the Guess Game
 
-> NOTE: The **Enable Guess Game** menu item is only available when Twitch Bot
+> NOTE: The **Guess Game** menu item is only available when Twitch Bot
 > is fully configured (access token and channel set). If it appears grayed out,
 > complete the [TwitchBot setup](twitchbot.md) and save settings first.
 
 **macOS:**
 
 1. Click the **What's Now Playing** menu bar icon
-2. Check **Enable Guess Game**
+2. Check **Guess Game**
 
 **Windows:**
 
 1. Right-click the **What's Now Playing** system tray icon
-2. Check **Enable Guess Game**
+2. Check **Guess Game**
 
 **Linux:**
 
 1. Click the **What's Now Playing** system tray icon
-2. Check **Enable Guess Game**
+2. Check **Guess Game**
 
 ### Configuration
 
@@ -92,13 +92,20 @@ See [TwitchBot → Setting Permissions](twitchbot.md#setting-permissions) for de
 
 | Setting | Description | Default |
 | ------- | ----------- | ------- |
-| Common Letter Points | Points for guessing common letters (e, a, o, etc.) | `1` |
-| Uncommon Letter Points | Points for guessing uncommon letters (d, h, etc.) | `2` |
-| Rare Letter Points | Points for guessing rare letters (x, z, q, etc.) | `3` |
+| Common Letter Points | Points for guessing common letters (e, a, i, o, etc.) | `1` |
+| Uncommon Letter Points | Points for guessing uncommon letters (d, h, l, etc.) | `2` |
+| Rare Letter Points | Points for guessing rare letters (q, x, z, j) | `3` |
 | Correct Word Points | Points for guessing a correct word in track/artist | `10` |
-| Wrong Word Points | Penalty for guessing an incorrect word | `-1` |
+| Wrong Word Penalty | Penalty for guessing an incorrect word | `-1` |
 | Complete Solve Points | Bonus for completely solving track or artist | `100` |
 | First Solver Bonus | Additional bonus for being first to solve (on difficult tracks) | `50` |
+
+**Leaderboard Management:**
+
+* **Clear All Leaderboards** button: Permanently deletes all user scores (session and all-time)
+* **Remove User from All-Time Leaderboard**: Enter a Twitch username and click **Remove from All-Time**
+* **Excluded from scoring**: Comma-separated usernames who can still guess but earn no further points;
+  their existing scores stay on the leaderboards until removed or cleared
 
 **Advanced Options:**
 
@@ -106,12 +113,8 @@ See [TwitchBot → Setting Permissions](twitchbot.md#setting-permissions) for de
 | ------- | ----------- | ------- |
 | Auto Reveal Common Words | Automatically reveal very common words (the, and, of, etc.) | Disabled |
 | Time Bonus Enabled | Award bonus points for solving quickly | Disabled |
-| Send to Server | Enable online game board at whatsnowplaying.com (requires Charts API key) | Enabled |
+| Send game state to charts server (for live display on profile) | Enable online game board at whatsnowplaying.com (requires Charts API key) | Enabled |
 | Grace Period | Seconds after game ends to still accept guesses (accounts for Twitch stream delay) | 5 |
-
-**Leaderboard Management:**
-
-* **Clear All Leaderboards** button: Permanently deletes all user scores (session and all-time)
 
 ## OBS Integration
 
@@ -200,9 +203,9 @@ still active on their screen.
 
 Points are awarded based on guess type and letter frequency:
 
-* **Common letters** (e, a, o, i, n, t, s, r, h, l): 1 point each
-* **Uncommon letters** (d, c, u, m, p, f, g, w, y, b): 2 points each
-* **Rare letters** (v, k, x, j, q, z): 3 points each
+* **Common letters** (e, a, i, o, t, u, s, n, r): 1 point each
+* **Uncommon letters** (all other letters, e.g. d, h, l, c, m): 2 points each
+* **Rare letters** (q, x, z, j): 3 points each
 * **Correct words**: 10 points
 * **Wrong words**: -1 point (penalty)
 * **Complete solve**: 100 point bonus
@@ -210,7 +213,8 @@ Points are awarded based on guess type and letter frequency:
 
 ## Online Game Board
 
-If you have a **Charts API key** configured and have enabled **Send to Server** in the Guess Game settings,
+If you have a **Charts API key** configured and have enabled
+**Send game state to charts server (for live display on profile)** in the Guess Game settings,
 an online copy of your game board is available at:
 
 ```text
@@ -235,7 +239,8 @@ This web-based display shows:
 
 1. **Charts Account**: Sign up at <https://whatsnowplaying.com> and obtain an API key
 2. **Configure API Key**: Add your Charts API key in Output & Display → Charts
-3. **Enable Sync**: Ensure "Send to Server" is enabled in Streaming & Chat → Guessgame
+3. **Enable Sync**: Ensure "Send game state to charts server (for live display on profile)" is enabled in
+   Streaming & Chat → Guessgame
 
 ### Difficulty Calculation
 
@@ -350,7 +355,7 @@ Artist: {{ masked_artist }}
 
 ### Chat Commands Not Working
 
-* **Enable the commands**: In Settings → Twitch Bot, the `guess` and `mypoints` commands must be
+* **Enable the commands**: In Settings → Twitch → Chat, the `guess` and `mypoints` commands must be
   explicitly enabled (they are disabled by default)
 * Check that template files exist: `twitchbot_guess.txt` and `twitchbot_mypoints.txt`
 * Verify bot has proper OAuth authentication

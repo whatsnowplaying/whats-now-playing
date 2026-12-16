@@ -23,8 +23,8 @@ data available.
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select Core Settings->Source from the left-hand column
-3. Select Serato from the list of available input sources
-4. Select Input Sources->Serato from the left-hand column
+3. Select Serato (Legacy) from the list of available input sources
+4. Select Input Sources->Serato (Legacy) from the left-hand column
 5. From there, you have two tabs.
 
 ### Connection Tab
@@ -34,7 +34,7 @@ data available.
 [![Local Mode Settings](images/serato3-connection-local.png)](images/serato3-connection-local.png)
 
 When Local Mode is active, the **What's Now Playing** app runs on the
-same machine as Serato. Configure the Serato Library Path to Serato's
+same machine as Serato. Set **Serato Directory** to Serato's
 directory, usually `Music/_Serato_`. This method is the recommended
 installation as much more information is available and significantly
 improves **What's Now Playing**'s correctness.
@@ -68,9 +68,11 @@ used when **What's Now Playing**'s web server mode also cannot be used.
    open. So you can close it once you ensure that the playlist has been
    made public.
 
-2. Start the **What's Now Playing** app. The app can be controlled and
-   configured by accessing the menu from the icon in the Windows system
-   tray or Mac menu bar.
+2. Copy the Live Playlist URL from your web browser.
+
+3. In **What's Now Playing**, select **Remote** on the Connection tab, paste
+   the URL into the **URL** field, and set the **Polling Interval** (in
+   seconds, default 10). Click Save.
 
 Be aware that as of this writing (2021-03-05), the only information
 available via Live Playlists is the artist and the title due to

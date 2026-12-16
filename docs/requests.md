@@ -3,18 +3,22 @@
 **What's Now Playing** has the ability to help manage requests that come
 from Twitch users.
 
-There are four types of requests: generic, twofers, roulette, and Gifwords:
+There are five types of requests: generic, twofers, roulette, ArtistQuery, and Gifwords:
 
 - Generic requests are just that, user may request any track by
   specifying the artist and title.
 - Twofers are requests where the artist is the currently playing artist
-  and (optionally) a particular track may be selected.
+  and (optionally) a particular track may be selected. Twofers only work
+  as Twitch Channel Point Redemptions, not as chat commands.
 - Roulette requests will pick a random song from the specified
   playlist/crate as the request.
+- ArtistQuery requests (such as `!hasartist`) answer in chat whether an
+  artist is in the DJ's library. They are not added to the Requests queue
+  and only work as chat commands, not as redemptions.
 - Gifwords requests allow users to submit keywords and **What's Now Playing**
   will fetch a related GIF image to display.
 
-[![Request Window](images/requests_generic.png)](images/requests_generic.png)
+[![Requests Integration settings](images/requests_generic.png)](images/requests_generic.png)
 
 If **What's Now Playing** detects the song has been played, it will be
 removed from the Requests queue.
@@ -32,10 +36,10 @@ To enable Twitch chat to be used for requests:
 For non-roulette requests, artist and title information should be
 entered on the chat line. For example:
 
-    ```
-    modernmeerkat: !request Blur - "Parklife"
-    modernmeerkatbot: Thanks @modernmeerkat! Your special request of "Parklife" by Blur has been noted!
-    ```
+```text
+modernmeerkat: !request Blur - "Parklife"
+modernmeerkatbot: Thanks @modernmeerkat! Your special request of "Parklife" by Blur has been noted!
+```
 
 ## Supported Request Formats
 
@@ -68,7 +72,8 @@ someone else:
 - artist - "title" for @username
 - "title" by artist for @username
 
-(Note that the username is not currently saved or processed in any way.)
+The username is saved with the request, shown in the `requestedfor` column
+of the Requests window, and available to templates as `requestedfor`.
 
 For Generic requests, if text doesn't match any of the formats above,
 the entire input is treated as an artist name. For example:
@@ -87,7 +92,7 @@ To enable Twitch redemptions to be used for requests:
 1. Configure and enable Twitch support with Client and Secret IDs.
 
 2. Create a reward in the Twitch UI. Keep track of the
-   _exact_ text used in the reward description.
+   _exact_ text used in the reward title.
 
 3. If the channel redemption is not a roulette request, then the reward
    should take user input to provide the artist and title information.
@@ -105,19 +110,19 @@ To enable Twitch redemptions to be used for requests:
 [![Request Settings](images/requests_settings.png)](images/requests_settings.png)
 
 1. Under Streaming & Chat, select Requests.
-2. Enable Requests support
-3. Enable one or both of Twitch Channel Redemption Requests and Twitch
-   Chat Requests depending upon your needs.
-4. Add Entry
+2. On the **Settings** tab, enable Requests support
+3. On the **Integration** tab, enable one or both of Twitch Channel Point
+   Redemption Requests and Twitch Chat Requests depending upon your needs.
+4. On the **Commands** tab, click Add Entry
 5. Change the Chat Command to the Twitch Chat command in order to
    enable this Request via chat.
-6. Put in the exact Twitch reward text in the Redemption Text field to
+6. Put in the exact Twitch reward title in the Redemption Text field to
    enable this Request via channel points.
 7. Select the mode as appropriate. By default, Generic will be used.
 8. Fill in a displayname. This name will be shown to users when
    referencing requests of this type.
-9. For roulette requests, enter in the playlist or crate name. See
-   below for more information.
+9. For roulette requests, enter the playlist or crate name in the
+   Playlist File column. See below for more information.
 
 ## Roulette Playlists
 
@@ -125,8 +130,12 @@ In order for Roulette requests to work, **What's Now Playing** needs to
 have a list of tracks to use. The name here should match the name that
 your DJ software also uses:
 
-Serato: The name of the crate or smart crate. Virtual DJ: playlist name
-Traktor: playlist name
+- Serato (Legacy): The name of the crate or smart crate
+- VirtualDJ: playlist name
+- Traktor: playlist name
+- DJUCED: playlist or smart playlist name
+
+Roulette is not supported by the Serato 4+ source or by other input sources.
 
 > NOTE: See the section on your particular DJ software for known
 > caveats/issues.
@@ -149,7 +158,7 @@ it will still offer up a duplicate artist.
 
 > NOTE: There is no notification to users that Respin has been selected.
 >
-> NOTE: For Traktor and Virtual DJ, Roulette requests require local
+> NOTE: For Traktor and VirtualDJ, Roulette requests require local
 > files.
 
 ## Gifwords Requests
@@ -168,8 +177,9 @@ To enable Gifwords requests, you need a Klipy API key:
 1. Obtain an API key from Klipy (see link above)
 2. Open Settings from the **What's Now Playing** icon
 3. Select **Requests** from the **Streaming & Chat** section
-4. Paste your API key into the "Klipy API Key" field
-5. Configure a request entry (chat command or channel redemption) with Gifwords mode
+4. On the **Settings** tab, paste your API key into the "Klipy API Key" field
+5. On the **Commands** tab, configure a request entry (chat command or channel
+   redemption) with GifWords mode
 6. Users submit keywords via the configured command or redemption
 7. The GIF is fetched and stored in the requests queue
 

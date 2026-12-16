@@ -62,9 +62,9 @@ If an upgrade fails or settings are lost, you can restore from a configuration b
    * Open Core Settings → General → **Export Configuration**
    * Save the JSON file to a secure location
 2. **Import if needed** (only if settings are lost):
-   * Open Core Settings → General → **Import Configuration**
+   * Open Core Settings → General → **Import Configuration** and confirm the overwrite
    * Select your exported JSON file
-   * Save and restart the application
+   * The application closes once the import is done; start it again
 
 > [!WARNING]
 > Only import configurations when necessary. Normal upgrades preserve

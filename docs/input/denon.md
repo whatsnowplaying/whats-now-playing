@@ -26,7 +26,7 @@ information to the connected players automatically, and **What's Now Playing** r
 ## Setup
 
 1. **Discovery Timeout** - How long to wait for devices (default: 5 seconds)
-2. **Deck Skip** - Check decks to ignore during track detection
+2. **Ignore Deck(s)** - Check decks to ignore during track detection
 3. Click Save
 
 ## Multiple Players
@@ -44,9 +44,9 @@ With more than one player, deck numbers are assigned by the player number set on
 | 2      | A     | 3           |
 | 2      | B     | 4           |
 
-A single all-in-one keeps its usual deck 1-4 numbering. The **Deck Skip** checkboxes refer to
+A single all-in-one keeps its usual deck 1-4 numbering. The **Ignore Deck(s)** checkboxes refer to
 these numbers, so with two players, "Deck 3" means player 2's layer A. If a player leaves the
-network, the remaining decks are renumbered, so double-check deck skip settings if you change
+network, the remaining decks are renumbered, so double-check Ignore Deck(s) settings if you change
 your setup mid-show.
 
 > NOTE: Give each unit a **distinct player number**. If two players are both left at the
@@ -74,7 +74,7 @@ hearing based on fader positions, crossfader state, and play status.
 
 ### Wrong Track Detected
 
-- Check deck skip settings
+- Check Ignore Deck(s) settings
 - Verify fader positions (very low faders are ignored)
 - Try switching between "newest" and "oldest" mix modes
 - With an analog or third-party mixer, fader positions are unavailable: stop or pause decks

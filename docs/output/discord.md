@@ -118,7 +118,9 @@ Bot Mode can post a track announcement to a Discord text channel each time a new
 4. To include cover art with each post, check **Attach cover image to channel posts** and
    set the **Max size (px)** for the image. The default is 200 px, which keeps file sizes
    small. The maximum is 500 px.
-5. Click **Save**
+5. Optionally check **Strip extra blank lines from channel posts** to collapse runs of
+   empty lines left by the template into a single empty line
+6. Click **Save**
 
 The bot must have **Send Messages** and **Attach Files** permissions in the target channel.
 

@@ -7,8 +7,8 @@ MusicBrainz is an open music encyclopedia that collects music metadata and makes
 
 MusicBrainz provides enhanced metadata beyond basic track identification:
 
-- Artist biographies and detailed information
-- Website links (official sites, social media, streaming platforms)
+- MusicBrainz IDs for the recording, artist, and release
+- Artist website links (official homepage, Bandcamp, Discogs, Last.fm, MusicBrainz)
 - Additional album and release information
 - Relationships between artists, albums, and tracks
 - Album cover art via the [Cover Art Archive](https://coverartarchive.org/)
