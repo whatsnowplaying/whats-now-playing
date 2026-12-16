@@ -4,15 +4,16 @@
 
 See the page on [Accuracy](accuracy.md)
 
-## Change the Twitch command from `!track` to `!song`?
+## Add a Twitch `!song` command alongside `!track`?
 
-The Twitch commands are all read directly from files. So copying one
-file to another is an easy way to add commands:
+The Twitch commands are all read directly from template files:
 
-1. Copy the `Documents/WhatsNowPlaying/templates/twitchbot_track.txt`
-   file to `twitchbot_song.txt`
-2. Restart **What's Now Playing**
-3. Go into Streaming & Chat → Twitch, open the Chat tab, and set the permissions as required.
+1. In Streaming & Chat → Twitch, open the Chat tab and click the announce **Template**
+   button. Pick `twitch/track.txt` and click **Customize a Copy**.
+2. Rename the copy, `Documents/WhatsNowPlaying/templates/twitch/track.txt`, to `song.txt`.
+   See [Adding New Commands](../output/twitchbot.md#adding-new-commands)
+3. Restart **What's Now Playing**
+4. Go into Streaming & Chat → Twitch, open the Chat tab, and set the permissions as required.
 
 ## Change the time Twitch announcements happen?
 
@@ -50,9 +51,9 @@ page.
 
 ## Back up my settings or transfer them to a new machine?
 
-1. On the source machine, open Core Settings → General
+1. On the source machine, open Core Settings → Updates & Backup
 2. Click **Export Configuration** and save the JSON file somewhere safe
-3. On the destination machine, open Core Settings → General
+3. On the destination machine, open Core Settings → Updates & Backup
 4. Click **Import Configuration** and select the JSON file
 5. **What's Now Playing** closes after a successful import; start it again
 
@@ -101,7 +102,7 @@ on every track change, which can add several seconds of delay. To disable them:
 
 1. To turn them all off, open Artist Data → Artist Extras and uncheck **Enabled**
 2. To turn off individual services, open each one under Artist Data (Discogs,
-   FanartTV, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox
+   fanart.tv, Last.fm, TheAudioDB, Wikimedia) and uncheck its enable checkbox
 3. Save
 
 If you only use artist extras for specific outputs (e.g. a biography in Twitch chat

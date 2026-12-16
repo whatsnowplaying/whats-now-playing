@@ -28,8 +28,8 @@ removed from the Requests queue.
 To enable Twitch chat to be used for requests:
 
 1. Configure and enable Twitch Chat support.
-2. Create a command that will be used for requests. There is an example
-    template file called 'twitchbot_request.txt' as an example.
+2. Create a command that will be used for requests. The built-in
+    `twitch/request.txt` template is an example.
 3. Assign that command to the appropriate entry in the Requests
     settings in **What's Now Playing**. See later on below.
 
@@ -89,7 +89,8 @@ blank.
 
 To enable Twitch redemptions to be used for requests:
 
-1. Configure and enable Twitch support with Client and Secret IDs.
+1. Configure and enable Twitch support. See [TwitchBot](output/twitchbot.md); a Client ID
+   and Secret are optional.
 
 2. Create a reward in the Twitch UI. Keep track of the
    _exact_ text used in the reward title.

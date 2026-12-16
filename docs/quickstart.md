@@ -65,8 +65,8 @@ browser sources pre-configured, with no manual URL copying or source sizing requ
 5. Relaunch OBS Studio. The new **WhatsNowPlaying** scene collection (named with the
    export date) will appear under **Scene Collection** in the menu bar
 
-WNP ships with 42 browser overlay templates (including 7 WebGL animated effects) and
-36 text templates for Twitch, Kick, and plain text output, all ready to use without
+WNP ships with 43 browser overlay templates (including 6 WebGL/canvas animated effects and
+13 WebGL dynamic backgrounds) and 36 text templates for Twitch, Kick, and plain text output, all ready to use without
 any editing. The exported collection contains pre-built scenes for your overlays and
 the Guess Game (including WebGL-enhanced versions). Copy the individual browser sources
 into your own scenes as needed.

@@ -195,8 +195,7 @@ To get the title of the track played 2 tracks ago:
 ```
 
 For a more complex example, see the
-`twitchbot_previoustrack.txt` file in the
-templates directory.
+built-in `twitch/previoustrack.txt` template.
 
 ## Time Functions
 

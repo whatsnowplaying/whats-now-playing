@@ -38,23 +38,24 @@ corporation dedicated to keeping MusicBrainz free and open source.
 
 1. Open Settings from the **What's Now Playing** icon
 2. Select Recognition->MusicBrainz from the left-hand column
-3. Check "Enable MusicBrainz metadata lookups"
-4. Enter your email address (required for API access)
-5. Check "Fetch cover art from Cover Art Archive" to enable album cover art (on by default)
-6. Select which types of artist website links MusicBrainz should add. Its Wikidata link is
+3. Check "Enable MusicBrainz metadata lookup" (on by default)
+4. Enter your email address (recommended)
+5. "Strict album matching" (on by default) rejects an artist/title match whose title
+   differs from the track's when the track has an album tag
+6. Check "Fetch cover art from Cover Art Archive" to enable album cover art (on by default)
+7. Select which types of artist website links MusicBrainz should add. Its Wikidata link is
    always added, since Wikimedia needs it
-7. Click Save
+8. Click Save
 
 ## Fallback Mode
 
-The "Use MusicBrainz when all else fails" option attempts to find metadata based primarily on existing
-artist and title information. Accuracy is not guaranteed, but it can provide enough information for
-[Artist Extras](../extras/index.md) to work without requiring AcoustID.
+The "Use MusicBrainz when all else fails" option makes one more artist and title lookup for tracks
+that still have no MusicBrainz IDs or ISRC after the other lookups. Accuracy is not guaranteed.
 
 ## Best Practices
 
-- Always provide an email address for API access
+- Provide an email address; it helps MusicBrainz track usage
 - Select the website types MusicBrainz should add; only Discogs is on by default, and its link
   is also added whenever the Discogs plugin is enabled. Other providers, such as Wikimedia, add
   their own links regardless of these boxes
-- Other Artist Extras services use Musicbrainz identification as a requirement
+- fanart.tv requires MusicBrainz artist IDs, and Last.fm and TheAudioDB match more accurately with them

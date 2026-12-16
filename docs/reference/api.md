@@ -149,8 +149,9 @@ Health check endpoint. Returns the application status and version number.
 
 WebSocket endpoint for real-time image updates (cover art slideshow functionality).
 
-**Authentication**: When the webserver's Remote Input Secret is set, the `hello` message must
-include it as a `secret` field. A missing or wrong secret gets a `MISSING_SECRET` or
+**Authentication**: When the webserver's Remote Input Secret is set, the client must present it,
+either in the `X-WNP-Client-Auth` header on the WebSocket handshake or as a `secret` field in the
+`hello` message. A missing or wrong secret gets a `MISSING_SECRET` or
 `INVALID_SECRET` error and the connection is closed.
 
 **Protocol**: WebSocket

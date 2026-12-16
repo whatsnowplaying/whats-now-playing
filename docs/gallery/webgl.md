@@ -45,7 +45,7 @@ A cyberpunk-style panel with a teal scanline shader, periodic sweep glow, and ho
 slice displacement on each track change. Artist and title scramble in character-by-character with
 a random noise reveal effect.
 
-## ws-webgl-particles
+## ws-canvas-particles
 
 **Dimensions:** 800 × 150
 

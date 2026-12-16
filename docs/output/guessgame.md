@@ -27,8 +27,8 @@ Before enabling the Guess Game, you must have:
 
 ### Enable the Chat Commands
 
-The Guess Game adds two chat command templates (`twitchbot_guess.txt` and `twitchbot_mypoints.txt`)
-that are **disabled by default**. You must enable them in the Twitch Bot settings:
+The Guess Game adds two chat command templates (`twitch/guess.txt` and `twitch/mypoints.txt`)
+that are **disabled by default**. You must enable them in the Twitch Chat settings:
 
 1. Open Settings from the **What's Now Playing** menu/tray icon
 2. Select **Twitch** from the **Streaming & Chat** section, then the **Chat** tab
@@ -84,7 +84,7 @@ See [TwitchBot → Setting Permissions](twitchbot.md#setting-permissions) for de
 * **Either**: Exact match of track OR artist wins the entire game
 * **Both Required**: Players must guess both track AND artist together to win
 
-#### Advanced Tab
+#### Scoring Tab
 
 [![Guess Game Advanced Settings](images/guessgame_advanced.png)](images/guessgame_advanced.png)
 
@@ -106,6 +106,8 @@ See [TwitchBot → Setting Permissions](twitchbot.md#setting-permissions) for de
 * **Remove User from All-Time Leaderboard**: Enter a Twitch username and click **Remove from All-Time**
 * **Excluded from scoring**: Comma-separated usernames who can still guess but earn no further points;
   their existing scores stay on the leaderboards until removed or cleared
+
+#### Advanced Tab
 
 **Advanced Options:**
 
@@ -256,9 +258,9 @@ The Guess Game uses Jinja2 templates for chat responses and OBS display:
 
 ### Chat Templates
 
-**twitchbot_guess.txt**: Response when a viewer makes a guess
+**twitch/guess.txt**: Response when a viewer makes a guess
 
-```jinja { title="twitchbot_guess.txt" data-download="blob" }
+```jinja { title="guess.txt" data-download="blob" }
 {% raw %}
 {% if guess_error -%}
 {{ guess_error }}
@@ -280,9 +282,9 @@ The Guess Game uses Jinja2 templates for chat responses and OBS display:
 {% endraw %}
 ```
 
-**twitchbot_mypoints.txt**: Response when a viewer checks their stats
+**twitch/mypoints.txt**: Response when a viewer checks their stats
 
-```jinja { title="twitchbot_mypoints.txt" data-download="blob" }
+```jinja { title="mypoints.txt" data-download="blob" }
 {% raw %}
 {% if stats_none -%}
 @{{ stats_user }} You haven't played yet! Type !guess to start playing.
@@ -294,9 +296,9 @@ The Guess Game uses Jinja2 templates for chat responses and OBS display:
 {% endraw %}
 ```
 
-**twitchbot_gamestart.txt**: Automatic announcement when a new game starts
+**twitch/gamestart.txt**: Automatic announcement when a new game starts
 
-```jinja { title="twitchbot_gamestart.txt" data-download="blob" }
+```jinja { title="gamestart.txt" data-download="blob" }
 {% raw %}
 🎮 New guessing game! Type !{{ guess_command }} <letter or word> to play | Track: {{ masked_track }} |
 Artist: {{ masked_artist }}
@@ -305,7 +307,7 @@ Artist: {{ masked_artist }}
 
 ### Template Variables
 
-#### twitchbot_guess.txt variables
+#### twitch/guess.txt variables
 
 | Variable | Description |
 | -------- | ----------- |
@@ -323,7 +325,7 @@ Artist: {{ masked_artist }}
 | `guess_already_solved` | Boolean: true if this part of the game is already solved |
 | `guess_error` | Error message string (e.g. no active game); only set on errors |
 
-#### twitchbot_mypoints.txt variables
+#### twitch/mypoints.txt variables
 
 | Variable | Description |
 | -------- | ----------- |
@@ -336,7 +338,7 @@ Artist: {{ masked_artist }}
 | `stats_all_time_solves` | User's all-time solve count |
 | `stats_all_time_guesses` | User's all-time guess count |
 
-#### twitchbot_gamestart.txt variables
+#### twitch/gamestart.txt variables
 
 | Variable | Description |
 | -------- | ----------- |
@@ -357,7 +359,7 @@ Artist: {{ masked_artist }}
 
 * **Enable the commands**: In Settings → Twitch → Chat, the `guess` and `mypoints` commands must be
   explicitly enabled (they are disabled by default)
-* Check that template files exist: `twitchbot_guess.txt` and `twitchbot_mypoints.txt`
+* Check that template files exist: `twitch/guess.txt` and `twitch/mypoints.txt`
 * Verify bot has proper OAuth authentication
 
 ### OBS Display Not Updating
@@ -426,7 +428,7 @@ Artist: {{ masked_artist }}
 * **Themed streams**: "Guess the 90s house track" nights with appropriate difficulty settings
 * **Team competitions**: Track scores manually for "regulars vs newcomers" friendly rivalries
 * **Streak tracking**: Manually recognize players who solve multiple games in a row
-* **Custom announcements**: Edit `twitchbot_gamestart.txt` to match your stream's personality
+* **Custom announcements**: Edit `twitch/gamestart.txt` to match your stream's personality
 * **Integration**: Mention game stats in your post-stream recaps or YouTube highlights
 
 ### Common Pitfalls to Avoid

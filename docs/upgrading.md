@@ -59,10 +59,10 @@ you should delete this copy as necessary.
 If an upgrade fails or settings are lost, you can restore from a configuration backup:
 
 1. **Export before upgrading** (recommended):
-   * Open Core Settings → General → **Export Configuration**
+   * Open Core Settings → Updates & Backup → **Export Configuration**
    * Save the JSON file to a secure location
 2. **Import if needed** (only if settings are lost):
-   * Open Core Settings → General → **Import Configuration** and confirm the overwrite
+   * Open Core Settings → Updates & Backup → **Import Configuration** and confirm the overwrite
    * Select your exported JSON file
    * The application closes once the import is done; start it again
 
