@@ -89,7 +89,11 @@ class Plugin(NotificationPlugin):
         )
 
         # Check if we're enabled
-        if not new_template_file or not new_file_pattern:
+        if (
+            not self.config.cparser.value("realtimesetlist/enabled", type=bool)
+            or not new_template_file
+            or not new_file_pattern
+        ):
             self.enabled = False
             return
 
@@ -158,15 +162,15 @@ class Plugin(NotificationPlugin):
     def defaults(self, qsettings: "QSettings"):
         """Set default configuration values"""
         # Set some sensible defaults
+        qsettings.setValue("realtimesetlist/enabled", False)
         qsettings.setValue("realtimesetlist/template", "")
         qsettings.setValue("realtimesetlist/filepattern", "setlist-%Y%m%d-%H%M%S.txt")
 
     def load_settingsui(self, qwidget: "QWidget"):
         """Load settings into UI"""
-        # Check if real-time setlist is effectively enabled
-        template_file = self.config.cparser.value("realtimesetlist/template", defaultValue="")
-        file_pattern = self.config.cparser.value("realtimesetlist/filepattern", defaultValue="")
-        qwidget.enable_checkbox.setChecked(bool(template_file and file_pattern))
+        qwidget.enable_checkbox.setChecked(
+            self.config.cparser.value("realtimesetlist/enabled", type=bool)
+        )
 
         qwidget.template_lineedit.setText(
             self.config.cparser.value("realtimesetlist/template", defaultValue="")
@@ -180,6 +184,9 @@ class Plugin(NotificationPlugin):
 
     def save_settingsui(self, qwidget: "QWidget"):
         """Save settings from UI"""
+        self.config.cparser.setValue(
+            "realtimesetlist/enabled", qwidget.enable_checkbox.isChecked()
+        )
         self.config.cparser.setValue("realtimesetlist/template", qwidget.template_lineedit.text())
         self.config.cparser.setValue(
             "realtimesetlist/filepattern", qwidget.filepattern_lineedit.text()

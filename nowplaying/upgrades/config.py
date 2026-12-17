@@ -306,6 +306,9 @@ class UpgradeConfig:
         if oldversion < Version("5.2.1"):
             self._upgrade_to_5_2_1()
 
+        if oldversion < Version("5.2.3"):
+            self._upgrade_to_5_2_3(config)
+
         if oldversion < Version("6.0.0-preview1"):
             self._upgrade_to_6_0_0_preview1(config)
 
@@ -543,6 +546,16 @@ class UpgradeConfig:
         """
         # apicache was replaced by datacache in 6.0.0; nothing to purge.
         # The apicache database file is deleted by _upgrade_to_6_0_0_preview1.
+
+    @staticmethod
+    def _upgrade_to_5_2_3(config: QSettings) -> None:
+        """Upgrade to 5.2.3 - Real-time setlist gained a stored enable flag"""
+        # Before 5.2.3 the setlist ran whenever template and pattern were both set.
+        if config.value("realtimesetlist/template") and config.value(
+            "realtimesetlist/filepattern"
+        ):
+            logging.info("Upgrade to 5.2.3: enabling real-time setlist")
+            config.setValue("realtimesetlist/enabled", True)
 
     @staticmethod
     def _upgrade_to_6_0_0_preview1(config: QSettings) -> None:
