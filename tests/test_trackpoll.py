@@ -1081,3 +1081,87 @@ async def test_a_dead_earshot_monitor_is_rebuilt(trackpoll_testmode):  # pylint:
     assert trackpoll_testmode.earshot_plugin is None
     await trackpoll_testmode.switch_input_plugin()  # rebuilds it
     assert len(started) == 2, "the dead monitor was never rebuilt"
+
+
+def _ordered_plugin(name: str, events: list[str]) -> type:
+    """Build a Plugin class that records when it starts and stops."""
+
+    class Records:  # pylint: disable=no-self-use,too-few-public-methods
+        """Healthy plugin that logs start/stop into a shared list."""
+
+        def __init__(self, config: object = None) -> None:  # pylint: disable=unused-argument
+            pass
+
+        async def start(self) -> None:
+            """Record the start."""
+            events.append(f"{name} start")
+
+        async def stop(self) -> None:
+            """Record the stop."""
+            events.append(f"{name} stop")
+
+        def status(self) -> nowplaying.inputs.InputStatus:
+            """Always healthy."""
+            return nowplaying.inputs.InputStatus()
+
+        async def getplayingtrack(self) -> None:
+            """No track."""
+            return None
+
+    return Records
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "newinput,expected,monitor_kept",
+    [
+        ("remote", ["pretend stop", "monitor stop", "remote start"], False),
+        ("earshot", ["pretend stop", "monitor stop", "earshot start"], False),
+        # remote's start() unlinks remotedb, so a needless restart loses tracks.
+        ("other", ["pretend stop", "other start"], True),
+    ],
+)
+async def test_earshot_monitor_stops_before_remotedb_input_starts(  # pylint: disable=redefined-outer-name
+    bootstrap, trackpoll_testmode, newinput: str, expected: list[str], monitor_kept: bool
+) -> None:
+    """The monitor and remote/earshot inputs all watch remotedb.
+
+    If the new input starts first, the directory is scheduled twice and the
+    watcher dies, so the monitor has to be gone before start() runs. Any
+    other input leaves the monitor alone.
+    """
+    events: list[str] = []
+    bootstrap.cparser.setValue("settings/input", "pretend")
+    # The monitor is the first earshot instance built; the input is the second.
+    earshot_instances = [
+        _ordered_plugin("monitor", events)(),
+        _ordered_plugin("earshot", events)(),
+    ]
+    trackpoll_testmode.plugins = {
+        "nowplaying.inputs.pretend": unittest.mock.MagicMock(
+            Plugin=_ordered_plugin("pretend", events)
+        ),
+        "nowplaying.inputs.earshot": unittest.mock.MagicMock(
+            Plugin=unittest.mock.MagicMock(side_effect=earshot_instances)
+        ),
+        "nowplaying.inputs.remote": unittest.mock.MagicMock(
+            Plugin=_ordered_plugin("remote", events)
+        ),
+        "nowplaying.inputs.other": unittest.mock.MagicMock(
+            Plugin=_ordered_plugin("other", events)
+        ),
+    }
+
+    await trackpoll_testmode.switch_input_plugin()
+    monitor = trackpoll_testmode.earshot_plugin
+    assert monitor is earshot_instances[0]
+    events.clear()
+
+    bootstrap.cparser.setValue("settings/input", newinput)
+    await trackpoll_testmode.switch_input_plugin()
+
+    assert events == expected
+    if monitor_kept:
+        assert trackpoll_testmode.earshot_plugin is monitor
+    else:
+        assert trackpoll_testmode.earshot_plugin is None
