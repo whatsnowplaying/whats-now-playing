@@ -186,6 +186,9 @@ class TrackPoll:  # pylint: disable=too-many-instance-attributes
         elif self.previousinput != configured:
             await self._drop_input()
             self.previousinput: str | None = configured
+            if configured in ("earshot", "remote"):
+                # Both watch remotedb; scheduling it twice kills the watcher.
+                await self._stop_earshot_plugin()
             await self._start_input(configured)
 
         self._input_pollable = bool(configured) and self._act_on_status()
