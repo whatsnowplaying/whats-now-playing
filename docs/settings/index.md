@@ -13,8 +13,8 @@
     to see the notification.
 
 * **Write Delay** - The amount of time, in seconds, to delay writing the
-  new track info once it's retrieved. If not populated, it will default
-  to 0 seconds.
+  new track info once it's retrieved. The default is 10 seconds; a blank
+  field is treated as 0.
 
   A setting of zero will update the track info on-screen immediately
   as a new track is detected. If you're blending or crossfading, this
@@ -24,10 +24,13 @@
   download images, so a longer delay means more content is ready when
   the track appears.
 
-* **Recognition Replacement** - By default, if a Music Recognition
-  service is enabled, it will only supplement missing information.
-  These options forcibly replace title and artist from any enabled
-  recognition services.
+* **Recognition & Replacement** - By default, lookups (the file's own
+  tags, Music Recognition services, and MusicBrainz) only fill in missing
+  information. **Track title** and **Artist** let those lookups replace
+  the title and artist that were already there. If the file's tags
+  include artist websites, only those are used unless **Artist Websites**
+  is selected, which adds the websites found by lookups and Artist
+  Extras.
 
 * **Runtime Logging** - By default, **What's Now Playing** will write
   debug logs into your `Documents/WhatsNowPlaying/logs` directory. This option
@@ -55,6 +58,13 @@
   * **Bundled with What's Now Playing** — always use the bundled certificates.
 
   Changes take effect the next time **What's Now Playing** starts.
+
+* **Update Track** - By default, the update check only offers stable
+  releases. Select **Include pre-release versions when checking for
+  updates** to be offered preview builds as well. If you are already
+  running a preview build, you are offered newer previews regardless of
+  this setting. The check runs when **What's Now Playing** starts, so a
+  change applies from the next start.
 
 * **Configuration Backup** - Export and import your complete
   configuration to make version upgrades easier.
