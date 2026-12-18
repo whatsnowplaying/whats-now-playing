@@ -315,6 +315,9 @@ class UpgradeConfig:
         if oldversion < Version("5.2.1"):
             self._upgrade_to_5_2_1()
 
+        if oldversion < Version("5.2.3"):
+            self._upgrade_to_5_2_3(config)
+
         self._oldkey_to_newkey(rawconfig, config, mapping)
 
         config.setValue("settings/configversion", thisverstr)
@@ -550,6 +553,16 @@ class UpgradeConfig:
         nowplaying.apicache.APIResponseCache.purge_providers(
             ["musicbrainz", "musicbrainz_caa", "wikimedia", "discogs"]
         )
+
+    @staticmethod
+    def _upgrade_to_5_2_3(config: QSettings) -> None:
+        """Upgrade to 5.2.3 - Real-time setlist gained a stored enable flag"""
+        # Before 5.2.3 the setlist ran whenever template and pattern were both set.
+        if config.value("realtimesetlist/template") and config.value(
+            "realtimesetlist/filepattern"
+        ):
+            logging.info("Upgrade to 5.2.3: enabling real-time setlist")
+            config.setValue("realtimesetlist/enabled", True)
 
     @staticmethod
     def _upgrade_to_5_2_0(config: QSettings) -> None:
