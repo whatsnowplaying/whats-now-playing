@@ -821,3 +821,26 @@ async def test_earshot_monitor_stops_before_remotedb_input_starts(  # pylint: di
         assert trackpoll_testmode.earshot_plugin is monitor
     else:
         assert trackpoll_testmode.earshot_plugin is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "key,value,meta,expected",
+    [
+        ("trackskip/comment", "SKIPME", {"comments": "intro SKIPME edit"}, True),
+        ("trackskip/comment", "SKIPME", {"comments": "radio edit"}, False),
+        ("trackskip/comment", "SKIPME", {"comments": None, "genre": "SKIPME"}, False),
+        ("trackskip/genre", "Spoken", {"genre": "Spoken Word"}, True),
+        ("trackskip/genre", "Spoken", {"genre": "House"}, False),
+    ],
+)
+async def test_checkskip(
+    trackpoll_testmode: nowplaying.processes.trackpoll.TrackPoll,  # pylint: disable=redefined-outer-name
+    key: str,
+    value: str,
+    meta: dict[str, str | None],
+    expected: bool,
+) -> None:
+    """the Track Skip settings page's comment and genre values skip matching tracks"""
+    trackpoll_testmode.config.cparser.setValue(key, value)
+    assert await trackpoll_testmode.checkskip(meta) is expected

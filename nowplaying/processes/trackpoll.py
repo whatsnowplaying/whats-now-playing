@@ -448,11 +448,11 @@ class TrackPoll:  # pylint: disable=too-many-instance-attributes
         if not nextmeta:
             return False
 
-        for skiptype in ["comments", "genre"]:
-            skipdata = self.config.cparser.value(f"trackskip/{skiptype}", defaultValue=None)
+        for field, key in (("comments", "trackskip/comment"), ("genre", "trackskip/genre")):
+            skipdata = self.config.cparser.value(key, defaultValue=None)
             if not skipdata:
                 continue
-            if skipdata in nextmeta.get(skiptype, ""):
+            if skipdata in (nextmeta.get(field) or ""):
                 return True
         return False
 
