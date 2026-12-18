@@ -121,7 +121,7 @@
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;p&gt;&lt;span style=&quot;font-weight:600;&quot;&gt;Note:&lt;/span&gt; AcoustID uses audio fingerprinting to identify tracks and returns basic MusicBrainz metadata.&lt;/p&gt;
-&lt;p&gt;For additional enhanced metadata including artist biography, website links, and other details, MusicBrainz must also be enabled for local lookups.&lt;/p&gt;
+&lt;p&gt;For additional enhanced metadata including website links and other details, MusicBrainz must also be enabled for local lookups.&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</string>
      </property>
     </widget>
