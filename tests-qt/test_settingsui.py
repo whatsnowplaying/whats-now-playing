@@ -5,14 +5,18 @@
 
 # pylint: disable=redefined-outer-name, too-few-public-methods, missing-function-docstring, no-self-use
 
+import pytest
+import pytestqt.qtbot  # pylint: disable=import-error
 from PySide6.QtCore import Qt  # pylint: disable=import-error, no-name-in-module
 from PySide6.QtGui import QAction  # pylint: disable=import-error, no-name-in-module
 from PySide6.QtWidgets import (  # pylint: disable=import-error, no-name-in-module
     QLabel,
+    QSpinBox,
     QSystemTrayIcon,
     QWidget,
 )
 
+import nowplaying.config  # pylint: disable=import-error
 import nowplaying.settingsui  # pylint: disable=import-error
 from nowplaying.settings.tabs import SettingsTabWidget
 
@@ -85,6 +89,32 @@ def test_settingsui_default_save_values(bootstrap, qtbot):
     assert not none_keys, (
         f"Keys are None after default save (missing from defaults()): {none_keys}"
     )
+
+
+@pytest.mark.parametrize(
+    "spinname,key",
+    [
+        ("sizelimit_spin", "artistextras/cachesize"),
+        ("fanartdelay_spin", "artistextras/fanartdelay"),
+    ],
+)
+def test_settingsui_artistextras_spin_keeps_value(
+    bootstrap: nowplaying.config.ConfigFile,
+    qtbot: pytestqt.qtbot.QtBot,
+    spinname: str,
+    key: str,
+) -> None:
+    """the Artist Extras spinbox shows the stored value and saves to the key that is read"""
+    config = bootstrap
+    config.cparser.setValue(key, 17)
+    settingsui = nowplaying.settingsui.SettingsUI(tray=MockTray(config))
+    qtbot.addWidget(settingsui.qtui)
+    spin = settingsui.widgets["artistextras"].findChild(QSpinBox, spinname)
+    assert spin.value() == 17
+
+    spin.setValue(23)
+    settingsui._upd_conf_artistextras()
+    assert config.cparser.value(key, type=int) == 23
 
 
 def test_settingsui_cancel(bootstrap, qtbot):
