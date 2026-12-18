@@ -51,13 +51,11 @@ class Plugin(NotificationPlugin):
             metadata: Track metadata including artist, title, etc.
         """
 
-        if not self.enabled:
-            return
-
         try:
+            # Re-read each track: settings can change while the app runs.
             self._setup_handler()
 
-            if not self.templatehandler or not self.setlist_file:
+            if not self.enabled or not self.templatehandler or not self.setlist_file:
                 return
 
             # Generate text from template
@@ -80,6 +78,10 @@ class Plugin(NotificationPlugin):
         if not self.config:
             return
 
+        if not self.config.cparser.value("realtimesetlist/enabled", type=bool):
+            self.enabled = False
+            return
+
         resolved = nowplaying.utils.templatepaths.resolve_configured(
             self.config, self.config.cparser.value("realtimesetlist/template", defaultValue=None)
         )
@@ -88,12 +90,7 @@ class Plugin(NotificationPlugin):
             "realtimesetlist/filepattern", defaultValue=None
         )
 
-        # Check if we're enabled
-        if (
-            not self.config.cparser.value("realtimesetlist/enabled", type=bool)
-            or not new_template_file
-            or not new_file_pattern
-        ):
+        if not new_template_file or not new_file_pattern:
             self.enabled = False
             return
 

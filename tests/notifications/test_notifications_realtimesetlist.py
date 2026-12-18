@@ -31,21 +31,30 @@ def _stage_and_save(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("checked", [True, False])
+@pytest.mark.parametrize(
+    "at_start,later",
+    [(True, True), (False, False), (False, True), (True, False)],
+)
 async def test_realtimesetlist_enable_checkbox(
-    bootstrap: nowplaying.config.ConfigFile, tmp_path: pathlib.Path, checked: bool
+    bootstrap: nowplaying.config.ConfigFile,
+    tmp_path: pathlib.Path,
+    at_start: bool,
+    later: bool,
 ) -> None:
-    """the saved Enable checkbox decides whether the setlist runs"""
-    plugin = _stage_and_save(bootstrap, tmp_path, checked)
-
+    """the saved Enable checkbox decides the next track, even after start"""
+    plugin = _stage_and_save(bootstrap, tmp_path, at_start)
     await plugin.start()
+    assert plugin.enabled is at_start
+
+    # The settings dialog saves through its own plugin instance.
+    _stage_and_save(bootstrap, tmp_path, later)
     await plugin.notify_track_change({"artist": "WNP Mock Artist", "title": "Mock Title"})
     await plugin.stop()
 
     setlist = tmp_path / "setlists" / PATTERN
-    assert plugin.enabled is checked
-    assert setlist.exists() is checked
-    if checked:
+    assert plugin.enabled is later
+    assert setlist.exists() is later
+    if later:
         assert setlist.read_text(encoding="utf-8") == "WNP Mock Artist - Mock Title\n"
 
 
