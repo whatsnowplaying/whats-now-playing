@@ -140,6 +140,10 @@
 * Network discovery no longer advertises link-local addresses for WNP's web
     server, nor an address that is its subnet's network or broadcast address,
     as some virtual machine bridges use. Other machines cannot reach those
+* The Real-time Setlist Enable checkbox is now saved, so unchecking it turns
+    the setlist off while keeping its template and file pattern. Turning it on
+    or off now takes effect on the next track, without a restart. Setups that
+    were writing a setlist stay enabled after upgrading
 
 ### Platform
 
