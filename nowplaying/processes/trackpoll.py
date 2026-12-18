@@ -179,6 +179,13 @@ class TrackPoll:  # pylint: disable=too-many-instance-attributes
                 logging.info("stopping %s", self.previousinput)
                 await self.input.stop()
             self.previousinput: str | None = configured
+            if configured in ("earshot", "remote") and self.earshot_plugin is not None:
+                # Both watch remotedb; scheduling it twice kills the watcher.
+                logging.info("Stopping secondary EarShot monitor")
+                await self.earshot_plugin.stop()
+                self.earshot_plugin = None
+                self.earshot_last_meta = {}
+                self.main_source_suppressed_meta = {}
             self.input = self.plugins[f"nowplaying.inputs.{self.previousinput}"].Plugin(
                 config=self.config
             )
