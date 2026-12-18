@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QListWidgetItem,
     QMessageBox,
+    QSpinBox,
     QTableWidgetItem,
     QTabWidget,
     QTreeWidgetItem,
@@ -63,6 +64,23 @@ if TYPE_CHECKING:
 LOGGING_COMBOBOX = ["DEBUG", "INFO", "WARNING", "ERROR", "FATAL", "CRITICAL"]
 NOCOVER_COMBOBOX = ["None", "Fanart", "Logo", "Thumbnail"]
 TRAY_ICON_THEMES = ["auto", "light", "dark"]
+
+
+def _artistextras_int_fields(widget: QWidget) -> tuple[tuple[QSpinBox, str], ...]:
+    """The Artist Extras spinboxes and the config key each one holds.
+
+    One list drives both load and save so the two cannot drift.
+    """
+    return (
+        (widget.banners_spin, "artistextras/banners"),
+        (widget.processes_spin, "artistextras/processes"),
+        (widget.fanart_spin, "artistextras/fanart"),
+        (widget.logos_spin, "artistextras/logos"),
+        (widget.thumbnails_spin, "artistextras/thumbnails"),
+        (widget.sizelimit_spin, "artistextras/cachesize"),
+        (widget.fanartdelay_spin, "artistextras/fanartdelay"),
+    )
+
 
 _SETTINGSCLASS_KEYS = [
     "twitch",
@@ -479,9 +497,8 @@ class SettingsUI(QWidget):  # pylint: disable=too-many-public-methods, too-many-
             self.config.cparser.value("artistextras/coverfornothumbs", type=bool)
         )
 
-        for art in ["banners", "processes", "fanart", "logos", "thumbnails", "sizelimit"]:
-            guiattr = getattr(self.widgets["artistextras"], f"{art}_spin")
-            guiattr.setValue(self.config.cparser.value(f"artistextras/{art}", type=int))
+        for spin, key in _artistextras_int_fields(self.widgets["artistextras"]):
+            spin.setValue(self.config.cparser.value(key, type=int))
 
         self.widgets["artistextras"].bio_dedup_checkbox.setChecked(
             self.config.cparser.value("artistextras/bio_dedup", type=bool)
@@ -736,9 +753,8 @@ class SettingsUI(QWidget):  # pylint: disable=too-many-public-methods, too-many-
             self.widgets["artistextras"].missingthumbs_checkbox.isChecked(),
         )
 
-        for art in ["banners", "processes", "fanart", "logos", "thumbnails", "fanartdelay"]:
-            guiattr = getattr(self.widgets["artistextras"], f"{art}_spin")
-            self.config.cparser.setValue(f"artistextras/{art}", guiattr.value())
+        for spin, key in _artistextras_int_fields(self.widgets["artistextras"]):
+            self.config.cparser.setValue(key, spin.value())
 
         current = self.widgets["artistextras"].coverart_combobox.currentText()
         self.config.cparser.setValue("artistextras/nocoverfallback", current.lower())
