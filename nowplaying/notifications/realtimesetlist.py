@@ -104,6 +104,7 @@ class Plugin(NotificationPlugin):
         # Set up template handler if template changed
         if new_template_file != self.template_file:
             self.template_file = new_template_file
+            self.templatehandler = None
             if pathlib.Path(new_template_file).exists():
                 try:
                     self.templatehandler = nowplaying.utils.TemplateHandler(

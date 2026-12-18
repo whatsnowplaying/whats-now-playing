@@ -58,6 +58,27 @@ async def test_realtimesetlist_enable_checkbox(
         assert setlist.read_text(encoding="utf-8") == "WNP Mock Artist - Mock Title\n"
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("content", [b"{% if %}", b"\xff\xfe not utf-8"])
+async def test_realtimesetlist_broken_template_stops_writing(
+    bootstrap: nowplaying.config.ConfigFile, tmp_path: pathlib.Path, content: bytes
+) -> None:
+    """switching to a template that fails to load does not reuse the old one"""
+    plugin = _stage_and_save(bootstrap, tmp_path, True)
+    await plugin.start()
+    await plugin.notify_track_change({"artist": "WNP Mock Artist", "title": "Track 1"})
+
+    broken = tmp_path / "broken.txt"
+    broken.write_bytes(content)
+    bootstrap.cparser.setValue("realtimesetlist/template", str(broken))
+    for title in ("Track 2", "Track 3"):
+        await plugin.notify_track_change({"artist": "WNP Mock Artist", "title": title})
+    await plugin.stop()
+
+    setlist = tmp_path / "setlists" / PATTERN
+    assert setlist.read_text(encoding="utf-8") == "WNP Mock Artist - Track 1\n"
+
+
 @pytest.mark.parametrize("checked", [True, False])
 def test_realtimesetlist_disable_keeps_template(
     bootstrap: nowplaying.config.ConfigFile, tmp_path: pathlib.Path, checked: bool
