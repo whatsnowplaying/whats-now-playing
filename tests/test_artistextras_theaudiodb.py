@@ -4,9 +4,9 @@
 # pylint: disable=protected-access,
 import logging
 
-import httpx
+import httpx2
+import httpx2_respx
 import pytest
-import respx
 from utils_artistextras import (
     configureplugins,
     configuresettings,
@@ -267,8 +267,8 @@ async def test_theaudiodb_api_call_count(bootstrap):  # pylint: disable=redefine
     artist_url = f"{TADB_BASE_URL}/artist-mb.php?i={fake_mbid}"
     mock_payload = {"artists": [{"strArtist": "WNP Mock Artist", "idArtist": "999999"}]}
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(artist_url).mock(return_value=httpx.Response(200, json=mock_payload))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(artist_url).mock(return_value=httpx2.Response(200, json=mock_payload))
 
         await plugin.download_async(metadata.copy())
         first_count = mock_http.calls.call_count
@@ -285,8 +285,8 @@ async def test_theaudiodb_other_http_errors(bootstrap):  # pylint: disable=redef
     url = f"{TADB_BASE_URL}/search.php?s=notfound"
 
     # Use side_effect callable so the mock persists across retries
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
-        mock_http.get(url).mock(side_effect=lambda _: httpx.Response(404))
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
+        mock_http.get(url).mock(side_effect=lambda _: httpx2.Response(404))
         result = await plugin._fetch_cached(  # pylint: disable=protected-access
             DEFAULT_THEAUDIODB_API_KEY, "search.php?s=notfound", "testartist"
         )
@@ -301,9 +301,9 @@ async def test_theaudiodb_429_not_cached(bootstrap, isolated_datacache_client): 
 
     # Side-effect callable keeps responding 429 across all retry attempts.
     # Retry-After: 1 caps the per-retry sleep to 1 s.
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(url).mock(
-            side_effect=lambda _: httpx.Response(429, headers={"Retry-After": "1"})
+            side_effect=lambda _: httpx2.Response(429, headers={"Retry-After": "1"})
         )
         result = await plugin._fetch_cached(  # pylint: disable=protected-access
             DEFAULT_THEAUDIODB_API_KEY, "search.php?s=test", "testartist"
@@ -316,9 +316,9 @@ async def test_theaudiodb_429_not_cached(bootstrap, isolated_datacache_client): 
     isolated_datacache_client.set_retry_after("theaudiodb", -1)  # negative = already expired
 
     # Second call: if 429 had been cached to disk, this would also return None
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(url).mock(
-            return_value=httpx.Response(200, json={"artists": [{"strArtist": "Test"}]})
+            return_value=httpx2.Response(200, json={"artists": [{"strArtist": "Test"}]})
         )
         result2 = await plugin._fetch_cached(  # pylint: disable=protected-access
             DEFAULT_THEAUDIODB_API_KEY, "search.php?s=test", "testartist"
@@ -372,12 +372,12 @@ async def test_theaudiodb_coverart_queued(bootstrap):  # pylint: disable=redefin
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ALBUM_RESPONSE)
         )
         result = await plugin.download_async(
             {
@@ -400,12 +400,12 @@ async def test_theaudiodb_coverart_prefers_hq(bootstrap):  # pylint: disable=red
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ALBUM_RESPONSE_HQ)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ALBUM_RESPONSE_HQ)
         )
         result = await plugin.download_async(
             {
@@ -428,9 +428,9 @@ async def test_theaudiodb_coverart_disabled(bootstrap):  # pylint: disable=redef
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", False)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         result = await plugin.download_async(
             {
@@ -452,9 +452,9 @@ async def test_theaudiodb_coverart_skipped_when_coverimageraw_present(  # pylint
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         result = await plugin.download_async(
             {
@@ -477,9 +477,9 @@ async def test_theaudiodb_coverart_no_album(bootstrap):  # pylint: disable=redef
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         result = await plugin.download_async(
             {"artist": "WNP Mock Artist", "imagecacheartist": "wnpmockartist"},
@@ -497,12 +497,12 @@ async def test_theaudiodb_coverart_album_api_error(bootstrap):  # pylint: disabl
     plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
     bootstrap.cparser.setValue("theaudiodb/coverart", True)
 
-    with respx.mock(using="httpcore2", assert_all_called=False) as mock_http:
+    with httpx2_respx.mock(assert_all_called=False) as mock_http:
         mock_http.get(WNP_MOCK_ARTIST_URL).mock(
-            return_value=httpx.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
+            return_value=httpx2.Response(200, json=WNP_MOCK_ARTIST_RESPONSE)
         )
         mock_http.get(WNP_MOCK_ALBUM_URL).mock(
-            return_value=httpx.Response(200, json={"album": None})
+            return_value=httpx2.Response(200, json={"album": None})
         )
         result = await plugin.download_async(
             {
