@@ -5,4 +5,4 @@ mkdocs-materialx>=10.1,<=10.2.3
 mike==2.2.0
 mkdocs-macros-plugin==1.5.0
 # docs/macros.py generates the template reference from wnp_templates
-wnp-templates @ https://github.com/whatsnowplaying/wnp-templates/releases/download/0.1.7/wnp_templates-0.1.7-py3-none-any.whl
+wnp-templates @ https://github.com/whatsnowplaying/wnp-templates/releases/download/0.1.8/wnp_templates-0.1.8-py3-none-any.whl
