@@ -564,17 +564,16 @@ async def test_musicbrainz_coverart_skipped_when_track_has_art(
     mock_fetch_cover.assert_not_called()
 
 
-@pytest.mark.parametrize("client_attr", ["mb_client", "caa_client"])
 @pytest.mark.parametrize(("test_mode", "expected"), [(False, 2.0), (True, 60.0)])
 def test_musicbrainz_clients_cap_rate_limit_wait(
     bootstrap: nowplaying.config.ConfigFile,
-    client_attr: str,
     test_mode: bool,
     expected: float,
 ) -> None:
     """Live mode caps the rate-limit wait so a reset window cannot stall a track."""
     helper = nowplaying.musicbrainz.MusicBrainzHelper(config=bootstrap, test_mode=test_mode)
-    assert getattr(helper, client_attr).max_rate_limit_wait == expected
+    assert helper.mb_client.max_rate_limit_wait == expected
+    assert helper.caa_client.max_rate_limit_wait == expected
 
 
 @pytest.mark.asyncio
