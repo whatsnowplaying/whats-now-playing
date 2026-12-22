@@ -100,12 +100,17 @@ class MusicBrainzHelper:
         self.test_mode = test_mode
         # timeout_wait is set rather than inherited: wnpmb defaults it to 2.0,
         # which is most of the budget a track has before the next one starts.
+        # max_rate_limit_wait likewise, live only: the 60s default would stall the
+        # track waiting out a reset window, so raise RateLimitError instead. Test
+        # mode waits up to 60s, since there waiting beats an empty result.
+        rate_limit_wait = 60.0 if test_mode else 2.0
         self.mb_client = MusicBrainzClient(
             timeout=5.0,
             retry_settings=RetrySettings(
                 max_retries=2, wait=0.5, timeout_retries=1, timeout_wait=0.5
             ),
             ca_bundle=nowplaying.tlstrust.ca_bundle(),
+            max_rate_limit_wait=rate_limit_wait,
         )
         # Cover art gets its own client because timeout and RetrySettings live on
         # the client, and coverartarchive.org wants different ones from the API:
@@ -118,6 +123,7 @@ class MusicBrainzHelper:
                 max_retries=2, wait=0.5, timeout_retries=1, timeout_wait=0.5
             ),
             ca_bundle=nowplaying.tlstrust.ca_bundle(),
+            max_rate_limit_wait=rate_limit_wait,
         )
         # Here rather than before each request: a cached recording skips the
         # request, and the artist lookups after it still need both.

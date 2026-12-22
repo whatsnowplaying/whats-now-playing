@@ -5,7 +5,9 @@
 
 import hashlib
 import json
+import pathlib
 import types
+import typing
 
 import pytest
 import wnp_templates
@@ -239,3 +241,52 @@ def test_cleanup_stale_skips_unsafe_manifest_names(tmp_path):
     (tmp_path / "old.htm").write_text("x")
     template_sync._cleanup_stale(tmp_path, set())  # pylint: disable=protected-access
     assert not (tmp_path / "old.htm").exists()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bad_value", ["red; x", 12, None, ["#fff"]])
+async def test_namedsync_bad_css_value_skips_only_that_template(
+    syncdirs: tuple[typing.Any, pathlib.Path],
+    monkeypatch: pytest.MonkeyPatch,
+    bad_value: object,
+) -> None:
+    """a css value the assembler rejects drops that template, not the whole sync"""
+    config, synced = syncdirs
+    config.cparser.setValue("charts/charts_key", "k" * 32)
+    monkeypatch.setattr(
+        template_sync.nowplaying.utils.charts_api, "is_valid_api_key", lambda _key: True
+    )
+    monkeypatch.setattr(
+        template_sync.nowplaying.utils.charts_api, "get_charts_base_url", lambda _cfg: "http://x"
+    )
+
+    manifest = {
+        "configs": [
+            {"name": "bad", "base_stem": STEM, "css_vars": {"wnp-accent-color": bad_value}},
+            {"name": "good", "base_stem": STEM, "css_vars": {"wnp-accent-color": "#ff6600"}},
+        ],
+        "bases": {STEM: {"url": "http://x/a", "checksum": None}},
+        "missing": [],
+    }
+
+    async def fake_fetch(_url: str, _api_key: str) -> dict:
+        return manifest
+
+    monkeypatch.setattr(template_sync, "_fetch_manifest", fake_fetch)
+
+    class StubDataCache:  # pylint: disable=too-few-public-methods
+        """datacache client stub"""
+
+        @staticmethod
+        async def get_or_fetch(request: typing.Any) -> None:
+            """serve the base"""
+            entry = types.SimpleNamespace(
+                status_code=200, data=b"<html><head></head><body></body></html>"
+            )
+            await request.on_complete(request.url, entry)
+
+    await template_sync.sync_from_charts(config, StubDataCache())
+
+    assert "--wnp-accent-color: #ff6600;" in (synced / "good.htm").read_text()
+    assert not (synced / "bad.htm").exists()
+    assert json.loads((synced / ".wnp_sync_manifest.json").read_text()) == ["good"]
