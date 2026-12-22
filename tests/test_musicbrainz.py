@@ -2,7 +2,9 @@
 """test musicbrainz"""
 
 import logging
-from unittest.mock import patch
+import time
+import uuid
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -549,3 +551,45 @@ async def test_musicbrainz_coverart_skipped_when_track_has_art(
 
     assert "coverimageraw" not in result
     mock_fetch_cover.assert_not_called()
+
+
+@pytest.mark.parametrize(("test_mode", "expected"), [(False, 2.0), (True, 60.0)])
+def test_musicbrainz_clients_cap_rate_limit_wait(
+    bootstrap: nowplaying.config.ConfigFile,
+    test_mode: bool,
+    expected: float,
+) -> None:
+    """Live mode caps the rate-limit wait so a reset window cannot stall a track."""
+    helper = nowplaying.musicbrainz.MusicBrainzHelper(config=bootstrap, test_mode=test_mode)
+    assert helper.mb_client.max_rate_limit_wait == expected
+    assert helper.caa_client.max_rate_limit_wait == expected
+
+
+@pytest.mark.asyncio
+async def test_musicbrainz_exhausted_quota_returns_default_fast(
+    bootstrap: nowplaying.config.ConfigFile,
+) -> None:
+    """Live mode: an exhausted quota with a long reset fails fast to the default."""
+    helper = nowplaying.musicbrainz.MusicBrainzHelper(config=bootstrap, test_mode=False)
+    helper.mb_client.cache_service = None
+    helper.mb_client._rl_remaining = 0  # pylint: disable=protected-access
+    helper.mb_client._rl_reset_ts = int(time.time()) + 30  # pylint: disable=protected-access
+
+    sleeps: list[float] = []
+    session_get = AsyncMock(side_effect=AssertionError("request sent"))
+
+    async def _record_sleep(delay: float) -> None:
+        sleeps.append(delay)
+
+    async def _fetch() -> dict | None:
+        async with helper.mb_client:
+            with patch.object(helper.mb_client._session, "get", session_get):  # pylint: disable=protected-access
+                return await helper.mb_client.get_recording_by_id(str(uuid.uuid4()))
+
+    with patch("wnpmb.client._base.asyncio.sleep", _record_sleep):
+        result = await helper._mb_op_with_retry(  # pylint: disable=protected-access
+            _fetch, "get_recording_by_id", "default"
+        )
+    assert result == "default"
+    assert all(delay < 2.0 for delay in sleeps), sleeps
+    session_get.assert_not_called()

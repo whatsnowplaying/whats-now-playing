@@ -32,7 +32,7 @@ truststore==0.10.5
 twitchAPI==4.6.1
 url_normalize==3.1.0
 watchdog==6.0.0
-wnpmb @ https://github.com/whatsnowplaying/wnpmb/releases/download/0.6.3/wnpmb-0.6.3-py3-none-any.whl
+wnpmb @ https://github.com/whatsnowplaying/wnpmb/releases/download/0.6.4/wnpmb-0.6.4-py3-none-any.whl
 zeroconf==0.154.1
 
 #
