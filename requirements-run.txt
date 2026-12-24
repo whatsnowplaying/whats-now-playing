@@ -33,7 +33,7 @@ twitchAPI==4.6.1
 url_normalize==3.1.0
 watchdog==6.0.0
 wnpmb @ https://github.com/whatsnowplaying/wnpmb/releases/download/0.6.3/wnpmb-0.6.3-py3-none-any.whl
-zeroconf==0.154.0
+zeroconf==0.154.1
 
 #
 # PyICU + Normality is a special hell
