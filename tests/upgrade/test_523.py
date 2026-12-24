@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test 5.2.3 config upgrade - real-time setlist enable flag"""
+"""test 5.2.3 config upgrade - setlist enable flag, VirtualDJ songs rebuild"""
 
 import pathlib
 import sys
@@ -93,6 +93,34 @@ def test_upgrade_523_realtimesetlist_enabled(
         for key, value in extra_keys.items():
             if key.startswith("realtimesetlist/"):
                 assert config.value(key) == value
+
+        config.clear()
+        del config
+        tests.utils_prefs.remove_prefs_domain(newfilename)
+
+
+@pytest.mark.parametrize("oldversion,expected", [("5.2.2", True), ("5.2.3", False)])
+def test_upgrade_523_rebuilds_virtualdj_songs(
+    monkeypatch: pytest.MonkeyPatch, oldversion: str, expected: bool
+) -> None:
+    """The VirtualDJ songs cache is rebuilt so it gains the grouping column."""
+    monkeypatch.setattr(nowplaying.version, "__VERSION__", "5.2.4", raising=False)  # pylint: disable=no-member
+    with tempfile.TemporaryDirectory() as newpath:
+        _make_config(oldversion, {"virtualdj/rebuild_db": False})
+
+        nowplaying.bootstrap.set_qt_names(appname="testsuite")
+        _upgrade = nowplaying.upgrades.config.UpgradeConfig(testdir=newpath)  # pylint: disable=unused-variable
+
+        config = QSettings(
+            _qsettingsformat(),
+            QSettings.UserScope,
+            QCoreApplication.organizationName(),
+            QCoreApplication.applicationName(),
+        )
+        newfilename = config.fileName()
+        config.sync()
+
+        assert config.value("virtualdj/rebuild_db", type=bool) is expected
 
         config.clear()
         del config

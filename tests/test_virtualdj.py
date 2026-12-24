@@ -12,6 +12,7 @@ import pytest
 import watchdog.events
 import watchdog.observers.polling  # pylint: disable=import-error
 
+import nowplaying.config
 import nowplaying.inputs.m3u  # pylint: disable=import-error
 import nowplaying.inputs.virtualdj  # pylint: disable=import-error
 import nowplaying.utils  # pylint: disable=import-error
@@ -507,6 +508,7 @@ def test_sax_handler_expanded_metadata():
                 CREATE TABLE songs (
                     artist TEXT, title TEXT, album TEXT, filename TEXT,
                     genre TEXT, year TEXT, bpm TEXT, key TEXT, label TEXT, tracknumber TEXT,
+                    grouping TEXT,
                     id INTEGER PRIMARY KEY AUTOINCREMENT
                 )
             """)
@@ -528,6 +530,7 @@ def test_sax_handler_expanded_metadata():
                     "Key": "Am",
                     "Label": "Test Records",
                     "TrackNumber": "5",
+                    "Grouping": "Energy 7",
                 },
             )
             handler.endElement("Song")
@@ -546,6 +549,7 @@ def test_sax_handler_expanded_metadata():
             assert row[7] == "Am"  # key
             assert row[8] == "Test Records"  # label
             assert row[9] == "5"  # tracknumber
+            assert row[10] == "Energy 7"  # grouping
     finally:
         # Clean up temporary file
         if os.path.exists(temp_db_path):
@@ -565,6 +569,7 @@ def test_sax_handler_partial_metadata():
                 CREATE TABLE songs (
                     artist TEXT, title TEXT, album TEXT, filename TEXT,
                     genre TEXT, year TEXT, bpm TEXT, key TEXT, label TEXT, tracknumber TEXT,
+                    grouping TEXT,
                     id INTEGER PRIMARY KEY AUTOINCREMENT
                 )
             """)
@@ -597,6 +602,7 @@ def test_sax_handler_partial_metadata():
             assert row[7] is None  # key (missing)
             assert row[8] is None  # label (missing)
             assert row[9] is None  # tracknumber (missing)
+            assert row[10] is None  # grouping (missing)
     finally:
         # Clean up temporary file
         if os.path.exists(temp_db_path):
@@ -633,6 +639,7 @@ def test_sax_handler_scan_key_fallback():
                 CREATE TABLE songs (
                     artist TEXT, title TEXT, album TEXT, filename TEXT,
                     genre TEXT, year TEXT, bpm TEXT, key TEXT, label TEXT, tracknumber TEXT,
+                    grouping TEXT,
                     id INTEGER PRIMARY KEY AUTOINCREMENT
                 )
             """)
@@ -661,6 +668,7 @@ def test_sax_handler_scan_does_not_override_tags_key():
                 CREATE TABLE songs (
                     artist TEXT, title TEXT, album TEXT, filename TEXT,
                     genre TEXT, year TEXT, bpm TEXT, key TEXT, label TEXT, tracknumber TEXT,
+                    grouping TEXT,
                     id INTEGER PRIMARY KEY AUTOINCREMENT
                 )
             """)
@@ -729,6 +737,43 @@ async def test_getplayingtrack_enriches_from_songs_db(
         assert metadata.get("bpm") == "128.0"
         assert metadata.get("key") == "Am"
         assert metadata.get("filename") == str(audio_file)
+        # this songs table predates the grouping column
+        assert metadata.get("grouping") is None
+
+
+@pytest.mark.asyncio
+async def test_getplayingtrack_grouping_from_songs_db(
+    virtualdj_bootstrap: nowplaying.config.ConfigFile,  # pylint: disable=redefined-outer-name
+) -> None:
+    """Grouping from VirtualDJ's database reaches the metadata"""
+    config = virtualdj_bootstrap
+    myvirtualdjdir = config.cparser.value("virtualdj/history")
+    plugin = nowplaying.inputs.virtualdj.Plugin(config=config, m3udir=myvirtualdjdir)
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_db = pathlib.Path(tmpdir) / "songs.db"
+        plugin.songs_databasefile = tmp_db
+        with nowplaying.utils.sqlite.sqlite_connection(tmp_db) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "CREATE TABLE songs ("
+                "artist TEXT, title TEXT, album TEXT, filename TEXT, "
+                "genre TEXT, grouping TEXT, year TEXT, bpm TEXT, key TEXT, label TEXT, "
+                "tracknumber TEXT, id INTEGER PRIMARY KEY AUTOINCREMENT)"
+            )
+            cursor.execute(
+                "INSERT INTO songs (artist, title, filename, grouping) VALUES (?, ?, ?, ?)",
+                ("Test Artist", "Test Song", "netsearch://vj12345", "Peak Time"),
+            )
+
+        plugin.metadata = {
+            "artist": "Test Artist",
+            "title": "Test Song",
+            "filename": "netsearch://vj12345",
+        }
+        metadata = await plugin.getplayingtrack()
+
+        assert metadata.get("grouping") == "Peak Time"
 
 
 @pytest.mark.asyncio

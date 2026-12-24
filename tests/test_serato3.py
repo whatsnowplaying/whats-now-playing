@@ -6,6 +6,7 @@ import logging
 import os
 import pathlib
 import time
+import unittest.mock
 from datetime import datetime
 
 import lxml.html
@@ -16,6 +17,7 @@ import pytest_httpserver
 import nowplaying.inputs.serato3  # pylint: disable=import-error
 import nowplaying.serato.remote
 import nowplaying.serato3.base
+import nowplaying.serato3.handler
 
 MONEYSTRING = "Money Thats What I Want"  # codespell:ignore
 
@@ -588,3 +590,13 @@ def test_t_handler_no_double_strip():
     decode_t = handler.decode_func_first["t"]
     result = decode_t(raw)
     assert result == text
+
+
+@pytest.mark.asyncio
+async def test_serato3_local_grouping() -> None:
+    """Grouping from the Serato session reaches the playing track"""
+    handler = nowplaying.serato3.handler.SeratoHandler(testmode=True)
+    handler.playingadat = {"artist": "A", "title": "T", "grouping": "Peak Time"}
+    with unittest.mock.patch.object(handler, "getlocalplayingtrack"):
+        track = await handler.getplayingtrack()
+    assert track["grouping"] == "Peak Time"

@@ -50,6 +50,7 @@ METADATALIST = [
     "album",
     "filename",
     "genre",
+    "grouping",
     "year",
     "bpm",
     "key",
@@ -95,6 +96,7 @@ class VirtualDJSAXHandler(xml.sax.ContentHandler):
                     "album": None,
                     "filename": filepath,
                     "genre": None,
+                    "grouping": None,
                     "year": None,
                     "bpm": None,
                     "key": None,
@@ -108,6 +110,7 @@ class VirtualDJSAXHandler(xml.sax.ContentHandler):
             self.current_entry["title"] = attrs.get("Title")
             self.current_entry["album"] = attrs.get("Album")
             self.current_entry["genre"] = attrs.get("Genre")
+            self.current_entry["grouping"] = attrs.get("Grouping")
             self.current_entry["year"] = attrs.get("Year")
             self.current_entry["bpm"] = self._convert_bpm(attrs.get("Bpm"))
             self.current_entry["key"] = attrs.get("Key")
@@ -410,7 +413,9 @@ class Plugin(M3UPlugin):  # pylint: disable=too-many-instance-attributes,too-man
             if not row:
                 return None
 
-        metadata = {data: row[data] for data in METADATALIST}
+        # a songs cache built before a column existed lacks it until the next rebuild
+        columns = row.keys()
+        metadata = {data: row[data] if data in columns else None for data in METADATALIST}
         if metadata.get("bpm"):
             metadata["bpm"] = VirtualDJSAXHandler._convert_bpm(metadata["bpm"])  # pylint: disable=protected-access
         for key in LISTFIELDS:
