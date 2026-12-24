@@ -50,6 +50,7 @@ METADATALIST = [
     "fpcalcfingerprint",
     "genre",
     "genres",
+    "grouping",
     "has_video",
     "hostfqdn",
     "hostip",

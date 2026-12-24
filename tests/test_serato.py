@@ -11,6 +11,7 @@ import unittest.mock
 
 import pytest
 
+import nowplaying.config
 import nowplaying.inputs.serato
 import nowplaying.utils.sqlite
 
@@ -59,6 +60,7 @@ def serato_master_db():
                         name TEXT,
                         album TEXT,
                         genre TEXT,
+                        grouping TEXT NOT NULL DEFAULT '',
                         bpm REAL,
                         key TEXT,
                         year TEXT,
@@ -402,6 +404,41 @@ async def test_track_metadata_mapping(bootstrap, serato_master_db):  # pylint: d
             assert isinstance(track["bitrate"], str)
             assert isinstance(track["duration"], int)  # Duration should be int (seconds)
 
+        finally:
+            await plugin.stop()
+
+
+@pytest.mark.asyncio
+async def test_track_grouping(  # pylint: disable=redefined-outer-name
+    bootstrap: nowplaying.config.ConfigFile, serato_master_db: dict[str, object]
+) -> None:
+    """Grouping from Serato's history is passed through; empty grouping is left out"""
+    with nowplaying.utils.sqlite.sqlite_connection(serato_master_db["db_path"]) as conn:
+        conn.execute(
+            "UPDATE history_entry SET grouping = 'Peak Time' WHERE artist = 'Artist Three'"
+        )
+        conn.commit()
+
+    plugin = nowplaying.inputs.serato.Plugin(config=bootstrap)
+
+    with unittest.mock.patch.object(
+        plugin, "_find_serato_library", return_value=serato_master_db["library_path"]
+    ):
+        plugin.configure()
+        plugin.setmixmode("newest")
+        await plugin.start()
+
+        try:
+            track = await plugin.getplayingtrack()
+            assert track is not None
+            assert track["artist"] == "Artist Three"
+            assert track["grouping"] == "Peak Time"
+
+            plugin.setmixmode("oldest")
+            track = await plugin.getplayingtrack()
+            assert track is not None
+            assert track["artist"] != "Artist Three"
+            assert "grouping" not in track
         finally:
             await plugin.stop()
 

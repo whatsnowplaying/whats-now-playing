@@ -32,6 +32,7 @@ class TrackMetadata(TypedDict, total=False):
 
     # Musical metadata
     genre: str
+    grouping: str
     composer: str
     bpm: str
     key: str

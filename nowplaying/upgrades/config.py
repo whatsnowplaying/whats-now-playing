@@ -555,7 +555,10 @@ class UpgradeConfig:
 
     @staticmethod
     def _upgrade_to_5_2_3(config: QSettings) -> None:
-        """Upgrade to 5.2.3 - Real-time setlist gained a stored enable flag"""
+        """Upgrade to 5.2.3 - setlist enable flag, VirtualDJ grouping column"""
+        # The VirtualDJ songs cache gained a grouping column
+        config.setValue("virtualdj/rebuild_db", True)
+
         # Before 5.2.3 the setlist ran whenever template and pattern were both set.
         if config.value("realtimesetlist/template") and config.value(
             "realtimesetlist/filepattern"

@@ -192,6 +192,7 @@ class Plugin(NotificationPlugin):  # pylint: disable=too-many-instance-attribute
             "imagecacheartist",
             "imagecachealbum",
             "comments",
+            "grouping",
             "comment",
             "coverurl",
             "artistfanarturls",

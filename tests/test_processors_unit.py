@@ -10,6 +10,7 @@ import nowplaying.config
 import nowplaying.metadata
 import nowplaying.metadata.processors
 import nowplaying.musicbrainz
+import nowplaying.types
 
 
 @pytest.mark.asyncio
@@ -150,6 +151,36 @@ async def test_tinytag_exception_handled_gracefully(bootstrap):
         )
     assert metadataout["artist"] == "Test Artist"
     assert metadataout["title"] == "Test Song"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("filegrouping,expected", [("Energy 7", "Energy 7"), (None, "7")])
+async def test_tinytag_grouping_replaces_input(
+    bootstrap: nowplaying.config.ConfigFile, filegrouping: str | None, expected: str
+) -> None:
+    """The file's grouping replaces the input's; other fields from the input still win."""
+    config = bootstrap
+    config.cparser.setValue("acoustidmb/enabled", False)
+    config.cparser.setValue("musicbrainz/enabled", False)
+    metadatain = {"artist": "Test Artist", "title": "Test Song", "genre": "Rock", "grouping": "7"}
+
+    def fake_process(
+        metadata: nowplaying.types.TrackMetadata,
+    ) -> nowplaying.types.TrackMetadata:
+        result = dict(metadata)
+        result["genre"] = "Pop"
+        if filegrouping:
+            result["grouping"] = filegrouping
+        return result
+
+    with unittest.mock.patch(
+        "nowplaying.metadata.tinytag_runner.TinyTagRunner.process", side_effect=fake_process
+    ):
+        metadataout = await nowplaying.metadata.MetadataProcessors(config=config).getmoremetadata(
+            metadata=metadatain, skipplugins=True
+        )
+    assert metadataout["grouping"] == expected
+    assert metadataout["genre"] == "Rock"
 
 
 def test_recognition_replacement_no_addmeta(bootstrap):
