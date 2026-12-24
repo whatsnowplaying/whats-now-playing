@@ -136,6 +136,14 @@ def test_strip_blobs_passes_source_agent_fields():
     assert "hostname" not in result
 
 
+def test_strip_blobs_removes_grouping() -> None:
+    """Grouping can hold private DJ notes, so it is not sent to charts"""
+    input_data = {"artist": "Test", "title": "Track", "grouping": "Energy 7"}
+    result = nowplaying.notifications.charts.Plugin._strip_blobs_metadata(input_data)  # pylint: disable=protected-access
+    assert "grouping" not in result
+    assert result["artist"] == "Test"
+
+
 def test_strip_then_build_source_agent():
     """Test the full pipeline: strip blobs then build source_agent structure"""
     input_data = {

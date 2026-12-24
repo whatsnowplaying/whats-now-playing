@@ -61,6 +61,10 @@
 * Kick authorization now copies the auth URL to the clipboard instead of
     opening the default browser, the same way Twitch does, so it can be
     pasted into whichever browser is logged in to the right Kick account
+* New `grouping` template variable with the track's grouping (content
+    group) tag. It comes from the file when What's Now Playing can read it,
+    keeping every value when there are several, and otherwise from Serato
+    or VirtualDJ
 
 ### Bug Fixes
 

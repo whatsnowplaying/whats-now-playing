@@ -465,6 +465,9 @@ class MetadataProcessors:  # pylint: disable=too-few-public-methods
             self.metadata = recognition_replacement(
                 config=self.config, metadata=self.metadata, addmeta=tempdata
             )
+            # recognition_replacement only fills gaps; grouping from the file wins
+            if tempdata.get("grouping"):
+                self.metadata["grouping"] = tempdata["grouping"]
         except Exception as err:  # pylint: disable=broad-except
             logging.exception("TinyTag crashed: %s", err)
 

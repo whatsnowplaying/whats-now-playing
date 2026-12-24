@@ -4,6 +4,7 @@
 import base64
 import json
 import pathlib
+import struct
 import unittest.mock
 
 import puremagic
@@ -724,3 +725,71 @@ def test_process_extra_key_field():
     runner.metadata = {}
     runner._process_extra({"key": "Dm"})  # pylint: disable=protected-access
     assert runner.metadata["key"] == "Dm"
+
+
+# ---------------------------------------------------------------------------
+# grouping
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "other,before,expected",
+    [
+        ({"©grp": ["Energy 7"]}, None, "Energy 7"),
+        ({"contentgroupdescription": ["Energy 7"]}, None, "Energy 7"),
+        ({"tit1": ["1970s, 1980s, 2010s"]}, None, "1970s, 1980s, 2010s"),
+        ({"grouping": ["Energy 7", "Peak Time"]}, None, "Energy 7/Peak Time"),
+        ({"tit1": ["Energy 7\x00Peak Time"]}, None, "Energy 7/Peak Time"),
+        ({"grouping": ["Energy 7", "Energy 7"]}, None, "Energy 7"),
+        ({"grp1": ["Energy 7"], "tit1": ["Symphony No. 5"]}, None, "Energy 7"),
+        ({"grouping": ["", " "]}, None, None),
+        ({"comment": ["Energy 7"]}, None, None),
+        ({"©grp": ["Energy 7"]}, "7", "Energy 7"),
+        ({}, "7", "7"),
+    ],
+)
+def test_grouping_from_other(
+    other: dict[str, list[str]], before: str | None, expected: str | None
+) -> None:
+    """The file's grouping, all values kept, replaces the input's; if absent the input's stays."""
+    runner = TinyTagRunner()
+    runner.metadata = {"grouping": before} if before else {}
+    runner._grouping(other)  # pylint: disable=protected-access
+    assert runner.metadata.get("grouping") == expected
+
+
+def _synchsafe(size: int) -> bytes:
+    return bytes([(size >> 21) & 0x7F, (size >> 14) & 0x7F, (size >> 7) & 0x7F, size & 0x7F])
+
+
+def _id3_file(path: pathlib.Path, version: int, frames: list[tuple[str, bytes]]) -> None:
+    """Write a minimal MP3: an ID3v2 tag holding the given frames, then one audio frame."""
+    body = b""
+    for frame_id, value in frames:
+        if version == 2:
+            body += frame_id.encode() + struct.pack(">I", len(value))[1:] + value
+        else:
+            size = _synchsafe(len(value)) if version == 4 else struct.pack(">I", len(value))
+            body += frame_id.encode() + size + b"\0\0" + value
+    header = b"ID3" + bytes([version, 0, 0]) + _synchsafe(len(body))
+    path.write_bytes(header + body + b"\xff\xfb\x90\x00" + b"\0" * 413)
+
+
+@pytest.mark.parametrize(
+    "version,frames,expected",
+    [
+        (3, [("TIT1", b"\x00Peak Time")], "Peak Time"),
+        (4, [("TIT1", b"\x03Energy 7\x00Peak Time")], "Energy 7/Peak Time"),
+        (4, [("TIT1", b"\x03Symphony No. 5"), ("GRP1", b"\x03Energy 7")], "Energy 7"),
+        (2, [("TT1", b"\x00Peak Time")], "Peak Time"),
+        (2, [("GP1", b"\x00Peak Time")], "Peak Time"),
+    ],
+)
+def test_grouping_from_tagged_file(
+    tmp_path: pathlib.Path, version: int, frames: list[tuple[str, bytes]], expected: str
+) -> None:
+    """Grouping is read from a real ID3 tag and replaces the input's value."""
+    audio = tmp_path / "grouping.mp3"
+    _id3_file(audio, version, frames)
+    metadata = TinyTagRunner().process({"filename": str(audio), "grouping": "7"})
+    assert metadata["grouping"] == expected

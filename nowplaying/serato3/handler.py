@@ -338,6 +338,7 @@ class SeratoHandler:  # pylint: disable=too-many-instance-attributes
                 "duration",
                 "filename",
                 "genre",
+                "grouping",
                 "key",
                 "label",
                 "lang",

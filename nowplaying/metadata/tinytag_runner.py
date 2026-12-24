@@ -150,6 +150,32 @@ class TinyTagRunner:  # pylint: disable=too-few-public-methods
             self.metadata[newkey] = value
 
     @staticmethod
+    def _merge_values(values: list[object]) -> str | None:
+        """Join every value of a multi-value tag into one string.
+
+        Delimiters a user typed inside a value are left alone; only separate
+        values (repeated tags, ID3v2.4 null separation) are joined.
+        """
+        parts: list[str] = []
+        for value in values:
+            for part in str(value).split("\x00"):
+                part = part.strip("\ufeff").strip()
+                if part and part not in parts:
+                    parts.append(part)
+        return "/".join(parts) if parts else None
+
+    def _grouping(self, other: dict[str, list[str]]) -> None:
+        # Replaces any value the input supplied: DJ software caches the tag when it
+        # first reads a file and does not refresh it, so the file is the current one.
+        # GRP1 before TIT1: iTunes writes grouping to GRP1 and the work name to TIT1.
+        # gp1/tt1 are the ID3v2.2 names; contentgroupdescription is WMA's.
+        for key in ("grp1", "gp1", "©grp", "grouping", "contentgroupdescription", "tit1", "tt1"):
+            if values := other.get(key):
+                if merged := self._merge_values(list(values)):
+                    self.metadata["grouping"] = merged
+                    return
+
+    @staticmethod
     def _detect_video_content(file_path: pathlib.Path) -> bool:  # pylint: disable=too-many-return-statements,too-many-branches
         """Detect if file contains video content using puremagic and file extension analysis.
 
@@ -375,6 +401,7 @@ class TinyTagRunner:  # pylint: disable=too-few-public-methods
 
             self._ufid(other)
             self._process_extra(other)
+            self._grouping(other)
 
         if getattr(tag, "other", {}).get("url") and not self.metadata.get("artistwebsites"):
             urls = tag.other["url"]

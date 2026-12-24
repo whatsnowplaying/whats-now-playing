@@ -62,6 +62,7 @@ MusicBrainz lookups if that service is enabled to fill in any missing data.
 | filename | Local filename of the media |
 | genre | Genre of the song |
 | genres | List of genres (from MusicBrainz) |
+| grouping | Grouping (content group) tag from the file; if the file has none, the DJ software's value |
 | has_video | `True` if the file contains video content, `False` for audio-only files |
 | hostip | IP address of the machine running **What's Now Playing** |
 | hostfqdn | Fully qualified hostname of the machine running **What's Now Playing** |

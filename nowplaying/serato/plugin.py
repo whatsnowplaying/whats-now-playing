@@ -396,6 +396,8 @@ class Plugin(nowplaying.inputs.InputPlugin):  # pylint: disable=too-many-instanc
             track_metadata["album"] = str(track_data["album"])
         if track_data.get("genre"):
             track_metadata["genre"] = str(track_data["genre"])
+        if track_data.get("grouping"):
+            track_metadata["grouping"] = str(track_data["grouping"])
         if track_data.get("year"):
             track_metadata["year"] = str(track_data["year"])
         if track_data.get("key"):
