@@ -1,10 +1,10 @@
 // Basic Text Display
 function updateDisplay(metadata) {
     if (metadata.title) {
-        $("#title").html(metadata.title);
-        $("#artist").html(metadata.artist || '');
+        $("#title").text(metadata.title);
+        $("#artist").text(metadata.artist || '');
     } else {
-        $("#title").html('');
-        $("#artist").html('');
+        $("#title").text('');
+        $("#artist").text('');
     }
 }
