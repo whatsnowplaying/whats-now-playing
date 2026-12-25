@@ -176,11 +176,11 @@
     aiohttp ones include the web server WNP runs for overlays, and the pillow
     ones cover image decoding, which handles artwork downloaded from outside
 * Updated charset-normalizer to 3.5.2, dbus-fast to 5.2.0 (Linux),
-    lxml to 6.1.3, mac-alias to 2.2.4 (macOS), pillow-avif-plugin to 1.6.0,
+    lxml to 6.2.1, mac-alias to 2.2.4 (macOS), pillow-avif-plugin to 1.6.0,
     puremagic to 2.3.0, pyicu to 2.17 (macOS and Linux), pyinstaller to
     6.22.3, pypresence to 4.6.2, rapidfuzz to 3.14.7, requests-cache to 1.3.3,
     truststore to 0.10.5, twitchAPI to 4.6.1, url_normalize to 3.1.0, wnpmb to
-    0.6.3, and zeroconf to 0.154.0. Added meteorjson 3.13.0, which wnpmb now
+    0.6.4, and zeroconf to 0.154.1. Added meteorjson 3.13.0, which wnpmb now
     uses
 
 ## Version 5.2.2 - 2026-06-20
