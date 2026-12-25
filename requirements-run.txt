@@ -17,7 +17,7 @@ pillow==13.0.0
 pillow_avif_plugin==1.6.0
 psutil==7.2.2
 # not ==: 2.x requires Python 3.12+, so 3.11 resolves to the last 1.x
-puremagic<=2.3.0
+puremagic<=2.3.1
 pyacoustid==1.3.1
 pycryptodome==4.2.0
 pypresence==4.6.2
