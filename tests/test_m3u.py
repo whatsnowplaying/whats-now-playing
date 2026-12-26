@@ -145,6 +145,7 @@ async def test_emptym3u2(m3u_bootstrap):  # pylint: disable=redefined-outer-name
     assert not metadata.get("filename")
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_no2newm3u(m3u_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -221,6 +222,7 @@ async def test_noencodingm3u8(m3u_bootstrap, getroot):  # pylint: disable=redefi
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_encodingm3u(m3u_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -324,6 +326,7 @@ async def test_vdjm3u_ampersand(m3u_bootstrap):  # pylint: disable=redefined-out
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_no2newm3u8(m3u_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -349,6 +352,7 @@ async def test_no2newm3u8(m3u_bootstrap, getroot):  # pylint: disable=redefined-
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_m3urelative(m3u_bootstrap):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -379,6 +383,7 @@ async def test_m3urelative(m3u_bootstrap):  # pylint: disable=redefined-outer-na
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_m3urelativesubst(m3u_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""

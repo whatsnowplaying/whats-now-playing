@@ -94,6 +94,7 @@ markers = [
   "serato3settings: custom settings for older serato",
   "templatesettings: custom settings for templates",
   "live(*providers): hits real external hosts, named so conftest can space same-service tests apart",
+  "macos: result depends on running on real macOS; the macOS CI job runs only these",
 ]
 qt_api = "pyside6"
 #log_cli = true

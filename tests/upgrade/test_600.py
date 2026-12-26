@@ -15,6 +15,8 @@ import nowplaying.bootstrap  # pylint: disable=import-error
 import nowplaying.upgrades.config  # pylint: disable=import-error
 import tests.utils_prefs  # pylint: disable=import-error
 
+pytestmark = pytest.mark.macos
+
 _RESET_KEYS = {
     "artistextras/cachesize": 20,
     "artistextras/artistbanner": 6,

@@ -22,7 +22,8 @@ env:
 
 jobs:
   testing-macos:
-    runs-on: macos-latest
+    # Intel: arm runners are kept for tagged and manual builds.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     permissions:
       contents: read
@@ -35,10 +36,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - name: install homebrew dependencies
-        run: |
-          brew update --auto-update || true
-          brew install pkg-config icu4c
+      - name: icu4c
+        uses: ./.github/actions/homebrew-icu4c
       - name: install python dependencies
         run: |
           export PATH="$(brew --prefix)/opt/icu4c/bin:$(brew --prefix)/opt/icu4c/sbin:$PATH"
@@ -56,29 +55,11 @@ jobs:
           /tmp/venv/bin/python tools/setupnltk.py
 
           /tmp/venv/bin/pyside6-rcc nowplaying/resources/settings.qrc > nowplaying/qtrc.py
-      - name: get week stamp
-        id: week
-        shell: bash
-        run: echo "stamp=$(date +%Y-%U)" >> "$GITHUB_OUTPUT"
-      - name: restore datacache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/Library/Caches/whatsnowplaying/testsuite/datacache
-          key: datacache-${{ runner.os }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}
       - name: tests
         shell: bash
         run: |
-          if [[ -n "${ACOUSTID_TEST_APIKEY}" ]]; then
-            pushd /tmp
-            curl --location --output fpcalc.tgz \
-              https://github.com/acoustid/chromaprint/releases/download/v1.5.1/chromaprint-fpcalc-1.5.1-macos-x86_64.tar.gz
-            tar xvpf fpcalc.tgz
-            FPCALC=/tmp/chromaprint-fpcalc-1.5.1-macos-x86_64/fpcalc
-            export FPCALC
-            popd
-          fi
           source /tmp/venv/bin/activate
-          pytest --durations=40 --junit-xml=junit-macos.xml -s tests
+          pytest --durations=40 --junit-xml=junit-macos.xml -s -m macos tests
           ls -al .coverage*
           coverage xml
       - name: artifact mac test
@@ -175,8 +156,8 @@ jobs:
     strategy:
       matrix:
         # Ends of the requires-python range only.  3.12 is what the build
-        # workflows ship and what testing-macos and testing-win already run, so
-        # a Linux cell for it was a fourth pass over the same interpreter.
+        # workflows ship and what testing-win already runs, so a Linux cell
+        # for it was another pass over the same interpreter.
         python: ["3.11", "3.14"]
     env:
       DISPLAY: ':99.0'

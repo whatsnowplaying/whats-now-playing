@@ -16,6 +16,8 @@ import nowplaying.upgrades.config  # pylint: disable=import-error
 import nowplaying.version  # pylint: disable=import-error,no-name-in-module
 import tests.utils_prefs  # pylint: disable=import-error
 
+pytestmark = pytest.mark.macos
+
 TEMPLATE = "/nonexistent/templates/setlist-table.txt"
 PATTERN = "setlist-%Y%m%d-%H%M%S.txt"
 

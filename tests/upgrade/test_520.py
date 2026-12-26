@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 
+import pytest
 from PySide6.QtCore import (  # pylint: disable=no-name-in-module
     QCoreApplication,
     QSettings,
@@ -13,6 +14,8 @@ from PySide6.QtCore import (  # pylint: disable=no-name-in-module
 import nowplaying.bootstrap  # pylint: disable=import-error
 import nowplaying.upgrades.config  # pylint: disable=import-error
 import tests.utils_prefs  # pylint: disable=import-error
+
+pytestmark = pytest.mark.macos
 
 
 def _make_config(version: str, extra_keys: dict | None = None) -> str:

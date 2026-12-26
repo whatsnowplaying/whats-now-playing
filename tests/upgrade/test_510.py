@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 
+import pytest
 from PySide6.QtCore import (  # pylint: disable=no-name-in-module
     QCoreApplication,
     QSettings,
@@ -14,6 +15,8 @@ import nowplaying.artistextras.theaudiodb  # pylint: disable=import-error
 import nowplaying.bootstrap  # pylint: disable=import-error
 import nowplaying.upgrades.config  # pylint: disable=import-error
 import tests.utils_prefs  # pylint: disable=import-error
+
+pytestmark = pytest.mark.macos
 
 
 def make_fake_510_preview3_config(grace_period=None):

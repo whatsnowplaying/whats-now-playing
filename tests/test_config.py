@@ -3,10 +3,13 @@
 
 import pathlib
 
+import pytest
+
 import nowplaying.bootstrap  # pylint: disable=import-error
 import nowplaying.config  # pylint: disable=import-error
 
 
+@pytest.mark.macos
 def test_reset1(bootstrap):
     """test config.reset"""
     config = bootstrap
@@ -16,6 +19,7 @@ def test_reset1(bootstrap):
     assert not config.cparser.value("fake/setting")
 
 
+@pytest.mark.macos
 def test_reset2(getroot):
     """test config.reset via init"""
     bundledir = pathlib.Path(getroot).joinpath("nowplaying")

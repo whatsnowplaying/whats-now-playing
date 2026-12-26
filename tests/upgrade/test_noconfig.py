@@ -6,11 +6,14 @@ import sys
 import tempfile
 import unittest.mock
 
+import pytest
 from PySide6.QtCore import QSettings  # pylint: disable=no-name-in-module
 
 import nowplaying.bootstrap  # pylint: disable=import-error
 import nowplaying.upgrades.config  # pylint: disable=import-error
 import tests.utils_prefs  # pylint: disable=import-error
+
+pytestmark = pytest.mark.macos
 
 
 def test_noconfigfile():  # pylint: disable=redefined-outer-name

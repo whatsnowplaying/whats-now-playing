@@ -324,6 +324,7 @@ async def test_remote_plugin_integration_with_metadatadb_write(remote_bootstrap)
     assert plugin.metadata["filename"] == "track2.mp3"
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_remote_reports_needs_restart_when_the_watcher_dies(bootstrap):  # pylint: disable=redefined-outer-name
     """A dead watcher delivers nothing and looks like nobody is sending.
@@ -355,6 +356,7 @@ async def test_remote_reports_needs_restart_when_the_watcher_dies(bootstrap):  #
         await plugin.stop()
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_remote_is_ok_while_the_watcher_runs(bootstrap):  # pylint: disable=redefined-outer-name
     """The healthy case has to stay quiet or the restart means nothing."""
@@ -367,6 +369,7 @@ async def test_remote_is_ok_while_the_watcher_runs(bootstrap):  # pylint: disabl
         await plugin.stop()
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_a_cleanly_stopped_remote_does_not_report_needs_restart(bootstrap):  # pylint: disable=redefined-outer-name
     """ "Stopped" and "the watcher died" must not be the same signal.

@@ -151,6 +151,7 @@ async def test_emptyvirtualdj2(virtualdj_bootstrap):  # pylint: disable=redefine
     assert not metadata.get("filename")
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_no2newvirtualdj(virtualdj_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -227,6 +228,7 @@ async def test_noencodingvirtualdj8(virtualdj_bootstrap, getroot):  # pylint: di
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_encodingvirtualdj(virtualdj_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -351,6 +353,7 @@ async def test_vdjvirtualdj_ampersand(virtualdj_bootstrap):  # pylint: disable=r
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_no2newvirtualdj8(virtualdj_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -376,6 +379,7 @@ async def test_no2newvirtualdj8(virtualdj_bootstrap, getroot):  # pylint: disabl
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_virtualdjrelative(virtualdj_bootstrap):  # pylint: disable=redefined-outer-name
     """automated integration test"""
@@ -406,6 +410,7 @@ async def test_virtualdjrelative(virtualdj_bootstrap):  # pylint: disable=redefi
     await asyncio.sleep(5)
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_virtualdjrelativesubst(virtualdj_bootstrap, getroot):  # pylint: disable=redefined-outer-name
     """automated integration test"""

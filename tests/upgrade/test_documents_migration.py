@@ -6,11 +6,14 @@ import sys
 import tempfile
 import unittest.mock
 
+import pytest
 from PySide6.QtCore import QSettings, QStandardPaths  # pylint: disable=no-name-in-module
 
 import nowplaying.bootstrap
 import nowplaying.upgrades.config
 import tests.utils_prefs
+
+pytestmark = pytest.mark.macos
 
 
 def test_documents_migration():

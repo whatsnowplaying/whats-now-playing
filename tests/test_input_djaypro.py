@@ -2,10 +2,13 @@
 """test djay Pro input plugin"""
 # pylint: disable=protected-access,too-many-lines
 
+import base64
 import logging
 import pathlib
 import sqlite3
 import struct
+import subprocess
+import sys
 import tempfile
 
 import pytest
@@ -437,6 +440,41 @@ def test_parse_tsaf_primitive_types(tc, alignment, value_bytes, key, expected):
     result = nowplaying.djaypro.tsaf.parse_tsaf(blob)
 
     assert result.get(key) == expected
+
+
+# A security-scoped NSURL bookmark (option 2048), the kind sandboxed djay Pro
+# stores, minted by macOS so the test does not replay our idea of the format.
+_MINT_BOOKMARK_JXA = """
+ObjC.import("Foundation");
+function run(argv) {
+    var url = $.NSURL.fileURLWithPath(argv[0]);
+    var data = url.bookmarkDataWithOptionsIncludingResourceValuesForKeysRelativeToURLError(
+        2048, $(), $(), $());
+    return ObjC.unwrap(data.base64EncodedStringWithOptions(0));
+}
+"""
+
+
+@pytest.mark.macos
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS to mint and mac_alias to read")
+def test_parse_blob_resolves_a_macos_bookmark(getroot: pathlib.Path) -> None:
+    """macOS djay Pro stores some track paths only as CFURL bookmarks."""
+    track = (
+        pathlib.Path(getroot).joinpath("tests", "audio", "15_Ghosts_II_64kb_orig.mp3").resolve()
+    )
+    minted = subprocess.run(
+        ["osascript", "-l", "JavaScript", "-e", _MINT_BOOKMARK_JXA, str(track)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    bookmark = base64.b64decode(minted.stdout.strip())
+    blob = _build_typed_tsaf(
+        0x15, 4, struct.pack("<I", len(bookmark)) + bookmark, "urlBookmarkData"
+    )
+
+    assert nowplaying.djaypro.tsaf.parse_blob(blob)["filename"] == str(track)
 
 
 # ---------------------------------------------------------------------------
