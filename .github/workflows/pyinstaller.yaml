@@ -11,6 +11,12 @@ name: pyinstaller
 
 on: [push, workflow_dispatch]  # yamllint disable-line rule:truthy
 
+concurrency:
+  # feature-branch pushes share a group, so a newer push cancels the older run;
+  # everything else gets a group of its own and is never cancelled or queued
+  group: ${{ github.workflow }}-${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/branch-')) && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   pyinstaller-macos-arm:
     # macOS arm runners are scarce: build only for tags or on request.
