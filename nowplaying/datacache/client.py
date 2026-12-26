@@ -52,12 +52,6 @@ class FetchRequest:  # pylint: disable=too-many-instance-attributes
     # secret never lands in the cache.  Defaults to url.
     cache_url: str | None = None
 
-    def __post_init__(self) -> None:
-        # The pending queue persists its params, url included, so a queued request
-        # would write the secret to disk anyway.
-        if self.cache_url is not None and not self.immediate:
-            raise ValueError("cache_url requires immediate=True")
-
 
 _TERMINAL_HTTP_STATUSES: frozenset[int] = frozenset(range(400, 500)) - {429}
 
@@ -167,6 +161,17 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
         """
         await self.initialize()
 
+        # read once: the request is mutable and this method awaits before using it
+        immediate = request.immediate
+        if request.cache_url is not None and (not request.cache_url or not immediate):
+            # cache_url means url holds a secret.  An empty one would fall back to
+            # url, and the pending queue persists url, so either way it hits disk.
+            logging.error(
+                "Refusing %s fetch for %s: empty cache_url or immediate=False",
+                request.provider,
+                request.identifier,
+            )
+            return None
         cache_url = request.url if request.cache_url is None else request.cache_url
         cached_result = await self.storage.retrieve_by_url(cache_url)
         if cached_result:
@@ -183,14 +188,14 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
             ):
                 logging.debug("Cache hit for URL: %s", self._redact_url(cache_url))
                 if request.on_complete:
-                    asyncio.create_task(request.on_complete(cache_url, cached_result))
+                    asyncio.create_task(request.on_complete(request.url, cached_result))
                 return cached_result
             logging.debug(
                 "Cache hit checksum mismatch for URL: %s, re-fetching",
                 self._redact_url(cache_url),
             )
 
-        if not request.immediate:
+        if not immediate:
             params = {
                 "url": request.url,
                 "identifier": request.identifier,
@@ -218,7 +223,7 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
         return await self._fetch_and_store(
             # immediate fetches feed something the DJ is looking at now, so they
             # spend from the budget but never wait on it
-            throttle=not request.immediate,
+            throttle=not immediate,
             url=request.url,
             store_url=cache_url,
             identifier=request.identifier,
@@ -409,6 +414,8 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
     ) -> CachedEntry | None:
         if not self._session:
             raise RuntimeError("DataCacheClient not initialized - call initialize() first")
+        if store_url is None:
+            store_url = url
 
         if self.in_cooldown(provider):
             return None
@@ -426,14 +433,14 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
         if not result.ok:
             if result.terminal and result.status == 404 and negative_ttl is not None:
                 await self._cache_negative(
-                    store_url or url, identifier, data_type, provider, negative_ttl, metadata
+                    store_url, identifier, data_type, provider, negative_ttl, metadata
                 )
             return None
 
         data, content_checksum = result.data, result.checksum  # type: ignore[assignment]
         try:
             stored = await self.storage.store(
-                url=store_url or url,
+                url=store_url,
                 identifier=identifier,
                 data_type=data_type,
                 provider=provider,
@@ -462,7 +469,7 @@ class DataCacheClient:  # pylint: disable=too-many-instance-attributes
             metadata=metadata or {},
             status_code=200,
             mime_type=None,
-            url=store_url or url,
+            url=store_url,
             checksum=content_checksum,
         )
 

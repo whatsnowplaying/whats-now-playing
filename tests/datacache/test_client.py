@@ -5,6 +5,7 @@ Tests the high-level client interface, HTTP fetching,
 rate limiting, and integration with storage.
 """
 
+import asyncio
 import tempfile
 import unittest.mock
 from pathlib import Path
@@ -719,7 +720,10 @@ async def test_fetch_survives_a_failed_session_rebuild(temp_client):  # pylint: 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("status", [200, 404])
-async def test_cache_url_keys_the_entry_instead_of_url(temp_client, status: int) -> None:  # pylint: disable=redefined-outer-name
+async def test_cache_url_keys_the_entry_instead_of_url(
+    temp_client: nowplaying.datacache.client.DataCacheClient,  # pylint: disable=redefined-outer-name
+    status: int,
+) -> None:
     """the fetch goes to url, but both hits and negative hits are keyed by cache_url"""
     fetch_url = "https://example.com/json/secretkey/search.php?s=x"
     cache_url = "https://example.com/json/search.php?s=x"
@@ -748,15 +752,77 @@ async def test_cache_url_keys_the_entry_instead_of_url(temp_client, status: int)
     assert stored.status_code == status
 
 
-def test_cache_url_rejects_queued_requests() -> None:
-    """queued params are persisted, so a secret-bearing url must not be queued"""
-    with pytest.raises(ValueError):
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("cache_url", "immediate", "mutate"),
+    [
+        ("", True, False),
+        ("https://example.com/json/a", False, False),
+        ("https://example.com/json/a", True, True),
+    ],
+    ids=["empty-cache-url", "queued", "queued-after-construction"],
+)
+async def test_cache_url_refused_where_the_secret_would_persist(  # pylint: disable=redefined-outer-name
+    temp_client: nowplaying.datacache.client.DataCacheClient,
+    cache_url: str,
+    immediate: bool,
+    mutate: bool,
+) -> None:
+    """an empty cache_url, or one on a queued request, must neither fetch, store nor queue"""
+    fetch_url = "https://example.com/json/secretkey/a"
+    request = nowplaying.datacache.FetchRequest(
+        url=fetch_url,
+        cache_url=cache_url,
+        identifier="wnpmockartist",
+        data_type="api_response",
+        provider="test",
+        ttl_seconds=3600,
+        immediate=immediate,
+    )
+    if mutate:
+        request.immediate = False
+
+    with respx.mock(using="httpcore2", assert_all_called=False) as mock_responses:
+        route = mock_responses.get(fetch_url).mock(return_value=httpx.Response(200, json={}))
+        assert await temp_client.get_or_fetch(request) is None
+        assert route.call_count == 0
+
+    assert await temp_client.queue.get_next_request() is None
+    assert await temp_client.storage.retrieve_by_url(fetch_url) is None
+
+
+@pytest.mark.asyncio
+async def test_cache_url_hit_reports_the_submitted_url(
+    temp_client: nowplaying.datacache.client.DataCacheClient,  # pylint: disable=redefined-outer-name
+) -> None:
+    """on_complete is told the url the caller submitted, not the cache key"""
+    fetch_url = "https://example.com/json/secretkey/a"
+    cache_url = "https://example.com/json/a"
+    await temp_client.storage.store(
+        url=cache_url,
+        identifier="wnpmockartist",
+        data_type="api_response",
+        provider="test",
+        data_value=b"{}",
+        ttl_seconds=3600,
+    )
+    seen: list[str] = []
+
+    async def on_complete(url: str, _entry: nowplaying.datacache.CachedEntry | None) -> None:
+        seen.append(url)
+
+    result = await temp_client.get_or_fetch(
         nowplaying.datacache.FetchRequest(
-            url="https://example.com/json/secretkey/a",
-            cache_url="https://example.com/json/a",
+            url=fetch_url,
+            cache_url=cache_url,
             identifier="wnpmockartist",
             data_type="api_response",
             provider="test",
             ttl_seconds=3600,
-            immediate=False,
+            on_complete=on_complete,
         )
+    )
+    await asyncio.sleep(0)
+
+    assert result is not None
+    assert seen == [fetch_url]
