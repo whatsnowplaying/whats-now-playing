@@ -43,6 +43,18 @@ def _setup_theaudiodb_plugin_no_key(bootstrap):
     return plugin
 
 
+@pytest.mark.parametrize("code", ["de", "De", "DE"])
+def test_bio_language_code_is_case_insensitive(bootstrap, code):
+    """Use the requested biography even when the language code is lowercase."""
+    plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
+    bootstrap.cparser.setValue("theaudiodb/bio", True)
+    bootstrap.cparser.setValue("theaudiodb/bio_iso", code)
+    bootstrap.cparser.setValue("theaudiodb/bio_iso_en_fallback", False)
+    artist = {"strBiographyDE": "Deutsch", "strBiography": "English"}
+
+    assert plugin._extract_bio_data([artist], {}) == "Deutsch"
+
+
 @pytest.mark.live("theaudiodb")
 @pytest.mark.asyncio
 async def test_theaudiodb_artist_name_correction(bootstrap):

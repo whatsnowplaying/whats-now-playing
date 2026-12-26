@@ -127,7 +127,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         ):
             return ""
 
-        lang1 = self.config.cparser.value("theaudiodb/bio_iso")
+        lang1 = (self.config.cparser.value("theaudiodb/bio_iso") or "").upper()
         bio = ""
 
         for artdata in extradata:
@@ -136,7 +136,7 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
 
             if f"strBiography{lang1}" in artdata:
                 bio += self._filter(artdata[f"strBiography{lang1}"])
-            elif lang1 and lang1.upper() == "EN" and artdata.get("strBiography"):
+            elif lang1 == "EN" and artdata.get("strBiography"):
                 # strBiography (no suffix) is TheAudioDB's English bio field;
                 # strBiographyEN is absent from most entries
                 bio += self._filter(artdata["strBiography"])
