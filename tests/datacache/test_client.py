@@ -715,3 +715,48 @@ async def test_fetch_survives_a_failed_session_rebuild(temp_client):  # pylint: 
 
     assert not result.ok
     assert result.terminal, "a failed rebuild is not worth retrying"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 404])
+async def test_cache_url_keys_the_entry_instead_of_url(temp_client, status: int) -> None:  # pylint: disable=redefined-outer-name
+    """the fetch goes to url, but both hits and negative hits are keyed by cache_url"""
+    fetch_url = "https://example.com/json/secretkey/search.php?s=x"
+    cache_url = "https://example.com/json/search.php?s=x"
+    request = nowplaying.datacache.FetchRequest(
+        url=fetch_url,
+        cache_url=cache_url,
+        identifier="wnpmockartist",
+        data_type="api_response",
+        provider="test",
+        ttl_seconds=3600,
+        negative_ttl=300,
+        retries=0,
+    )
+
+    with respx.mock(using="httpcore2") as mock_responses:
+        route = mock_responses.get(fetch_url).mock(
+            return_value=httpx.Response(status, json={"ok": True})
+        )
+        await temp_client.get_or_fetch(request)
+        await temp_client.get_or_fetch(request)
+        assert route.call_count == 1
+
+    assert await temp_client.storage.retrieve_by_url(fetch_url) is None
+    stored = await temp_client.storage.retrieve_by_url(cache_url)
+    assert stored is not None
+    assert stored.status_code == status
+
+
+def test_cache_url_rejects_queued_requests() -> None:
+    """queued params are persisted, so a secret-bearing url must not be queued"""
+    with pytest.raises(ValueError):
+        nowplaying.datacache.FetchRequest(
+            url="https://example.com/json/secretkey/a",
+            cache_url="https://example.com/json/a",
+            identifier="wnpmockartist",
+            data_type="api_response",
+            provider="test",
+            ttl_seconds=3600,
+            immediate=False,
+        )

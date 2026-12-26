@@ -15,6 +15,7 @@ from utils_artistextras import (
 )
 
 import nowplaying.artistextras.theaudiodb
+import nowplaying.config
 import nowplaying.datacache
 from nowplaying.artistextras.theaudiodb import DEFAULT_THEAUDIODB_API_KEY
 
@@ -541,3 +542,64 @@ async def test_theaudiodb_live_coverart(bootstrap):  # pylint: disable=redefined
     assert await datacache_image_available(
         nowplaying.datacache.get_client(), identifier, "front_cover"
     ), "Expected cover art to be queued or cached"
+
+
+PRIVATE_TADB_KEY = "9876543"
+PRIVATE_TADB_SEARCH = "search.php?s=wnp%20mock%20artist"
+
+
+@pytest.mark.asyncio
+async def test_theaudiodb_apikey_not_written_to_cache(
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_datacache_client: nowplaying.datacache.DataCacheClient,
+) -> None:  # pylint: disable=redefined-outer-name
+    """a private API key travels in the URL path but must never reach the datacache"""
+    plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
+    url = f"https://theaudiodb.com/api/v1/json/{PRIVATE_TADB_KEY}/{PRIVATE_TADB_SEARCH}"
+
+    with respx.mock(using="httpcore2") as mock_http:
+        mock_http.get(url).mock(
+            return_value=httpx.Response(200, json={"artists": [{"strArtist": "WNP Mock Artist"}]})
+        )
+        await plugin._fetch_cached(  # pylint: disable=protected-access
+            PRIVATE_TADB_KEY, PRIVATE_TADB_SEARCH, "wnpmockartist"
+        )
+
+    stored = await isolated_datacache_client.storage.retrieve_by_url(
+        f"https://theaudiodb.com/api/v1/json/{PRIVATE_TADB_SEARCH}"
+    )
+    assert stored is not None and stored.status_code == 200
+    cachedir = isolated_datacache_client.storage.database_path.parent
+    for path in (path for path in cachedir.rglob("*") if path.is_file()):
+        assert PRIVATE_TADB_KEY.encode() not in path.read_bytes(), path
+
+
+@pytest.mark.asyncio
+async def test_theaudiodb_rejected_key_not_cached(
+    bootstrap: nowplaying.config.ConfigFile,
+    isolated_datacache_client: nowplaying.datacache.DataCacheClient,  # pylint: disable=unused-argument
+) -> None:  # pylint: disable=redefined-outer-name
+    """a 404 from a bad key must not block the same lookup once the key is fixed"""
+    plugin = _setup_theaudiodb_plugin_no_key(bootstrap)
+    bad_url = f"https://theaudiodb.com/api/v1/json/1111111/{PRIVATE_TADB_SEARCH}"
+    good_url = f"https://theaudiodb.com/api/v1/json/{PRIVATE_TADB_KEY}/{PRIVATE_TADB_SEARCH}"
+
+    with respx.mock(using="httpcore2") as mock_http:
+        mock_http.get(bad_url).mock(
+            side_effect=lambda _: httpx.Response(404, json={"Message": "Not found"})
+        )
+        good = mock_http.get(good_url).mock(
+            return_value=httpx.Response(200, json={"artists": [{"strArtist": "WNP Mock Artist"}]})
+        )
+        assert (
+            await plugin._fetch_cached(  # pylint: disable=protected-access
+                "1111111", PRIVATE_TADB_SEARCH, "wnpmockartist"
+            )
+            is None
+        )
+        result = await plugin._fetch_cached(  # pylint: disable=protected-access
+            PRIVATE_TADB_KEY, PRIVATE_TADB_SEARCH, "wnpmockartist"
+        )
+
+    assert good.call_count == 1
+    assert result == {"artists": [{"strArtist": "WNP Mock Artist"}]}

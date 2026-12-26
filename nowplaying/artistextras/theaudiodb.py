@@ -49,13 +49,17 @@ class Plugin(nowplaying.artistextras.ArtistExtrasPlugin):
         result = await nowplaying.datacache.get_client().get_or_fetch(
             nowplaying.datacache.FetchRequest(
                 url=url,
+                # the key is in the path; keep it out of the cache
+                cache_url=f"{_THEAUDIODB_BASE}/{api}",
                 identifier=artist_name,
                 data_type="api_response",
                 provider="theaudiodb",
                 timeout=self.calculate_delay(),
                 retries=3,
+                # No negative_ttl: TheAudioDB answers a miss with 200 and a null list,
+                # and its 404 means a rejected key, which must not outlive the fix
+                # now that the cache key no longer contains the key.
                 ttl_seconds=_THEAUDIODB_TTL,
-                negative_ttl=24 * 3600,
             )
         )
         if result is None:
