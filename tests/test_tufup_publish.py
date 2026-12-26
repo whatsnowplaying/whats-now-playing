@@ -88,6 +88,8 @@ def test_publish_sets_required(tufup_env: TufupEnv, required: bool) -> None:
     assert _required_flags(repo_dir) == {"6.0.0": required}
 
 
+# signs through cryptography, which macOS CI compiles
+@pytest.mark.macos
 def test_publish_marks_existing_release_required(tufup_env: TufupEnv) -> None:
     """--required marks one version, no flag keeps the mark, --not-required clears it"""
     tool, repo_dir, keys_dir, bundle = tufup_env
