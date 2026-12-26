@@ -1,0 +1,94 @@
+# macOS testing on CircleCI, mirroring testing-macos in
+# .github/workflows/testing.yaml while GitHub's macOS arm64 runners
+# are short on capacity.  API keys come from the wnp-api-keys
+# context; tests that need one skip without it.
+# yamllint disable rule:line-length
+---
+
+version: 2.1
+
+jobs:
+  testing-macos:
+    macos:
+      xcode: 16.4.0  # macOS 15, matching the release builds
+    resource_class: m4pro.medium
+    environment:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - checkout
+      - run:
+          name: fetch tags for versioningit
+          command: git fetch --tags --force
+      - run:
+          name: show toolchain
+          command: |
+            sw_vers
+            uname -m
+            brew --version
+      - run:
+          name: install homebrew dependencies
+          command: brew install python@3.12 pkg-config icu4c
+      - run:
+          name: install python dependencies
+          command: |
+            export PATH="$(brew --prefix)/opt/icu4c/bin:$(brew --prefix)/opt/icu4c/sbin:$PATH"
+            export PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}:$(brew --prefix)/opt/icu4c/lib/pkgconfig"
+            "$(brew --prefix python@3.12)/bin/python3.12" -m venv /tmp/venv
+            source /tmp/venv/bin/activate
+            python --version
+            python -m pip install --upgrade pip
+            pip install -e ".[test,osspecials,dev]"
+      - run:
+          name: special dependencies
+          command: |
+            source /tmp/venv/bin/activate
+            python -m vendoring sync
+            versioningit --write
+            python tools/setupnltk.py
+            pyside6-rcc nowplaying/resources/settings.qrc > nowplaying/qtrc.py
+      - run:
+          name: datacache key
+          command: |
+            date +%Y-%U > /tmp/datacache-key
+            find nowplaying/datacache -type f -print0 | sort -z | xargs -0 shasum >> /tmp/datacache-key
+      - restore_cache:
+          keys:
+            - datacache-macos-{{ .Branch }}-{{ checksum "/tmp/datacache-key" }}
+      - run:
+          name: tests
+          no_output_timeout: 30m
+          command: |
+            if [[ -n "${ACOUSTID_TEST_APIKEY:-}" ]]; then
+              pushd /tmp
+              curl --location --output fpcalc.tgz \
+                https://github.com/acoustid/chromaprint/releases/download/v1.5.1/chromaprint-fpcalc-1.5.1-macos-arm64.tar.gz
+              echo "9c5d9565d2396dbcf0e1d797e1ffdf1e19242f3bed88ac3200e144286b57ede6  fpcalc.tgz" | shasum -a 256 -c -
+              tar xvpf fpcalc.tgz
+              export FPCALC=/tmp/chromaprint-fpcalc-1.5.1-macos-arm64/fpcalc
+              popd
+            fi
+            source /tmp/venv/bin/activate
+            pytest --durations=40 --junit-xml=test-results/junit-macos.xml -s tests
+            coverage xml
+      - save_cache:
+          key: datacache-macos-{{ .Branch }}-{{ checksum "/tmp/datacache-key" }}
+          paths:
+            - ~/Library/Caches/whatsnowplaying/testsuite/datacache
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: test-results
+      - store_artifacts:
+          path: coverage.xml
+
+workflows:
+  testing:
+    # macOS minutes are scarce; only spend them on pipelines started by the maintainer or Renovate
+    when:
+      or:
+        - equal: [aw-was-here, << pipeline.event.provider_login >>]
+        - equal: ["renovate[bot]", << pipeline.event.provider_login >>]
+    jobs:
+      - testing-macos:
+          context: wnp-api-keys
