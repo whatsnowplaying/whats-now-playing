@@ -264,3 +264,51 @@ class MockItem:
 
     def text(self):
         return "serato"
+
+
+# each master checkbox, the key it loads from, and the widgets its toggled signal enables
+MASTER_CHECKBOXES = {
+    "artistextras": (
+        "artistextras_checkbox",
+        "artistextras/enabled",
+        [
+            "missingfanart_checkbox",
+            "missinglogos_checkbox",
+            "missingthumbs_checkbox",
+            "missingcoverart_label",
+            "coverart_combobox",
+            "fanart_spin",
+            "banners_spin",
+            "sizelimit_spin",
+            "logos_spin",
+            "thumbnails_spin",
+            "processes_spin",
+            "fanartdelay_spin",
+        ],
+    ),
+    "filter": ("stripextras_checkbox", "settings/stripextras", ["filter_tabs"]),
+}
+
+
+@pytest.mark.parametrize("page", MASTER_CHECKBOXES)
+@pytest.mark.parametrize("enabled", [True, False])
+def test_settingsui_dependents_follow_master_checkbox(
+    bootstrap: nowplaying.config.ConfigFile,
+    qtbot: pytestqt.qtbot.QtBot,
+    page: str,
+    enabled: bool,
+) -> None:
+    """dependents are usable exactly when their master box is ticked, on open and on toggle"""
+    checkbox, key, dependents = MASTER_CHECKBOXES[page]
+    bootstrap.cparser.setValue(key, enabled)
+    settingsui = nowplaying.settingsui.SettingsUI(tray=MockTray(bootstrap))
+    qtbot.addWidget(settingsui.qtui)
+    widget = settingsui.widgets[page]
+
+    def states() -> dict[str, bool]:
+        return {name: widget.findChild(QWidget, name).isEnabled() for name in dependents}
+
+    assert states() == dict.fromkeys(dependents, enabled)
+
+    widget.findChild(QWidget, checkbox).setChecked(not enabled)
+    assert states() == dict.fromkeys(dependents, not enabled)
