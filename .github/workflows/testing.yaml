@@ -121,12 +121,17 @@ jobs:
         id: week
         shell: bash
         run: echo "stamp=$(date +%Y-%U)" >> "$GITHUB_OUTPUT"
+      # a new key per run, restored by week prefix, so each run (pass or fail)
+      # adds what it fetched; cache entries cannot be overwritten
       - name: restore datacache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        id: datacache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~\AppData\Local\whatsnowplaying\testsuite\cache\datacache
-          key: datacache-${{ runner.os }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}
+          key: datacache-${{ runner.os }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: datacache-${{ runner.os }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}-
       - name: tests
+        id: tests
         shell: bash
         run: |
           if [[ -n "${ACOUSTID_TEST_APIKEY}" ]]; then
@@ -141,6 +146,12 @@ jobs:
           fi
           pytest --durations=40 --junit-xml=junit-windows.xml -s tests
           coverage xml
+      - name: save datacache
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~\AppData\Local\whatsnowplaying\testsuite\cache\datacache
+          key: ${{ steps.datacache.outputs.cache-primary-key }}
       - name: artifact windows test
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
@@ -160,6 +171,8 @@ jobs:
     permissions:
       contents: read
     strategy:
+      # a failed cell would otherwise cancel the other before it saves the datacache
+      fail-fast: false
       matrix:
         # Ends of the requires-python range only.  3.12 is what the build
         # workflows ship and what testing-win already runs, so a Linux cell
@@ -229,12 +242,17 @@ jobs:
       - name: get week stamp
         id: week
         run: echo "stamp=$(date +%Y-%U)" >> "$GITHUB_OUTPUT"
+      # a new key per run, restored by week prefix, so each run (pass or fail)
+      # adds what it fetched; cache entries cannot be overwritten
       - name: restore datacache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        id: datacache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.cache/whatsnowplaying/testsuite/datacache
-          key: datacache-${{ runner.os }}-${{ matrix.python }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}
+          key: datacache-${{ runner.os }}-${{ matrix.python }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: datacache-${{ runner.os }}-${{ matrix.python }}-${{ steps.week.outputs.stamp }}-${{ hashFiles('nowplaying/datacache/**') }}-
       - name: tests
+        id: tests
         shell: bash
         run: |
           if [[ -n "${ACOUSTID_TEST_APIKEY}" ]]; then
@@ -246,6 +264,12 @@ jobs:
           source /tmp/venv/bin/activate
           pytest --durations=40 --junit-xml=junit-linux-${{ matrix.python }}.xml -s
           coverage xml
+      - name: save datacache
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/whatsnowplaying/testsuite/datacache
+          key: ${{ steps.datacache.outputs.cache-primary-key }}
       - name: artifact linux test
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
