@@ -5,6 +5,7 @@ import socket
 from unittest.mock import MagicMock, patch
 
 import pytest
+import zeroconf
 
 import nowplaying.mdns_discovery
 
@@ -301,3 +302,25 @@ async def test_discover_keeps_remote_service():
     # Remote service should not be filtered
     assert len(services) == 1
     assert services[0].addresses == ["192.168.1.100"]
+
+
+@pytest.mark.macos
+def test_zeroconf_resolves_a_service_over_loopback() -> None:
+    """zeroconf compiles from source on macOS CI; prove the build answers on a socket"""
+    service_type = "_wnptest._tcp.local."
+    name = f"wnp-loopback-test.{service_type}"
+    with zeroconf.Zeroconf(interfaces=["127.0.0.1"]) as advertiser:
+        advertiser.register_service(
+            zeroconf.ServiceInfo(
+                service_type,
+                name,
+                addresses=[socket.inet_aton("127.0.0.1")],
+                port=8899,
+                server="wnp-loopback-test.local.",
+            )
+        )
+        # started after the announcements, so it must query and get an answer
+        with zeroconf.Zeroconf(interfaces=["127.0.0.1"]) as resolver:
+            info = resolver.get_service_info(service_type, name, timeout=5000)
+    assert info is not None
+    assert info.port == 8899

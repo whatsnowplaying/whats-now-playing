@@ -1,0 +1,64 @@
+# yamllint disable rule:line-length
+---
+name: Install Homebrew icu4c
+description: >
+  Install icu4c through Homebrew, restoring an earlier build from the
+  Actions cache on Intel, where Homebrew has no bottles and compiling
+  takes about 7 minutes.  Arm images already have it.  Leaves icu4c
+  under $(brew --prefix)/opt/icu4c.
+
+runs:
+  using: composite
+  steps:
+    - name: icu4c cache key
+      id: key
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        ICU_FORMULA: icu4c@79
+      run: |
+        prefix=$(brew --prefix)
+        version=$(brew info --json=v2 "$ICU_FORMULA" | python3 -c \
+          'import json, sys; f = json.load(sys.stdin)["formulae"][0]; print("%s_%s" % (f["versions"]["stable"], f["revision"]))')
+        macos=$(sw_vers -productVersion | cut -d. -f1)
+        {
+          echo "formula=$ICU_FORMULA"
+          echo "prefix=$prefix"
+          echo "cellar=$prefix/Cellar/$ICU_FORMULA"
+          echo "key=$ICU_FORMULA-$version-macos$macos-$(uname -m)"
+        } >> "$GITHUB_OUTPUT"
+    - name: restore icu4c
+      id: restore
+      # Release builds sign what they bundle, so they compile it themselves.
+      if: runner.arch == 'X64' && github.ref_type != 'tag'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.cellar }}
+        key: ${{ steps.key.outputs.key }}
+    - name: build icu4c
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        ICU_FORMULA: ${{ steps.key.outputs.formula }}
+      run: brew install "$ICU_FORMULA"
+    - name: save icu4c
+      if: runner.arch == 'X64' && github.ref_type != 'tag' && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.cellar }}
+        key: ${{ steps.key.outputs.key }}
+    # The cache holds only the keg, not the opt links its dylibs and the
+    # workflows' PATH/PKG_CONFIG_PATH resolve through.
+    - name: link icu4c
+      shell: bash
+      env:
+        ICU_FORMULA: ${{ steps.key.outputs.formula }}
+        PREFIX: ${{ steps.key.outputs.prefix }}
+        CELLAR: ${{ steps.key.outputs.cellar }}
+      run: |
+        keg=$(find "$CELLAR" -mindepth 1 -maxdepth 1 -type d | head -1)
+        mkdir -p "$PREFIX/opt"
+        [ -e "$PREFIX/opt/$ICU_FORMULA" ] || ln -s "$keg" "$PREFIX/opt/$ICU_FORMULA"
+        ln -sfn "$ICU_FORMULA" "$PREFIX/opt/icu4c"
+        "$PREFIX/opt/icu4c/bin/icuinfo" | grep -i "version"

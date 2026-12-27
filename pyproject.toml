@@ -93,6 +93,7 @@ testpaths = ["tests-qt", "tests"]
 markers = [
   "serato3settings: custom settings for older serato",
   "templatesettings: custom settings for templates",
+  "macos: the macOS CI job runs only these",
 ]
 qt_api = "pyside6"
 #log_cli = true
