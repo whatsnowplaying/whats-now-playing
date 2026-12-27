@@ -5,6 +5,8 @@
 
 # pylint: disable=redefined-outer-name, too-few-public-methods, missing-function-docstring, no-self-use
 
+import pytest
+import pytestqt.qtbot
 from PySide6.QtCore import Qt  # pylint: disable=import-error, no-name-in-module
 from PySide6.QtGui import QAction  # pylint: disable=import-error, no-name-in-module
 from PySide6.QtWidgets import (  # pylint: disable=import-error, no-name-in-module
@@ -13,6 +15,7 @@ from PySide6.QtWidgets import (  # pylint: disable=import-error, no-name-in-modu
     QWidget,
 )
 
+import nowplaying.config
 import nowplaying.settingsui  # pylint: disable=import-error
 from nowplaying.settings.tabs import SettingsTabWidget
 
@@ -237,3 +240,53 @@ class MockItem:
 
     def text(self):
         return "serato"
+
+
+# each master checkbox, the key it loads from, and the widgets its toggled signal enables
+MASTER_CHECKBOXES = {
+    "artistextras": (
+        "artistextras_checkbox",
+        "artistextras/enabled",
+        [
+            "missingfanart_checkbox",
+            "missinglogos_checkbox",
+            "missingthumbs_checkbox",
+            "missingcoverart_label",
+            "coverart_combobox",
+            "fanart_lineedit",
+            "banners_lineedit",
+            "cachesize_lineedit",
+            "logos_lineedit",
+            "thumbnails_lineedit",
+            "processes_lineedit",
+            "fanartdelay_lineedit",
+            "prioritizenetworkart_checkbox",
+            "bandwidth_lineedit",
+        ],
+    ),
+    "filter": ("stripextras_checkbox", "settings/stripextras", ["filter_tabs"]),
+}
+
+
+@pytest.mark.parametrize("page", MASTER_CHECKBOXES)
+@pytest.mark.parametrize("enabled", [True, False])
+def test_settingsui_dependents_follow_master_checkbox(
+    bootstrap: nowplaying.config.ConfigFile,
+    qtbot: pytestqt.qtbot.QtBot,
+    page: str,
+    enabled: bool,
+) -> None:
+    """dependents are usable exactly when their master box is ticked, on open and on toggle"""
+    checkbox, key, dependents = MASTER_CHECKBOXES[page]
+    bootstrap.cparser.setValue(key, enabled)
+    settingsui = nowplaying.settingsui.SettingsUI(tray=MockTray(bootstrap))
+    qtbot.addWidget(settingsui.qtui)
+    widget = settingsui.widgets[page]
+
+    def states() -> dict[str, bool]:
+        return {name: widget.findChild(QWidget, name).isEnabled() for name in dependents}
+
+    assert states() == dict.fromkeys(dependents, enabled)
+
+    widget.findChild(QWidget, checkbox).setChecked(not enabled)
+    assert states() == dict.fromkeys(dependents, not enabled)
