@@ -144,6 +144,7 @@ def test_macos_rosetta_subprocess_error_returns_not_translated():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.macos
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS only")
 def test_real_macos_platform_detection():
     """Live PlatformDetector run on macOS.
