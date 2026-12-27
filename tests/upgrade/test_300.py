@@ -8,6 +8,7 @@ import string
 import sys
 import tempfile
 
+import pytest
 from PySide6.QtCore import (  # pylint: disable=no-name-in-module
     QCoreApplication,
     QSettings,
@@ -18,6 +19,8 @@ import nowplaying.upgrades.config  # pylint: disable=import-error
 import nowplaying.utils.config_json  # pylint: disable=import-error
 import nowplaying.version  # pylint: disable=no-member,import-error,no-name-in-module
 import tests.utils_prefs  # pylint: disable=import-error
+
+pytestmark = pytest.mark.macos
 
 
 def make_fake_300_config(fakestr):

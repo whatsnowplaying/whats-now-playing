@@ -10,12 +10,26 @@ import tempfile
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiosqlite
+import normality
 import pytest
 import pytest_asyncio
 from freezegun import freeze_time
 
 import nowplaying.guessgame
 import nowplaying.utils.sqlite
+
+
+@pytest.mark.macos
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Мумий Тролль", "Mumij Troll'"),
+        ("坂本龍一", "ban ben long yi"),
+    ],
+)
+def test_icu_transliterates_non_latin_scripts(text: str, expected: str) -> None:
+    """PyICU builds against Homebrew's icu4c on macOS; run its transliteration rules"""
+    assert normality.ascii_text(text) == expected
 
 
 @pytest_asyncio.fixture

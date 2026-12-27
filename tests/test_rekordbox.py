@@ -731,6 +731,7 @@ async def test_a_corrected_key_recovers_without_a_restart(rekordbox_plugin):
         assert rekordbox_plugin.status().health is nowplaying.inputs.InputHealth.STARTING
 
 
+@pytest.mark.macos
 @pytest.mark.asyncio
 async def test_a_bad_key_still_leaves_the_watcher_running(rekordbox_plugin):
     """The directory to watch comes from options.json, not from decrypting anything.
@@ -753,7 +754,7 @@ async def test_a_bad_key_still_leaves_the_watcher_running(rekordbox_plugin):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("polling", [False, True])
+@pytest.mark.parametrize("polling", [pytest.param(False, marks=pytest.mark.macos), True])
 async def test_a_missing_library_waits_instead_of_raising(bootstrap, tmp_path, polling):  # pylint: disable=redefined-outer-name
     """start() must not raise for a library that is not there.
 
