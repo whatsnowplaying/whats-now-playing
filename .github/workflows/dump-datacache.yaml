@@ -1,0 +1,60 @@
+# TEMPORARY: export two datacache entries for inspection; remove before merge
+# yamllint disable rule:line-length
+---
+name: dump-datacache
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - ci/save-datacache-on-failure
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    env:
+      PREFIX: datacache-Linux-3.14-2026-52-8ace3edeabce5f5ebf62daac5cf86f15484de14d95805dd15c30aeb5b967c4e1-52172023430
+    steps:
+      # the restore path must match the saved path, so restore each in turn
+      - name: restore attempt 1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/whatsnowplaying/testsuite/datacache
+          key: ${{ env.PREFIX }}-1
+          fail-on-cache-miss: true
+      - name: stash attempt 1
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          mv ~/.cache/whatsnowplaying/testsuite/datacache "$RUNNER_TEMP/out/attempt1"
+      - name: restore attempt 2
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/whatsnowplaying/testsuite/datacache
+          key: ${{ env.PREFIX }}-2
+          fail-on-cache-miss: true
+      - name: stash attempt 2
+        run: mv ~/.cache/whatsnowplaying/testsuite/datacache "$RUNNER_TEMP/out/attempt2"
+      # refuse to publish if any API key appears anywhere in the dump
+      - name: check for secrets
+        env:
+          K1: ${{ secrets.ACOUSTID_TEST_APIKEY }}
+          K2: ${{ secrets.DISCOGS_API_KEY }}
+          K3: ${{ secrets.FANARTTV_API_KEY }}
+          K4: ${{ secrets.THEAUDIODB_API_KEY }}
+          K5: ${{ secrets.LASTFM_API_KEY }}
+        run: |
+          for k in "$K1" "$K2" "$K3" "$K4" "$K5"; do
+            [ -n "$k" ] || continue
+            if grep -rFqa -- "$k" "$RUNNER_TEMP/out"; then
+              echo "a secret appears in the dump; not uploading"
+              exit 1
+            fi
+          done
+      - name: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: datacache-dump
+          path: ${{ runner.temp }}/out
+          retention-days: 1
