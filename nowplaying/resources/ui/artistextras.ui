@@ -114,7 +114,11 @@
      <item row="0" column="1">
       <layout class="QHBoxLayout" name="banners_layout">
        <item>
-        <widget class="QLineEdit" name="banners_lineedit"/>
+        <widget class="QLineEdit" name="banners_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -141,7 +145,11 @@
      <item row="1" column="1">
       <layout class="QHBoxLayout" name="logos_layout">
        <item>
-        <widget class="QLineEdit" name="logos_lineedit"/>
+        <widget class="QLineEdit" name="logos_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -168,7 +176,11 @@
      <item row="2" column="1">
       <layout class="QHBoxLayout" name="thumbnails_layout">
        <item>
-        <widget class="QLineEdit" name="thumbnails_lineedit"/>
+        <widget class="QLineEdit" name="thumbnails_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -195,7 +207,11 @@
      <item row="3" column="1">
       <layout class="QHBoxLayout" name="fanart_layout">
        <item>
-        <widget class="QLineEdit" name="fanart_lineedit"/>
+        <widget class="QLineEdit" name="fanart_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -222,7 +238,11 @@
      <item row="4" column="1">
       <layout class="QHBoxLayout" name="processes_layout">
        <item>
-        <widget class="QLineEdit" name="processes_lineedit"/>
+        <widget class="QLineEdit" name="processes_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -249,7 +269,11 @@
      <item row="5" column="1">
       <layout class="QHBoxLayout" name="sizelimit_layout">
        <item>
-        <widget class="QLineEdit" name="cachesize_lineedit"/>
+        <widget class="QLineEdit" name="cachesize_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -276,7 +300,11 @@
      <item row="6" column="1">
       <layout class="QHBoxLayout" name="fanartdelay_layout">
        <item>
-        <widget class="QLineEdit" name="fanartdelay_lineedit"/>
+        <widget class="QLineEdit" name="fanartdelay_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -303,7 +331,11 @@
      <item row="7" column="1">
       <layout class="QHBoxLayout" name="bandwidth_layout">
        <item>
-        <widget class="QLineEdit" name="bandwidth_lineedit"/>
+        <widget class="QLineEdit" name="bandwidth_lineedit">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer>
@@ -326,6 +358,9 @@
     <layout class="QHBoxLayout" name="missingcoverart_layout">
      <item>
       <widget class="QLabel" name="missingcoverart_label">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Use album coverart for missing:</string>
        </property>
@@ -333,6 +368,9 @@
      </item>
      <item>
       <widget class="QCheckBox" name="missingfanart_checkbox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Fanart</string>
        </property>
@@ -343,6 +381,9 @@
      </item>
      <item>
       <widget class="QCheckBox" name="missinglogos_checkbox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Logos</string>
        </property>
@@ -353,6 +394,9 @@
      </item>
      <item>
       <widget class="QCheckBox" name="missingthumbs_checkbox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Thumbnails</string>
        </property>
@@ -386,7 +430,11 @@
       </widget>
      </item>
      <item>
-      <widget class="QComboBox" name="coverart_combobox"/>
+      <widget class="QComboBox" name="coverart_combobox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+      </widget>
      </item>
      <item>
       <spacer>
@@ -415,6 +463,9 @@
    </item>
    <item>
     <widget class="QCheckBox" name="prioritizenetworkart_checkbox">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <property name="text">
       <string>Prefer network cover art (use embedded as fallback if none found)</string>
      </property>
