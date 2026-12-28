@@ -29,7 +29,7 @@ env:
 jobs:
   testing-macos:
     # Intel: arm runners are kept for tagged and manual builds.
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 60
     permissions:
       contents: read
