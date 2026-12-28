@@ -56,6 +56,9 @@
    </item>
    <item>
     <widget class="QTabWidget" name="filter_tabs">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <property name="currentIndex">
       <number>0</number>
      </property>
