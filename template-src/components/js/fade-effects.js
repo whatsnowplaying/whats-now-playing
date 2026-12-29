@@ -6,8 +6,8 @@ const originalUpdateDisplay = updateDisplay;
 
 // Override updateDisplay with fade effects
 updateDisplay = function(metadata) {
-    // Drop any fade still queued from the previous track
-    $('#titlecard').stop(true).hide();
+    // Drop the previous track's fade, including a pending delay() timer
+    $('#titlecard').finish().hide();
 
     // Call the original display function
     originalUpdateDisplay(metadata);
