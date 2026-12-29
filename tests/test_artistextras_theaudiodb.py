@@ -49,7 +49,7 @@ def test_bio_language_code_is_case_insensitive(bootstrap, code):
     bootstrap.cparser.setValue("theaudiodb/bio", True)
     bootstrap.cparser.setValue("theaudiodb/bio_iso", code)
     bootstrap.cparser.setValue("theaudiodb/bio_iso_en_fallback", False)
-    artist = {"strBiographyDE": "Deutsch", "strBiography": "English"}
+    artist = {"strArtist": "WNP Mock Artist", "strBiographyDE": "Deutsch", "strBiography": "English"}
 
     assert plugin._extract_bio_data([artist], {}) == "Deutsch"
 
