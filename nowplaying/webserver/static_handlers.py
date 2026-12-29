@@ -159,9 +159,10 @@ class StaticContentHandler:  # pylint: disable=too-many-public-methods
             return web.Response(status=404, text="Template not found")
 
         config = request.app[self.config_key]
-        # Resolve through the template chain: synced -> user -> bundled stock.
+        # Resolve through the template chain: user -> synced -> bundled stock,
+        # then retired 5.x names to their successor.
         # Escape attempts are rejected per-root inside resolve_template().
-        template_path = nowplaying.utils.templatepaths.resolve_template(config, template_name)
+        template_path = nowplaying.utils.templatepaths.resolve_web_template(config, template_name)
         if not template_path:
             logging.debug("Cannot resolve %s as a template", template_name)
             return web.Response(status=404, text="Template not found")

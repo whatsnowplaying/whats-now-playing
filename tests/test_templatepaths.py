@@ -8,6 +8,7 @@ import sys
 
 import pytest
 
+import nowplaying.config
 from nowplaying.utils import templatepaths
 
 
@@ -155,3 +156,30 @@ def test_is_user_template(chaincfg):
     assert not templatepaths.is_user_template(chaincfg, synced)
     bundled = templatepaths.resolve_template(chaincfg, "twitch/track.txt")
     assert not templatepaths.is_user_template(chaincfg, bundled)
+
+
+@pytest.mark.parametrize("name", sorted(templatepaths.RETIRED_TEMPLATES))
+def test_resolve_web_template_retired_serves_successor(
+    chaincfg: nowplaying.config.ConfigFile, name: str
+) -> None:
+    """a retired name with no file anywhere resolves to its shipping successor"""
+    assert templatepaths.resolve_template(chaincfg, name) is None
+    successor = templatepaths.resolve_template(chaincfg, templatepaths.RETIRED_TEMPLATES[name])
+    assert successor
+    assert templatepaths.resolve_web_template(chaincfg, name) == successor
+
+
+@pytest.mark.parametrize("subdir", ["", "web", "synced"])
+def test_resolve_web_template_user_file_beats_successor(
+    chaincfg: nowplaying.config.ConfigFile, subdir: str
+) -> None:
+    """a file carrying a retired name is served instead of the successor"""
+    name = "ws-basicblack.htm"
+    user_copy = chaincfg.templatedir / subdir / name
+    user_copy.write_text("user version")
+    assert templatepaths.resolve_web_template(chaincfg, name) == user_copy
+
+
+def test_resolve_web_template_unknown_name(chaincfg: nowplaying.config.ConfigFile) -> None:
+    """a name that is neither shipping nor retired does not resolve"""
+    assert templatepaths.resolve_web_template(chaincfg, "ws-no-such-template.htm") is None

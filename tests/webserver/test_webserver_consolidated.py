@@ -102,6 +102,34 @@ async def test_webserver_static_endpoints(getwebserver, endpoint):
 
 @pytest.mark.xfail(sys.platform == "darwin", reason="timeouts on macos CI")
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "endpoint,expected_status,expected_name",
+    [
+        ("/ws-basicblack.htm", 200, "ws-basic-text"),
+        ("/ws-no-such-template.htm", 404, None),
+    ],
+)
+async def test_webserver_retired_template_route(
+    getwebserver: tuple[nowplaying.config.ConfigFile, nowplaying.db.MetadataDB],
+    endpoint: str,
+    expected_status: int,
+    expected_name: str | None,
+) -> None:
+    """a retired 5.x template URL serves its successor; unknown names still 404"""
+    config, _metadb = getwebserver
+    port = config.cparser.value("weboutput/httpport", type=int)
+    assert await wait_for_webserver_ready(port, timeout=10.0)
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"http://localhost:{port}{endpoint}", timeout=aiohttp.ClientTimeout(total=5)
+        ) as req:
+            assert req.status == expected_status
+            if expected_name:
+                assert f'"name": "{expected_name}"' in await req.text()
+
+
+@pytest.mark.xfail(sys.platform == "darwin", reason="timeouts on macos CI")
+@pytest.mark.asyncio
 async def test_webserver_vendor_route_uses_handler(
     getwebserver: tuple[nowplaying.config.ConfigFile, nowplaying.db.MetadataDB],
 ) -> None:
