@@ -59,32 +59,6 @@ _VENDOR_DIR = "vendor"
 # upgrade system, editor swap/backup files)
 _SKIP_SUFFIXES = (".new", ".swp", ".swo", "~")
 
-# pre-6.0 stock templates that no longer ship -> nearest 6.0 equivalent.
-# Applied ONCE here: config keys pointing at an unmodified (dropped) copy
-# are repointed; modified copies are carried and keep their references.
-# Post-migration these names simply do not exist anywhere.
-RETIRED_TEMPLATES = {
-    "ws-basicblack.htm": "ws-basic-text.htm",
-    "ws-basicblue.htm": "ws-basic-text.htm",
-    "ws-basicwhite.htm": "ws-basic-text.htm",
-    "ws-basicyellow.htm": "ws-basic-text.htm",
-    "ws-basic-web.htm": "ws-basic-text.htm",
-    "ws-explodeblack.htm": "ws-basic-text-explode.htm",
-    "ws-explodewhite.htm": "ws-basic-text-explode.htm",
-    "ws-slidedownup-black.htm": "ws-basic-text-slide.htm",
-    "ws-slidedownup-white.htm": "ws-basic-text-slide.htm",
-    "ws-spinblack.htm": "ws-basic-text-spin.htm",
-    "ws-spinwhite.htm": "ws-basic-text-spin.htm",
-    "ws-anime-bounce.htm": "ws-basic-text-anime-bounce.htm",
-    "ws-anime-elastic.htm": "ws-basic-text-anime-elastic.htm",
-    "ws-anime-stagger.htm": "ws-basic-text-anime-stagger.htm",
-    "ws-cover-title-artist.htm": "ws-generic-dj.htm",
-    "ws-cookie-cutter-dj.htm": "ws-generic-dj.htm",
-    "ws-unoriginal-dj-clone.htm": "ws-generic-dj.htm",
-    "ws-basic-bro-vibes.htm": "ws-generic-dj.htm",
-    "ws-webgl-particles.htm": "ws-canvas-particles.htm",
-}
-
 # fallback for a dangling htm reference with no specific successor
 _DEFAULT_HTM = "ws-basic-text.htm"
 
@@ -289,7 +263,7 @@ class TemplateDirMigration:  # pylint: disable=too-few-public-methods
                 # carried customizations and still-shipping stock resolve
                 # through the chain; the reference keeps working
                 continue
-            newname = RETIRED_TEMPLATES.get(oldname)
+            newname = nowplaying.utils.templatepaths.RETIRED_TEMPLATES.get(oldname)
             if not newname:
                 if not oldname.endswith((".htm", ".html")):
                     continue

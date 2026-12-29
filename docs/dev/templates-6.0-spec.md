@@ -196,9 +196,11 @@ Retired pre-6.0 stock templates (the superseded ws-* designs, e.g.
 `ws-basicblack.htm`) get one-time handling during migration: an unmodified
 copy is dropped and any config key referencing it is repointed to the
 nearest 6.0 equivalent (`RETIRED_TEMPLATES` in
-`nowplaying/upgrades/templates.py`); a customized copy is carried like any
-user file and keeps its references. Post-migration the retired names do
-not exist anywhere — no runtime aliases, no list entries. Users wanting an
+`nowplaying/utils/templatepaths.py`); a customized copy is carried like any
+user file and keeps its references. OBS browser-source URLs are not in
+config, so the webserver's direct template route also serves the successor
+when a retired name resolves to nothing else; a user file with that name
+still wins. Retired names get no list entries. Users wanting an
 old design back copy it from `templates_pre6` into `templates/web/` or
 rebuild it in the charts template editor.
 

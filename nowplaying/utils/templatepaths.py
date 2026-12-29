@@ -17,6 +17,7 @@ Stock content never materializes in the user's directory; presence of a
 file outside synced/ means user intent.  See docs/dev/templates-6.0-spec.md.
 """
 
+import logging
 import os
 import pathlib
 import shutil
@@ -36,6 +37,32 @@ _BARE_NAME_SUBDIRS = ("web", "plain")
 
 # full 6.0 user-layout directory set; the migration creates these
 USER_LAYOUT_SUBDIRS = ("web", "plain", "twitch", "kick", "synced", "guessgame")
+
+# pre-6.0 stock templates that no longer ship -> nearest 6.0 equivalent.
+# The layout migration repoints config keys to these once; the webserver
+# also serves the successor for a retired URL nothing else resolves, since
+# OBS browser-source URLs are not in config and cannot be repointed.
+RETIRED_TEMPLATES = {
+    "ws-basicblack.htm": "ws-basic-text.htm",
+    "ws-basicblue.htm": "ws-basic-text.htm",
+    "ws-basicwhite.htm": "ws-basic-text.htm",
+    "ws-basicyellow.htm": "ws-basic-text.htm",
+    "ws-basic-web.htm": "ws-basic-text.htm",
+    "ws-explodeblack.htm": "ws-basic-text-explode.htm",
+    "ws-explodewhite.htm": "ws-basic-text-explode.htm",
+    "ws-slidedownup-black.htm": "ws-basic-text-slide.htm",
+    "ws-slidedownup-white.htm": "ws-basic-text-slide.htm",
+    "ws-spinblack.htm": "ws-basic-text-spin.htm",
+    "ws-spinwhite.htm": "ws-basic-text-spin.htm",
+    "ws-anime-bounce.htm": "ws-basic-text-anime-bounce.htm",
+    "ws-anime-elastic.htm": "ws-basic-text-anime-elastic.htm",
+    "ws-anime-stagger.htm": "ws-basic-text-anime-stagger.htm",
+    "ws-cover-title-artist.htm": "ws-generic-dj.htm",
+    "ws-cookie-cutter-dj.htm": "ws-generic-dj.htm",
+    "ws-unoriginal-dj-clone.htm": "ws-generic-dj.htm",
+    "ws-basic-bro-vibes.htm": "ws-generic-dj.htm",
+    "ws-webgl-particles.htm": "ws-canvas-particles.htm",
+}
 
 
 def search_paths(config: "nowplaying.config.ConfigFile") -> list[pathlib.Path]:
@@ -104,6 +131,20 @@ def resolve_template(config: "nowplaying.config.ConfigFile", name: str) -> pathl
     for base in search_paths(config):
         if resolved := resolve_in_root(base, name):
             return resolved
+    return None
+
+
+def resolve_web_template(config: "nowplaying.config.ConfigFile", name: str) -> pathlib.Path | None:
+    """Resolve a template requested by URL, falling back for retired names.
+
+    Anything the chain resolves wins, including a user file that carries a
+    retired name; the successor is only served when nothing else matches.
+    """
+    if resolved := resolve_template(config, name):
+        return resolved
+    if successor := RETIRED_TEMPLATES.get(name):
+        logging.debug("Retired template %s requested; serving %s", name, successor)
+        return resolve_template(config, successor)
     return None
 
 
