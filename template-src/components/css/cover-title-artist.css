@@ -1,0 +1,21 @@
+/* Cover, Title, Artist Titlecard */
+#titlecard {
+    display: none;
+    width: 1600px;
+    max-width: calc(100% - 6px);
+    height: 300px;
+    margin: 3px;
+    float: right;
+    font-size: min(48px, 3vw);
+    font-family: sans-serif;
+    background-color: #555;
+    color: #fff;
+    text-indent: 5%;
+}
+
+#cover-image {
+    margin: 10px;
+    display: block;
+    float: left;
+    max-height: 90%;
+}
