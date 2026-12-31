@@ -11,6 +11,7 @@ on:  # yamllint disable-line rule:truthy
   workflow_call:  # yamllint disable-line rule:truthy
     inputs:
       runs-on:
+        # a runner label, or a JSON list of labels
         required: true
         type: string
       artifact-name:
@@ -23,7 +24,7 @@ on:  # yamllint disable-line rule:truthy
 
 jobs:
   build:
-    runs-on: ${{ inputs.runs-on }}
+    runs-on: ${{ startsWith(inputs.runs-on, '[') && fromJSON(inputs.runs-on) || inputs.runs-on }}
     environment: ${{ inputs.environment }}
     permissions:
       contents: read
@@ -48,6 +49,8 @@ jobs:
           fetch-depth: 0
       - name: icu4c
         uses: ./.github/actions/homebrew-icu4c
+        with:
+          restore-cache: ${{ inputs.environment == '' }}
       - name: update tags
         run: git fetch --depth=1 origin +refs/tags/*:refs/tags/*
       - name: setup python
@@ -55,7 +58,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: import signing certificate
-        if: ${{ env.MACOS_CERTIFICATE != '' }}
+        # writes to /tmp and the user's keychains, which persist on self-hosted
+        if: ${{ env.MACOS_CERTIFICATE != '' && runner.environment == 'github-hosted' }}
         env:
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
           MACOS_CERTIFICATE_PWD: ${{ secrets.MACOS_CERTIFICATE_PWD }}

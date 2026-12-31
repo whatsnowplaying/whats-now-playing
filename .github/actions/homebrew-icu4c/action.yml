@@ -7,11 +7,29 @@ description: >
   takes about 7 minutes.  Arm images already have it.  Leaves icu4c
   under $(brew --prefix)/opt/icu4c.
 
+inputs:
+  restore-cache:
+    description: Restore and save the Intel icu4c build through the Actions cache.
+    required: false
+    default: 'true'
+
 runs:
   using: composite
   steps:
+    # Self-hosted Homebrew is admin-owned and pre-provisioned: verify only.
+    - name: check icu4c
+      if: runner.environment != 'github-hosted'
+      shell: bash
+      run: |
+        icu="$(brew --prefix)/opt/icu4c"
+        if [ ! "$icu" -ef "$(brew --prefix)/opt/icu4c@79" ]; then
+          echo "::error::$icu must link to icu4c@79 on the runner"
+          exit 1
+        fi
+        "$icu/bin/icuinfo" | grep -i "version"
     - name: icu4c cache key
       id: key
+      if: runner.environment == 'github-hosted'
       shell: bash
       env:
         HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -29,21 +47,21 @@ runs:
         } >> "$GITHUB_OUTPUT"
     - name: restore icu4c
       id: restore
-      # Release builds sign what they bundle, so they compile it themselves.
-      if: runner.arch == 'X64' && github.ref_type != 'tag'
+      # Signed builds compile what they bundle themselves.
+      if: runner.environment == 'github-hosted' && runner.arch == 'X64' && github.ref_type != 'tag' && inputs.restore-cache == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
         path: ${{ steps.key.outputs.cellar }}
         key: ${{ steps.key.outputs.key }}
     - name: build icu4c
-      if: steps.restore.outputs.cache-hit != 'true'
+      if: runner.environment == 'github-hosted' && steps.restore.outputs.cache-hit != 'true'
       shell: bash
       env:
         HOMEBREW_NO_AUTO_UPDATE: '1'
         ICU_FORMULA: ${{ steps.key.outputs.formula }}
       run: brew install "$ICU_FORMULA"
     - name: save icu4c
-      if: runner.arch == 'X64' && github.ref_type != 'tag' && steps.restore.outputs.cache-hit != 'true'
+      if: runner.environment == 'github-hosted' && runner.arch == 'X64' && github.ref_type != 'tag' && inputs.restore-cache == 'true' && steps.restore.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
         path: ${{ steps.key.outputs.cellar }}
@@ -51,6 +69,7 @@ runs:
     # The cache holds only the keg, not the opt links its dylibs and the
     # workflows' PATH/PKG_CONFIG_PATH resolve through.
     - name: link icu4c
+      if: runner.environment == 'github-hosted'
       shell: bash
       env:
         ICU_FORMULA: ${{ steps.key.outputs.formula }}

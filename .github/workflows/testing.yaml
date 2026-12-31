@@ -28,7 +28,7 @@ env:
 
 jobs:
   testing-macos:
-    # Intel: arm runners are kept for tagged and manual builds.
+    # Intel; arm runs on the self-hosted runner in testing-macos-arm.
     runs-on: macos-15-intel
     timeout-minutes: 60
     permissions:
@@ -82,6 +82,61 @@ jobs:
             junit-macos.xml
       #       htmlcov
 
+
+  testing-macos-arm:
+    # Not in merge.needs until the runner has proven itself.
+    runs-on: [self-hosted, macos_arm_15]
+    continue-on-error: true
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: setup python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: icu4c
+        uses: ./.github/actions/homebrew-icu4c
+      - name: install python dependencies
+        run: |
+          export PATH="$(brew --prefix)/opt/icu4c/bin:$(brew --prefix)/opt/icu4c/sbin:$PATH"
+          export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:$(brew --prefix)/opt/icu4c/lib/pkgconfig"
+          python3 --version
+          python3.12 -m venv /tmp/venv
+          source /tmp/venv/bin/activate
+          python3.12 -m pip install --upgrade pip
+          pip install -e ".[test,osspecials,dev]"
+      - name: special dependencies
+        run: |
+          source /tmp/venv/bin/activate
+          /tmp/venv/bin/python -m vendoring sync
+          versioningit --write
+          /tmp/venv/bin/python tools/setupnltk.py
+
+          /tmp/venv/bin/pyside6-rcc nowplaying/resources/settings.qrc > nowplaying/qtrc.py
+      - name: tests
+        shell: bash
+        run: |
+          source /tmp/venv/bin/activate
+          pytest --durations=40 --junit-xml=junit-macos-arm.xml -s -m macos tests
+          ls -al .coverage*
+          coverage xml
+      - name: artifact mac arm test
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: macos-arm-coverage
+          include-hidden-files: true
+          path: |
+            .coverage
+            .coverage.*
+            .coverage*
+            coverage.xml
+            junit-macos-arm.xml
 
   testing-win:
     runs-on: windows-2025
@@ -323,6 +378,8 @@ jobs:
           # instead of reading one and overwriting the rest.
           for dir in artifacts/*/; do
             name=$(basename "$dir")
+            # merge does not wait for this job, so its artifact may or may not exist
+            [ "$name" = macos-arm-coverage ] && continue
             if [ -f "$dir/.coverage" ]; then
               mv "$dir/.coverage" ".coverage.$name"
             fi
