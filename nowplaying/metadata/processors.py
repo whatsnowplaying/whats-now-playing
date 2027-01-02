@@ -574,6 +574,7 @@ class MetadataProcessors:  # pylint: disable=too-few-public-methods
             config=self.config, test_mode=self.test_mode
         )
         addmeta = await musicbrainz.lastditcheffort(copy.copy(self.metadata))
+        original_websites = copy.deepcopy(self.metadata.get("artistwebsites"))
         self._apply_lookup(addmeta)
 
         # handle the youtube download case special
@@ -581,14 +582,15 @@ class MetadataProcessors:  # pylint: disable=too-few-public-methods
             title = self.metadata.get("title", "")
             if comments := self.metadata.get("comments"):
                 if YOUTUBE_COMMENT_MATCH_RE.match(comments) and " - " in title:
-                    await self._mb_youtube_fallback(musicbrainz, title)
+                    await self._mb_youtube_fallback(musicbrainz, title, original_websites)
             elif YOUTUBE_TITLE_MATCH_RE.match(title):
-                await self._mb_youtube_fallback(musicbrainz, title)
+                await self._mb_youtube_fallback(musicbrainz, title, original_websites)
 
     async def _mb_youtube_fallback(
         self,
         musicbrainz: "nowplaying.musicbrainz.MusicBrainzHelper",
         raw_title: str,
+        original_websites: list[str] | None,
     ) -> None:
         if not self.metadata:
             return
@@ -598,6 +600,11 @@ class MetadataProcessors:  # pylint: disable=too-few-public-methods
             return None
 
         addmeta2 = copy.deepcopy(self.metadata)
+        addmeta2.pop("musicbrainzartistid", None)
+        if original_websites is None:
+            addmeta2.pop("artistwebsites", None)
+        else:
+            addmeta2["artistwebsites"] = copy.deepcopy(original_websites)
         if "_-_" in raw_title:
             artist, title = split_youtube_title(raw_title)
         else:
@@ -616,6 +623,11 @@ class MetadataProcessors:  # pylint: disable=too-few-public-methods
 
         try:
             if addmeta := await musicbrainz.lastditcheffort(addmeta2):
+                self.metadata.pop("musicbrainzartistid", None)
+                if original_websites is None:
+                    self.metadata.pop("artistwebsites", None)
+                else:
+                    self.metadata["artistwebsites"] = original_websites
                 self.metadata["artist"] = artist
                 self.metadata["title"] = clean_title  # Use the cleaned title
                 self._apply_lookup(addmeta)
