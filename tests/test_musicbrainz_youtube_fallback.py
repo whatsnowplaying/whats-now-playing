@@ -13,7 +13,7 @@ async def test_youtube_fallback_discards_rejected_artist_links(tagged):
     processor = MetadataProcessors.__new__(MetadataProcessors)
     processor.config = Mock()
     processor.config.cparser.value.side_effect = (
-        lambda key, **kwargs: key in ("musicbrainz/enabled", "musicbrainz/fallback")
+        lambda key, **_kwargs: key in ("musicbrainz/enabled", "musicbrainz/fallback")
     )
     processor.test_mode = True
     processor._tagged_websites = bool(tagged)
